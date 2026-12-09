@@ -372,7 +372,7 @@ export const MomentsTab: React.FC<MomentsTabProps> = ({ userName, userAvatarUrl,
   return (
     <div className="moments-root" onClick={() => { setInteractionId(''); setCameraMenuOpen(false); }}>
       <header className="moments-header">
-        <button type="button" data-swipe-back aria-label="返回发现" onClick={onBack}><ChevronLeft size={26}/></button>
+        <button type="button" data-swipe-back aria-label="返回" onClick={onBack}><ChevronLeft size={26}/></button>
         <h2>朋友圈</h2>
         <button type="button" aria-label="发布与生成朋友圈" aria-expanded={cameraMenuOpen} onClick={event => { event.stopPropagation(); setCameraMenuOpen(open => !open); setInteractionId(''); }}><Camera size={23}/></button>
         {cameraMenuOpen && <div role="menu" aria-label="发布朋友圈" className="moments-camera-menu">

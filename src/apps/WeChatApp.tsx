@@ -247,13 +247,12 @@ const WECHAT_GAMES = [
   { id: 'minesweeper', name: '扫雷', description: '翻开小花园，找到藏起来的小雷', icon: Flower2, color: 'bg-pink-50 text-pink-400' },
 ] as const;
 
-type DiscoverPage = 'home' | 'moments' | 'games' | 'divination' | 'little-sip' | 'kitchen' | 'channels' | 'text-adventure' | 'time-capsule' | 'wechat-reading' | 'character-perspective' | typeof WECHAT_GAMES[number]['id'];
+type DiscoverPage = 'home' | 'moments' | 'games' | 'divination' | 'little-sip' | 'kitchen' | 'channels' | 'text-adventure' | 'time-capsule' | 'wechat-reading' | typeof WECHAT_GAMES[number]['id'];
 const LittleSipApp = React.lazy(() => import('../components/LittleSipApp'));
 const KitchenApp = React.lazy(() => import('../components/KitchenApp'));
 const TextAdventureApp = React.lazy(() => import('../components/TextAdventureApp').then(module => ({ default: module.TextAdventureApp })));
 const TimeCapsuleApp = React.lazy(() => import('../components/TimeCapsuleApp').then(module => ({ default: module.TimeCapsuleApp })));
 const DivinationApp = React.lazy(() => import('../components/DivinationApp').then(module => ({ default: module.DivinationApp })));
-const CharacterPerspective = React.lazy(() => import('../components/CharacterPerspective').then(module => ({ default: module.CharacterPerspective })));
 const PREVIEWABLE_LINK_SOURCES = ['AO3', '微信游戏 · 2048', '微信游戏 · 同词相遇', '微信游戏 · 猜词', '微信游戏 · 狼人杀', '微信游戏 · 剧本杀', '微信游戏 · 海龟汤', '微信游戏 · 炸金花', '微信读书', '微信占卜 · 塔罗', '微信占卜 · 星盘', '微信占卜 · 奇门', '微信 · 一杯之间'];
 
 interface ContactWorldBookLink {
@@ -931,8 +930,12 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
     setEditingMessage(null);
     setChatBannerEditing(false);
     setTokenPreview(null);
-    setActiveTab('discover');
-    setDiscoverPage(activityPage);
+    if (activityPage === 'roles') {
+      setActiveTab('contacts');
+    } else {
+      setActiveTab('discover');
+      setDiscoverPage(activityPage);
+    }
   }, [activityPage]);
   useEffect(() => {
     delivery.current = { isVisible, activeChatId, onMessage, onIncomingCall, runtimeSettings };
@@ -4237,9 +4240,9 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             : activeTab === 'chats'
             ? '微信'
             : activeTab === 'contacts'
-            ? '通讯录'
+            ? '角色'
             : activeTab === 'discover'
-            ? selectedGame?.name ?? (discoverPage === 'kitchen' ? '下厨房' : discoverPage === 'little-sip' ? '一杯之间' : discoverPage === 'divination' ? '占卜' : discoverPage === 'moments' ? '朋友圈' : discoverPage === 'channels' ? '视频号' : discoverPage === 'character-perspective' ? '侧写' : discoverPage === 'wechat-reading' ? '微信读书' : discoverPage === 'text-adventure' ? '文字冒险' : discoverPage === 'time-capsule' ? '时间胶囊' : discoverPage === 'games' ? '游戏' : '发现')
+            ? selectedGame?.name ?? (discoverPage === 'kitchen' ? '下厨房' : discoverPage === 'little-sip' ? '一杯之间' : discoverPage === 'divination' ? '占卜' : discoverPage === 'moments' ? '朋友圈' : discoverPage === 'channels' ? '视频号' : discoverPage === 'wechat-reading' ? '微信读书' : discoverPage === 'text-adventure' ? '文字冒险' : discoverPage === 'time-capsule' ? '时间胶囊' : discoverPage === 'games' ? '游戏' : '发现')
             : mePage === 'settings' ? '设置' : mePage === 'beauty' ? '美化工坊' : mePage === 'favorites' ? '收藏' : mePage === 'aliases' ? '小号' : mePage === 'regex' ? '正则' : '我'
         }
         onBack={() => {
@@ -4364,7 +4367,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
       />
 
       {/* Main Content Area */}
-      <div className={`flex-1 min-h-0 ${activeChat || activeTab === 'me' && mePage === 'beauty' || (activeTab === 'discover' && (discoverPage === 'moments' || discoverPage === 'channels' || discoverPage === 'character-perspective' || discoverPage === 'text-adventure' || discoverPage === 'time-capsule')) ? 'overflow-hidden flex flex-col' : 'overflow-y-auto no-scrollbar'}`}>
+      <div className={`flex-1 min-h-0 ${activeChat || activeTab === 'me' && mePage === 'beauty' || (activeTab === 'discover' && (discoverPage === 'moments' || discoverPage === 'channels' || discoverPage === 'text-adventure' || discoverPage === 'time-capsule')) ? 'overflow-hidden flex flex-col' : 'overflow-y-auto no-scrollbar'}`}>
         {/* TAB 1: CHATS */}
         {activeTab === 'chats' && activeChat && (
           <div
@@ -4534,8 +4537,6 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
                         <span className="block text-[10px] font-semibold text-[#6F8CA0]">
                           {message.source === 'offline'
                             ? `📖 ${message.title} · 已写入记忆`
-                            : message.source === 'character-perspective'
-                              ? '🪞 侧写'
                             : message.source === 'couple-unbind'
                               ? '💔 情侣空间已解绑'
                             : message.source === 'pomodoro'
@@ -5480,11 +5481,6 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
         )}
 
         {/* TAB 3: DISCOVER */}
-        {activeTab === 'discover' && discoverPage === 'character-perspective' && <CharacterPerspective
-          contacts={contacts.map(({ id, name, avatarUrl }) => ({ id, name, avatarUrl }))}
-          userName={personaNickname} userAvatar={personaDraft.avatarUrl}
-          onInjected={() => setChats(readStoredValue(CHATS_STORAGE_KEY, [], isChatList))}
-        />}
         {activeTab === 'discover' && discoverPage === 'home' && (
           <div className="min-h-full bg-[#ededed] pt-3">
             <button
@@ -5507,7 +5503,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             </button>
           </div>
         )}
-        {activeTab === 'discover' && discoverPage === 'channels' && <ChannelsApp userName={personaNickname} avatarUrl={personaDraft.avatarUrl} contacts={contacts.map(({ id, name, avatarUrl, persona, forumNickname, forumHandle }) => ({ id, name, avatarUrl, persona, forumNickname, forumHandle: forumHandle || readGeneratedForumHandles()[id] }))} onForward={forwardChannelPost} onBack={() => setDiscoverPage('home')} />}
+        {activeTab === 'discover' && discoverPage === 'channels' && <ChannelsApp userName={personaNickname} avatarUrl={personaDraft.avatarUrl} contacts={contacts.map(({ id, name, avatarUrl, persona, forumNickname, forumHandle }) => ({ id, name, avatarUrl, persona, forumNickname, forumHandle: forumHandle || readGeneratedForumHandles()[id] }))} onForward={forwardChannelPost} onBack={() => activityPage ? onBack() : setDiscoverPage('home')} />}
         {activeTab === 'discover' && discoverPage === 'kitchen' && <KitchenApp userName={personaNickname} people={contacts.map(({ id, name }) => ({ id, name }))}
           onRequest={async input => {
             const { signal, actorId } = input;
@@ -5888,7 +5884,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             userAvatarUrl={personaDraft.avatarUrl ?? ''}
             contacts={contacts}
             npcs={characterNpcs}
-            onBack={() => setDiscoverPage('home')}
+            onBack={() => activityPage ? onBack() : setDiscoverPage('home')}
           />
         )}
         {activeTab === 'discover' && discoverPage === 'minesweeper' && <Minesweeper/>}
@@ -8491,11 +8487,9 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
       {/* WeChat Bottom Sub-Tab Bar */}
       {inspection && <PhoneInspection {...inspection} userName={personaNickname} userAvatarUrl={personaDraft.avatarUrl} onChanged={() => setChats(readStoredValue(CHATS_STORAGE_KEY, [], isChatList))} onClose={() => { setChats(readStoredValue(CHATS_STORAGE_KEY, [], isChatList)); setInspection(null); }} />}
       {favoriteNotice && <div role="status" className="pointer-events-none absolute inset-x-6 top-[calc(env(safe-area-inset-top,0px)+60px)] z-[90] mx-auto w-fit max-w-[85%] rounded-lg bg-[#333]/90 px-4 py-2 text-center text-sm text-white shadow-lg">{favoriteNotice}</div>}
-      {!activeChat && !isDiscoverSubpage && !isMeSubpage && <div className="wechat-tab-bar border-t border-slate-100 bg-white px-2 pt-1 pb-3 flex items-center justify-around z-20 shrink-0 mt-auto">
+      {!activityPage && !activeChat && !isDiscoverSubpage && !isMeSubpage && <div className="wechat-tab-bar border-t border-slate-100 bg-white px-2 pt-1 pb-3 flex items-center justify-around z-20 shrink-0 mt-auto">
         {([
         { key: 'chats', label: '消息', icon: MessageSquare },
-          { key: 'contacts', label: '通讯录', icon: Users },
-          { key: 'discover', label: '发现', icon: Compass },
           { key: 'me', label: '我', icon: User },
       ] as const).map(({ key, label, icon: TabIcon }) => {
           const isActive = activeTab === key;
@@ -8515,7 +8509,6 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             >
               <div className="relative">
                 <TabIcon className={`w-5 h-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
-                {key === 'contacts' && pendingAliasCount > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-rose-400" />}
               </div>
               <span className="text-[10px] mt-0.5">{label}</span>
             </button>

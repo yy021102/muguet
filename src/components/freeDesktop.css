@@ -128,7 +128,6 @@
   .free-profile-actions button>span { display:none; }
   .free-profile-copy strong { font-size:1em; }
 }
-[data-phone-canvas]:has(.free-desktop.is-editing) .little-p-launcher-zone { visibility:hidden; }
 @keyframes free-desktop-wiggle { from { transform:rotate(-1deg); } to { transform:rotate(1deg); } }
 @media (prefers-reduced-motion:reduce) { .is-editing .free-item-app,.is-editing .free-dock-slot[data-free-item] { animation:none; } }
 .free-widget-body[data-widget-template] { background:transparent!important;border:0;border-radius:0!important;box-shadow:none;overflow:visible; }

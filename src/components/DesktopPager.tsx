@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { desktopPageAfterSwipe, type DesktopPage } from '../utils/desktopNavigation';
+import { DESKTOP_PAGES, desktopPageAfterSwipe, type DesktopPage } from '../utils/desktopNavigation';
 
-export function DesktopPageNavigation({ page, onChange }: { page: DesktopPage; onChange: (page: DesktopPage) => void }) {
+export function DesktopPageNavigation({ page, onChange, pageCount = 4 }: { page: DesktopPage; onChange: (page: DesktopPage) => void; pageCount?: number }) {
   return <nav className="desktop-page-navigation" aria-label="桌面分页">
-    {([0, 1] as const).map(index => <button key={index} type="button"
+    {DESKTOP_PAGES.slice(0, pageCount).map(index => <button key={index} type="button"
       aria-label={`第${index + 1}页`} aria-current={page === index ? 'page' : undefined}
       onClick={() => onChange(index)}><i /></button>)}
   </nav>;
 }
 
 export function DesktopPager({ page, onChange, pages, disabled = false }: {
-  page: DesktopPage; onChange: (page: DesktopPage) => void; pages: [ReactNode, ReactNode]; disabled?: boolean;
+  page: DesktopPage; onChange: (page: DesktopPage) => void; pages: ReactNode[]; disabled?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const start = useRef<{ id: number; x: number; y: number; time: number; locked: boolean } | null>(null);
@@ -49,14 +49,14 @@ export function DesktopPager({ page, onChange, pages, disabled = false }: {
     }
     event.preventDefault();
     const width = event.currentTarget.clientWidth;
-    const offset = page === 0 && dx > 0 || page === 1 && dx < 0 ? dx * .18 : dx;
+    const offset = page === 0 && dx > 0 || page === pages.length - 1 && dx < 0 ? dx * .18 : dx;
     event.currentTarget.style.setProperty('--desktop-drag', `${Math.max(-width, Math.min(width, offset))}px`);
   }} onPointerCancel={reset} onLostPointerCapture={event => { if (event.target === event.currentTarget && start.current) reset(); }} onPointerUp={event => {
     const origin = start.current;
     if (!origin || origin.id !== event.pointerId) return;
     const dx = event.clientX - origin.x, dy = event.clientY - origin.y;
     const next = origin.locked ? desktopPageAfterSwipe(page, dx, dy,
-      event.currentTarget.clientWidth, event.timeStamp - origin.time) : page;
+      event.currentTarget.clientWidth, event.timeStamp - origin.time, pages.length) : page;
     reset();
     if (next !== page) onChange(next);
   }} onClickCapture={event => {

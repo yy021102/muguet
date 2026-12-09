@@ -20,7 +20,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ time, onLockClick }) => {
         <div className="w-2.5 h-2.5 rounded-full bg-[#FFF8EE] border border-white/70 shadow-[0_0_0_0.5px_rgba(244,184,204,0.35)] flex items-center justify-center">
           <div className="w-1 h-1 rounded-full bg-pink-200"></div>
         </div>
-        <span className="text-[10px] text-slate-600 font-medium tracking-wide">歪歪机</span>
+        <span className="text-[10px] text-slate-600 font-medium tracking-wide">muguet</span>
       </div>
 
       {/* Right: Connectivity & Battery */}

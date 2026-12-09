@@ -10,7 +10,6 @@ import { permittedSticker } from './chatRuntime';
 import { parseChatResponse } from './aiResponse';
 import { toMessageContent } from './buildPrompt';
 import { favoriteShareContent, snapshotFavoriteMessage } from './wechatFavorites';
-import { littlePHistory, parseLittlePReply } from './littleP';
 
 afterEach(() => mock.restoreAll());
 const dice = BUILTIN_STICKERS[0];
@@ -101,12 +100,4 @@ test('dice history, independent favorites and forwarding preserve the same face 
     sourceSenderName: '玩家', savedAt: message.createdAt, message: snapshot });
   assert.equal(readChatDiceValue(shared), 6); assert.equal(shared.text, message.text);
   assert.equal(shared.imageUrl, message.imageUrl);
-});
-
-test('the shared Little P catalog also resolves dice instead of sending the one-point picker icon as a fixed result', () => {
-  mock.method(Math, 'random', () => 0.5);
-  const [reply] = parseLittlePReply(JSON.stringify({ reply: [{ stickerId: CHAT_DICE_STICKER_ID }] }), BUILTIN_STICKERS);
-  assert.equal(reply.sticker?.description, '骰子：4点');
-  assert.equal(readChatDiceValue({ kind: 'sticker', imageUrl: reply.sticker?.imageUrl }), 4);
-  assert.match(littlePHistory([{ ...reply, id: 'p', role: 'assistant' }])[0].content, /骰子：4点/);
 });

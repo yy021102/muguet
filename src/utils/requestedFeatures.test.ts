@@ -32,7 +32,6 @@ import { estimateConversationTokens, estimatePromptTokenBreakdown, estimatePromp
 import { withImageDescriptionRequest } from './imageDescriptions';
 import { normalizeForumHandle, readGeneratedForumHandles, resolveForumHandle } from './forumIdentity';
 import { BUILTIN_STICKERS, CHAT_STICKERS_STORAGE_KEY, readAvailableChatStickers } from './chatStickers';
-import { LITTLE_P_MESSAGES_KEY, LITTLE_P_VISIBLE_KEY, littlePHistory, littlePSystemPrompt, parseLittlePReply, readLittlePMessages, writeLittlePMessages, type LittlePMessage } from './littleP';
 import { requestConfiguredAiText } from './aiApi';
 import { appendPromptContent, buildPrompt, type OpenAiMessage } from './buildPrompt';
 import { WEATHER_CACHE_KEY, writeWeatherSettings } from './weatherData';
@@ -2375,48 +2374,16 @@ test('memory preview includes core and related memories without embedding reques
   assert.deepEqual(readMemories(), before);
 });
 
-test('Little P persists its own history, limits context to 100 and keeps visibility independent', () => {
-  const messages: LittlePMessage[] = Array.from({ length: 125 }, (_, i) => ({ id: `${i}`, role: i % 2 ? 'assistant' : 'user', text: `消息${i}` }));
-  messages[124].sticker = BUILTIN_STICKERS[0];
-  writeLittlePMessages(messages);
-  const history = littlePHistory(readLittlePMessages());
-  assert.equal(readLittlePMessages().length, 125);
-  assert.equal(history.length, 100);
-  assert.equal(history[0].content, '消息25');
-  assert.ok(history[99].content.includes(BUILTIN_STICKERS[0].description));
-  saveSetting(LITTLE_P_VISIBLE_KEY, false);
-  assert.equal(readLittlePMessages().length, 125);
-  assert.deepEqual(readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray), []);
-  writeLittlePMessages([]);
-  assert.deepEqual(readLittlePMessages(), []);
-  assert.equal(readSetting(LITTLE_P_VISIBLE_KEY, true, (value): value is boolean => typeof value === 'boolean'), false);
-  assert.deepEqual(readStoredValue(LITTLE_P_MESSAGES_KEY, [], Array.isArray), []);
-});
 
-test('Little P only accepts text and catalogue stickers, never action or payment messages', () => {
-  const replies = parseLittlePReply('```json\n{"reply":[{"text":"嗨，来陪你啦！"},{"stickerId":"builtin-1"}]}\n```', BUILTIN_STICKERS);
-  assert.equal(replies[0].text, '嗨，来陪你啦！');
-  assert.equal(replies[1].sticker?.id, 'builtin-1');
-  for (const invalid of [
-    '{"reply":[]}', '{"reply":[{"stickerId":"unknown"}]}',
-    '{"reply":[{"kind":"transfer","text":"转账","amount":100}]}',
-    '{"reply":[{"text":"已操作","action":"clear"}]}',
-    '{"reply":[{"text":"你好"}],"intimatePayAction":{"type":"grant"}}',
-    '{"reply":[{"stickerId":"builtin-1"},{"stickerId":"builtin-2"}]}',
-    JSON.stringify({ reply: ['{"reply":["不应直接显示元数据"]}'] }),
-  ]) assert.throws(() => parseLittlePReply(invalid, BUILTIN_STICKERS), /小P|AI/);
-  assert.match(littlePSystemPrompt(BUILTIN_STICKERS), /没有工具和代操作能力/);
-  assert.match(littlePSystemPrompt(BUILTIN_STICKERS), /最近 100 条/);
-});
 
-test('Little P reuses built-in and imported stickers', () => {
+test('sticker catalogue includes built-in and imported stickers', () => {
   saveSetting(CHAT_STICKERS_STORAGE_KEY, [{ id: 'custom-1', imageUrl: 'https://example.com/sticker.png', description: '自定义' }]);
   const available = readAvailableChatStickers();
   assert.equal(available.length, BUILTIN_STICKERS.length + 1);
   assert.equal(available.at(-1)?.id, 'custom-1');
 });
 
-test('shared AI helper supports isolated Little P history on OpenAI and Gemini without changing default worldbook behavior', async () => {
+test('shared AI helper supports isolated history on OpenAI and Gemini without changing default worldbook behavior', async () => {
   saveSetting('yyphone:world-books', [{ id: 'private-world', name: 'private', isGlobal: true, entries: [{ id: 'e', title: 'private', content: 'PRIVATE_WORLDBOOK_SENTINEL', depth: 'front' }] }]);
   const bodies: Record<string, unknown>[] = [];
   mock.method(globalThis, 'fetch', async (_input: unknown, init?: RequestInit) => {
@@ -2425,9 +2392,9 @@ test('shared AI helper supports isolated Little P history on OpenAI and Gemini w
   });
   const history = [{ role: 'user' as const, content: '旧消息' }, { role: 'assistant' as const, content: '上次回答' }];
   for (const endpoint of ['https://test.invalid/v1', 'https://generativelanguage.googleapis.com']) {
-    await requestConfiguredAiText('ONLY_LITTLE_P', '这次输入', { api: { endpoint, apiKey: 'test', model: 'mock' }, history, includeGlobalWorldBooks: false });
+    await requestConfiguredAiText('ISOLATED_HISTORY', '这次输入', { api: { endpoint, apiKey: 'test', model: 'mock' }, history, includeGlobalWorldBooks: false });
   }
-  assert.deepEqual(bodies[0].messages, [{ role: 'system', content: `ONLY_LITTLE_P\n${CHINESE_OUTPUT_RULES}` }, ...history, { role: 'user', content: '这次输入' }]);
+  assert.deepEqual(bodies[0].messages, [{ role: 'system', content: `ISOLATED_HISTORY\n${CHINESE_OUTPUT_RULES}` }, ...history, { role: 'user', content: '这次输入' }]);
   assert.deepEqual(bodies[1].contents, [
     { role: 'user', parts: [{ text: '旧消息' }] }, { role: 'model', parts: [{ text: '上次回答' }] }, { role: 'user', parts: [{ text: '这次输入' }] },
   ]);

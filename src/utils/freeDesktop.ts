@@ -1,6 +1,6 @@
 import type { AppId } from '../types';
 import { ALL_APPS, DOCK_APPS, MAIN_GRID_APPS, SECOND_PAGE_APPS } from '../data/mockData';
-import type { DesktopPage } from './desktopNavigation';
+import type { FreeDesktopPage as DesktopPage } from './desktopNavigation';
 
 export const WIDGET_TYPES = ['clock', 'calendar', 'photo', 'text', 'countdown', 'character', 'music', 'profile'] as const;
 export type DesktopWidgetType = typeof WIDGET_TYPES[number];

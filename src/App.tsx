@@ -11,31 +11,22 @@ import {
   INITIAL_USER_PROFILE,
   MAIN_GRID_APPS,
   DOCK_APPS,
-  THEMES,
   WALLPAPERS,
 } from './data/mockData';
 import { readSetting, saveSetting, SETTINGS_KEYS } from './utils/settings';
 import { StatusBar } from './components/StatusBar';
-import { PhoneOpening } from './components/PhoneOpening';
-import { readOpeningStyle, type OpeningStyle } from './utils/phoneOpening';
+import { iconGlassStyle, isIconGlass } from './utils/iconGlass';
+import { DEFAULT_BACKGROUND_COLOR } from './utils/defaultWallpaper';
 import { setStorageItemsAtomically } from './utils/dbStorage';
 import { CoupleBellNotice } from './components/CoupleBellNotice';
 import { CoupleLetterRuntime } from './components/CoupleLetterRuntime';
 import { findCouponUse, type CouponGiftTarget } from './utils/coupleRewards';
 import { LockScreen } from './components/LockScreen';
-import { BirthdayRuntime } from './components/BirthdayRuntime';
-import { HalloweenRuntime } from './components/HalloweenRuntime';
-import { ChristmasRuntime } from './components/ChristmasRuntime';
-import { canChooseChristmasTheme } from './utils/christmas';
-import { birthdayIsDue, readBirthdaySettings, readBirthdaySeen } from './utils/birthday';
 import { HomeScreen } from './components/HomeScreen';
 import { EdgeSwipeBack } from './components/EdgeSwipeBack';
 import { isDesktopActivity, type DesktopPage } from './utils/desktopNavigation';
 import { isFreeDesktopLayout } from './utils/freeDesktop';
 import { AppLoading } from './components/EveryAppLoading';
-import { LittlePPanel } from './components/LittlePPanel';
-import { LittlePLauncher } from './components/LittlePLauncher';
-import { LITTLE_P_VISIBLE_KEY } from './utils/littleP';
 import { processPomodoroDeadline } from './utils/pomodoroRuntime';
 import { ErrorDialogHost, showYyError } from './components/ErrorDialog';
 import { CALENDAR_APPEARANCE_KEY, MUSIC_APPEARANCE_KEY, captureHomeAppearance, isHomeAppearance, isDesktopAppearance } from './utils/homeAppearance';
@@ -60,6 +51,7 @@ const PomodoroApp = lazy(() => import('./apps/PomodoroApp').then((module) => ({ 
 const OfflineModeApp = lazy(() => import('./apps/OfflineModeApp').then((module) => ({ default: module.OfflineModeApp })));
 const CoupleSpaceApp = lazy(() => import('./apps/CoupleSpaceApp').then((module) => ({ default: module.CoupleSpaceApp })));
 const SettingsApp = lazy(() => import('./apps/SettingsApp').then((module) => ({ default: module.SettingsApp })));
+const IconsApp = lazy(() => import('./apps/IconsApp').then(module => ({ default: module.IconsApp })));
 const ThemeCustomizerApp = lazy(() => import('./apps/ThemeCustomizerApp').then((module) => ({ default: module.ThemeCustomizerApp })));
 const WorldBookApp = lazy(() => import('./apps/WorldBookApp').then((module) => ({ default: module.WorldBookApp })));
 const MemoryApp = lazy(() => import('./apps/MemoryApp').then((module) => ({ default: module.MemoryApp })));
@@ -67,7 +59,6 @@ const InventoryApp = lazy(() => import('./apps/InventoryApp').then((module) => (
 const CalendarApp = lazy(() => import('./components/CalendarPanel').then((module) => ({ default: module.CalendarPanel })));
 const Ao3App = lazy(() => import('./apps/Ao3App').then((module) => ({ default: module.Ao3App })));
 const AnthologyApp = lazy(() => import('./apps/AnthologyApp').then((module) => ({ default: module.AnthologyApp })));
-const NurtureApp = lazy(() => import('./apps/NurtureApp').then((module) => ({ default: module.NurtureApp })));
 
 type LockMode = 'none' | 'lock' | 'password';
 interface LockSettings {
@@ -76,8 +67,8 @@ interface LockSettings {
 }
 
 const DEFAULT_BEAUTY_SETTINGS: BeautySettings = {
-  themeId: 'ocean-dawn',
-  wallpaperId: 'dreamy-sky',
+  themeId: 'default',
+  wallpaperId: 'default',
   wallpapers: {
     lockScreen: '',
     homeScreen: '',
@@ -102,6 +93,7 @@ const isBeautySettings = (value: unknown): value is BeautySettings => {
   const settings = value as Partial<BeautySettings>;
   return (
     (settings.desktopAppearance === undefined || isDesktopAppearance(settings.desktopAppearance)) &&
+    (settings.iconGlass === undefined || isIconGlass(settings.iconGlass)) &&
     typeof settings.themeId === 'string' &&
     (settings.homeStyle === undefined || settings.homeStyle === 'classic' || settings.homeStyle === 'minimal' || settings.homeStyle === 'moonlit' || settings.homeStyle === 'halloween' || settings.homeStyle === 'christmas' || settings.homeStyle === 'free') &&
     (settings.freeDesktop === undefined || isFreeDesktopLayout(settings.freeDesktop)) &&
@@ -252,73 +244,12 @@ export default function App() {
     readSetting(SETTINGS_KEYS.lock, DEFAULT_LOCK_SETTINGS, isLockSettings)
   );
   const [isLocked, setIsLocked] = useState(() => lockSettings.mode !== 'none');
-  const [openingEnabled, setOpeningEnabled] = useState(() =>
-    readSetting(SETTINGS_KEYS.openingAnimation, true, (value): value is boolean => typeof value === 'boolean')
-  );
-  const [openingVisible, setOpeningVisible] = useState(openingEnabled);
-  const [openingStyle, setOpeningStyle] = useState(readOpeningStyle);
-  const openingReturnFocus = useRef<HTMLElement | null>(null);
-  const [phoneReady, setPhoneReady] = useState(false);
-  useEffect(() => {
-    if (!openingVisible) {
-      if (openingReturnFocus.current?.isConnected) openingReturnFocus.current.focus({ preventScroll: true });
-      openingReturnFocus.current = null;
-    }
-  }, [openingVisible]);
-  const handlePreviewOpening = () => {
-    openingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setOpeningVisible(true);
-  };
-  useEffect(() => {
-    let frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() => setPhoneReady(true));
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-  const handleSaveOpening = async (enabled: boolean): Promise<boolean> => {
-    try {
-      await setStorageItemsAtomically({ [SETTINGS_KEYS.openingAnimation]: enabled });
-      setOpeningEnabled(enabled);
-      return true;
-    } catch (error) {
-      console.error('Could not save phone opening preference.', error);
-      return false;
-    }
-  };
-  const handleSaveOpeningStyle = async (style: OpeningStyle): Promise<boolean> => {
-    try {
-      await setStorageItemsAtomically({ [SETTINGS_KEYS.openingStyle]: style });
-      setOpeningStyle(style);
-      return true;
-    } catch (error) {
-      console.error('Could not save phone opening style.', error);
-      return false;
-    }
-  };
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
   const [desktopPage, setDesktopPage] = useState<DesktopPage>(0);
   const isActivityOpen = isDesktopActivity(activeApp);
   const isWeChatSurface = activeApp === 'wechat' || isActivityOpen;
   const [phoneExplorerOpened, setPhoneExplorerOpened] = useState(false);
   useEffect(() => { if (activeApp === 'phone_explorer') setPhoneExplorerOpened(true); }, [activeApp]);
-  const [birthdayOpen, setBirthdayOpen] = useState(false);
-  const [littlePOpen, setLittlePOpen] = useState(false);
-  const [littlePVisible, setLittlePVisible] = useState(() =>
-    readSetting(LITTLE_P_VISIBLE_KEY, true, (value): value is boolean => typeof value === 'boolean')
-  );
-  const handleLittlePVisible = (visible: boolean) => {
-    try {
-      saveSetting(LITTLE_P_VISIBLE_KEY, visible);
-      setLittlePVisible(visible);
-      if (!visible) setLittlePOpen(false);
-      return true;
-    } catch (error) {
-      console.error('Could not save Little P visibility.', error);
-      showYyError('小P入口设置保存失败，请重试。');
-      return false;
-    }
-  };
-  useEffect(() => { if (isLocked || activeApp) setLittlePOpen(false); }, [isLocked, activeApp]);
   const [showStatusBar, setShowStatusBar] = useState(() =>
     readSetting(SETTINGS_KEYS.statusBarVisible, true, (value): value is boolean => typeof value === 'boolean')
   );
@@ -438,7 +369,6 @@ export default function App() {
       try {
         const options: NotificationOptions = {
           body: message.text,
-          icon: new URL('pwa-192x192.png', document.baseURI).href,
           tag: `chat-${message.chatId}`,
           data: { chatId: message.chatId },
         };
@@ -536,8 +466,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  const activeHomeStyle = beautySettings.homeStyle === 'christmas' && !canChooseChristmasTheme() ? 'classic' : beautySettings.homeStyle;
-  const currentTheme = THEMES.find((t) => t.id === beautySettings.themeId) || THEMES[0];
+  const activeHomeStyle = beautySettings.homeStyle === 'free' ? 'free' : 'classic';
   const currentWallpaper =
     WALLPAPERS.find((w) => w.id === beautySettings.wallpaperId) || WALLPAPERS[0];
 
@@ -547,8 +476,7 @@ export default function App() {
     const homeImage = beautySettings.wallpapers.homeScreen;
     const background = homeImage
       ? `url("${homeImage}") center / cover no-repeat`
-      : !activeApp && !isLocked && activeHomeStyle === 'christmas' ? 'var(--christmas-desktop-background)'
-      : !activeApp && !isLocked && activeHomeStyle === 'halloween' ? '#2b263e' : currentWallpaper.style;
+      : currentWallpaper.style;
     document.documentElement.style.background = background;
     document.body.style.background = background;
   }, [beautySettings.wallpapers.homeScreen, activeHomeStyle, activeApp, isLocked, currentWallpaper.style]);
@@ -615,8 +543,6 @@ export default function App() {
   const handleSaveCustomWallpapers = (wallpapers: CustomWallpapers): boolean =>
     handleSaveBeautySettings({ ...beautySettings, wallpapers });
 
-  const handleSaveAppIcons = (appIcons: BeautySettings['appIcons'], transparentAppIcons: boolean): boolean =>
-    handleSaveBeautySettings({ ...beautySettings, appIcons, transparentAppIcons });
 
   const handleSelectTheme = (themeId: string): boolean => {
     return handleSaveBeautySettings({ ...beautySettings, themeId });
@@ -670,6 +596,10 @@ export default function App() {
       */}
       <div
         data-phone-canvas
+        data-muguet-glass
+        data-icon-glass-clear={beautySettings.iconGlass?.opacity === 0 ? '' : undefined}
+        data-active-app={activeApp || undefined}
+        data-wallpaper-scene={isLocked ? 'lock' : activeApp ? 'app' : 'home'}
         data-transparent-app-icons={beautySettings.transparentAppIcons ? '' : undefined}
         data-home-wallpaper={beautySettings.wallpapers.homeScreen ? '' : undefined}
         data-desktop-color={!activeApp && !isLocked && beautySettings.desktopAppearance?.textColor ? '' : undefined}
@@ -682,34 +612,14 @@ export default function App() {
             ? 'p-0'
             : 'pt-[max(env(safe-area-inset-top,0px),0px)] pb-0'
         }`}
-        style={
-          beautySettings.wallpapers.homeScreen
-            ? {
-                backgroundImage: `url("${beautySettings.wallpapers.homeScreen}")`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }
-            : !activeApp && !isLocked && activeHomeStyle === 'christmas' ? { background: 'var(--christmas-desktop-background)' } : !activeApp && !isLocked && activeHomeStyle === 'halloween' ? { background: '#2b263e' } : !activeApp && !isLocked && activeHomeStyle === 'minimal' ? { background: '#f4f2ee' } : !activeApp && !isLocked && activeHomeStyle === 'moonlit' ? { background: '#ede9f4' } : { background: currentWallpaper.style }
-        }
+        style={{ backgroundColor: DEFAULT_BACKGROUND_COLOR, ...iconGlassStyle(beautySettings.iconGlass) }}
       >
-        <EdgeSwipeBack enabled={!isLocked && !openingVisible}/>
-        <div className="contents" inert={openingVisible} aria-hidden={openingVisible || undefined}>
-        {/* Dynamic theme backdrop wash */}
-        {!beautySettings.wallpapers.homeScreen && (activeApp || isLocked || !['minimal', 'moonlit', 'halloween', 'christmas'].includes(activeHomeStyle ?? 'classic')) && (
-          <div
-            className={`absolute inset-0 bg-gradient-to-b ${currentTheme.gradient} opacity-90 pointer-events-none transition-all duration-700`}
-          />
-        )}
-
-        {/* Ambient aesthetic glow patches */}
-        {!beautySettings.wallpapers.homeScreen && (activeApp || isLocked || !['minimal', 'moonlit', 'halloween', 'christmas'].includes(activeHomeStyle ?? 'classic')) && (
-          <>
-            <div className="absolute -top-32 -right-32 w-80 h-80 rounded-full bg-[#DFF1FA] blur-3xl pointer-events-none opacity-70" />
-            <div className="absolute top-1/2 -left-32 w-80 h-80 rounded-full bg-[#FAD4E0] blur-3xl pointer-events-none opacity-50" />
-            <div className="absolute -bottom-32 right-0 w-80 h-80 rounded-full bg-[#DFF1FA] blur-3xl pointer-events-none opacity-60" />
-          </>
-        )}
-
+        <div className="muguet-wallpaper" aria-hidden="true" style={{
+          backgroundColor: DEFAULT_BACKGROUND_COLOR,
+          backgroundImage: beautySettings.wallpapers.homeScreen ? `url(${JSON.stringify(beautySettings.wallpapers.homeScreen)})` : undefined,
+        }} />
+        <EdgeSwipeBack enabled={!isLocked}/>
+        <div className="contents">
         {/* Top Status Bar (Only on Desktop / Lockscreen or when enabled, with safe top breathing space) */}
         {showStatusBar && !activeApp && !isLocked && (
           <div className="relative z-40 pt-1 shrink-0">
@@ -735,7 +645,7 @@ export default function App() {
             />
           ) : isWeChatSurface || activeApp === 'phone_explorer' ? null : activeApp ? (
             /* Active Sub-App View: Header is safely padded below the notch, back arrow always clickable */
-            <div className="w-full h-full flex flex-col overflow-hidden animate-fadeIn">
+            <div className="muguet-app-layer w-full h-full flex flex-col overflow-hidden animate-fadeIn">
               <Suspense
                 fallback={<AppLoading app={activeApp} onBack={handleBackToHome}/>}
               >
@@ -747,7 +657,6 @@ export default function App() {
               {activeApp === 'forum' && <ForumApp onBack={handleBackToHome} />}
               {activeApp === 'ao3' && <Ao3App onBack={handleBackToHome} userName={userProfile.name} />}
               {activeApp === 'anthology' && <AnthologyApp onBack={handleBackToHome} />}
-              {activeApp === 'nurture' && <NurtureApp onBack={handleBackToHome} />}
               {activeApp === 'pomodoro' && <PomodoroApp onBack={handleBackToHome} />}
               {activeApp === 'offline_mode' && (
                 <OfflineModeApp onBack={handleBackToHome} />
@@ -757,8 +666,6 @@ export default function App() {
               )}
               {activeApp === 'settings' && (
                 <SettingsApp
-                  littlePVisible={littlePVisible}
-                  onSaveLittlePVisible={handleLittlePVisible}
                   runtimeSettings={runtimeSettings}
                   onSaveRuntimeSettings={handleRuntimeSettings}
                   keepAliveStatus={keepAliveStatus}
@@ -767,11 +674,6 @@ export default function App() {
                   onToggleStatusBar={handleToggleStatusBar}
                   followSystemDark={followSystemDark}
                   onToggleFollowSystemDark={handleToggleFollowSystemDark}
-                  openingEnabled={openingEnabled}
-                  onSaveOpening={handleSaveOpening}
-                  openingStyle={openingStyle}
-                  onSaveOpeningStyle={handleSaveOpeningStyle}
-                  onPreviewOpening={handlePreviewOpening}
                   onLockScreen={handleLock}
                   lockSettings={lockSettings}
                   onSaveLockSettings={handleSaveLockSettings}
@@ -788,12 +690,11 @@ export default function App() {
                   onSelectWallpaper={handleSelectPresetWallpaper}
                   customWallpapers={beautySettings.wallpapers}
                   onSaveCustomWallpapers={handleSaveCustomWallpapers}
-                  appIcons={beautySettings.appIcons}
-                  onSaveAppIcons={handleSaveAppIcons}
                   onApplyPreset={handleSelectPresetSettings}
                   currentSettings={{ ...beautySettings, homeAppearance: captureHomeAppearance(userProfile) }}
                 />
               )}
+              {activeApp === 'icons' && <IconsApp settings={beautySettings} onSave={handleSaveBeautySettings} onBack={handleBackToHome}/> }
               {activeApp === 'world_book' && (
                 <WorldBookApp onBack={handleBackToHome} />
               )}
@@ -824,6 +725,7 @@ export default function App() {
             />
           )}
           {(phoneExplorerOpened || activeApp === 'phone_explorer') && <div
+            data-app-layer
             className={activeApp === 'phone_explorer' && !isLocked ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}
             aria-hidden={activeApp !== 'phone_explorer' || isLocked}
             inert={activeApp !== 'phone_explorer' || isLocked}
@@ -833,6 +735,7 @@ export default function App() {
             </Suspense>
           </div>}
           <div
+            data-app-layer
             className={isWeChatSurface && !isLocked ? 'flex min-h-0 flex-1 flex-col bg-white' : 'hidden'}
             aria-hidden={!isWeChatSurface || isLocked}
           >
@@ -851,19 +754,9 @@ export default function App() {
             </Suspense>
           </div>
         </div>
-        {!isLocked && !activeApp && littlePVisible && (
-          <LittlePLauncher ghost={activeHomeStyle === 'halloween'} snowman={activeHomeStyle === 'christmas'} imageUrl={beautySettings.appIcons['little-p']} onOpen={() => setLittlePOpen(true)}/>
-        )}
-        <LittlePPanel open={littlePOpen && littlePVisible && !isLocked && !activeApp}
-          onClose={() => setLittlePOpen(false)} onHide={() => handleLittlePVisible(false)} />
         <BlockedContactRuntime enabled={!isLocked} />
         <CoupleBellNotice enabled={!isLocked} />
         <CoupleLetterRuntime />
-        <BirthdayRuntime unlocked={!isLocked && !openingVisible} atHome={!isLocked && !activeApp && !openingVisible} onOpenChat={openNotifiedChat} onOpenChange={setBirthdayOpen} />
-        <HalloweenRuntime unlocked={!isLocked && !openingVisible} atHome={!isLocked && !activeApp && !openingVisible} onOpenBeauty={() => handleOpenApp('customizer')}
-          blocked={birthdayOpen || !activeApp && birthdayIsDue(readBirthdaySettings(), readBirthdaySeen())} />
-        <ChristmasRuntime unlocked={!isLocked && !openingVisible} atHome={!isLocked && !activeApp && !openingVisible}
-          blocked={birthdayOpen || !activeApp && birthdayIsDue(readBirthdaySettings(), readBirthdaySeen())} onOpenBeauty={() => handleOpenApp('customizer')}/>
         {notification && (
           <div className="absolute left-3 right-3 top-[max(env(safe-area-inset-top,0px),12px)] z-[100] flex items-center gap-3 rounded-3xl border border-white bg-white/95 p-3 shadow-xl backdrop-blur-xl" role="status">
             <button type="button" onClick={() => openNotifiedChat(notification.chatId)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`查看${notification.name}的新消息`}>
@@ -880,7 +773,6 @@ export default function App() {
         )}
 
         </div>
-        {openingVisible && <PhoneOpening key={openingStyle} ready={phoneReady} openingStyle={openingStyle} onComplete={() => setOpeningVisible(false)} />}
         <ErrorDialogHost />
       </div>
     </div>

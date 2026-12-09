@@ -1,7 +1,7 @@
-export type DesktopActivityId = 'text-adventure' | 'time-capsule' | 'divination' | 'little-sip' | 'character-perspective' | 'kitchen';
+export type DesktopActivityId = 'text-adventure' | 'time-capsule' | 'divination' | 'little-sip' | 'kitchen' | 'roles' | 'channels' | 'moments' | 'wechat-reading' | 'games';
 
 export type AppId =
-  | 'nurture'
+  | 'icons'
   | 'ao3'
   | 'anthology'
   | DesktopActivityId
@@ -93,7 +93,7 @@ export interface CustomWallpapers {
   homeScreen: string;
 }
 
-export type AppIconOverrides = Partial<Record<AppId | 'little-p' | 'games', string>>;
+export type AppIconOverrides = Partial<Record<AppId | 'games', string>>;
 
 export interface WidgetAppearance {
   background: string;
@@ -128,6 +128,7 @@ export interface DesktopAppearance {
 }
 
 export interface BeautySettings {
+  iconGlass?: IconGlassAppearance;
   desktopAppearance?: DesktopAppearance;
   homeStyle?: 'classic' | 'minimal' | 'moonlit' | 'halloween' | 'christmas' | 'free';
   freeDesktop?: import('./utils/freeDesktop').FreeDesktopLayout;
@@ -138,6 +139,12 @@ export interface BeautySettings {
   transparentAppIcons?: boolean;
   homeAppearance?: HomeAppearance;
   lockScreenAppearance?: LockScreenAppearance;
+}
+
+export interface IconGlassAppearance {
+  color: string;
+  tint: number;
+  opacity: number;
 }
 
 export interface LockScreenAppearance {

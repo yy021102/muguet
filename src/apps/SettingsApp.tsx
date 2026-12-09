@@ -3,7 +3,6 @@ import { AndroidFullscreenControl } from '../components/AndroidFullscreenControl
 import { McpSettingsPanel } from '../components/McpSettingsPanel';
 import { GithubBackup } from '../components/GithubBackup';
 import { PersistentStorageSettings } from '../components/PersistentStorageSettings';
-import { preserveLauncherIconOnImport } from '../utils/launcherIcons';
 import { backupFilename } from '../utils/backupFilename';
 import { ApiModelPicker } from '../components/ApiModelPicker';
 import { ChatApiConnectionTest } from '../components/ChatApiConnectionTest';
@@ -51,8 +50,6 @@ import {
   replaceDbStorage,
 } from '../utils/dbStorage';
 import { compressUploadedImages } from '../utils/bulkImageCompression';
-import { OPENING_STYLES, type OpeningStyle } from '../utils/phoneOpening';
-import { CreamWordmark } from '../components/CreamOpeningScene';
 import {
   getVoiceProviderDefaults,
   readVoiceModelSettings,
@@ -96,8 +93,6 @@ const isApiPresetList = (value: unknown): value is ApiPreset[] =>
   );
 
 interface SettingsAppProps {
-  littlePVisible: boolean;
-  onSaveLittlePVisible: (visible: boolean) => boolean;
   runtimeSettings: ChatRuntimeSettings;
   onSaveRuntimeSettings: (settings: ChatRuntimeSettings, resumeKeepAlive?: boolean) => Promise<boolean>;
   keepAliveStatus: string;
@@ -106,11 +101,6 @@ interface SettingsAppProps {
   onToggleStatusBar: () => boolean;
   followSystemDark: boolean;
   onToggleFollowSystemDark: () => boolean;
-  openingEnabled: boolean;
-  onSaveOpening: (enabled: boolean) => Promise<boolean>;
-  openingStyle: OpeningStyle;
-  onSaveOpeningStyle: (style: OpeningStyle) => Promise<boolean>;
-  onPreviewOpening: () => void;
   onLockScreen: () => void;
   lockSettings: { mode: 'none' | 'lock' | 'password'; password: string };
   onSaveLockSettings: (settings: {
@@ -120,8 +110,6 @@ interface SettingsAppProps {
 }
 
 export const SettingsApp: React.FC<SettingsAppProps> = ({
-  littlePVisible,
-  onSaveLittlePVisible,
   runtimeSettings,
   onSaveRuntimeSettings,
   keepAliveStatus,
@@ -130,11 +118,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   onToggleStatusBar,
   followSystemDark,
   onToggleFollowSystemDark,
-  openingEnabled,
-  onSaveOpening,
-  openingStyle,
-  onSaveOpeningStyle,
-  onPreviewOpening,
   onLockScreen,
   lockSettings,
   onSaveLockSettings,
@@ -149,16 +132,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
     readSetting(SETTINGS_KEYS.imageConfigExpanded, true, (value): value is boolean => typeof value === 'boolean')
   );
   const [runtimeBusy, setRuntimeBusy] = useState(false);
-  const [openingBusy, setOpeningBusy] = useState(false);
-  const [openingError, setOpeningError] = useState('');
-  useErrorDialog(openingError);
-  const updateOpeningStyle = async (style: OpeningStyle) => {
-    setOpeningBusy(true); setOpeningError('');
-    try {
-      const saved = await onSaveOpeningStyle(style);
-      if (!saved) setOpeningError('开场样式保存失败，请检查浏览器本地存储空间。');
-    } finally { setOpeningBusy(false); }
-  };
   const [lockMode, setLockMode] = useState(lockSettings.mode);
   const [passwordDraft, setPasswordDraft] = useState(lockSettings.password);
   const [lockSettingsSaved, setLockSettingsSaved] = useState(false);
@@ -454,7 +427,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
       ) {
         throw new Error('备份文件中的数据内容无效。');
       }
-      const backupData = preserveLauncherIconOnImport(data as Record<string, string>);
+      const backupData = data as Record<string, string>;
       if (!window.confirm('导入将替换当前浏览器中本应用的全部本地数据，确定继续吗？')) return;
 
       await initializeDbStorage();
@@ -821,119 +794,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             <span>系统交互偏好</span>
           </h3>
           <div className="divide-y divide-slate-100/60">
-            <div className="p-3.5 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <Lock className="w-3.5 h-3.5 text-sky-600" />
-                <div>
-                  <p className="text-xs font-bold text-[#2C4A5C]">锁屏与密码</p>
-                  <span className="text-[10px] text-slate-400">密码仅保存在当前浏览器，用于应用内锁屏</span>
-                </div>
-              </div>
-              <select
-                value={lockMode}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  if (value === 'none' || value === 'lock' || value === 'password') {
-                    setLockMode(value);
-                  }
-                  setLockSettingsSaved(false);
-                  setLockSettingsError('');
-                }}
-                className="w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs text-[#2C4A5C] outline-none"
-                aria-label="锁屏模式"
-              >
-                <option value="none">不使用锁屏，直接进入主屏</option>
-                <option value="lock">使用锁屏，轻触直接进入</option>
-                <option value="password">使用锁屏和数字密码</option>
-              </select>
-              {lockMode === 'password' && (
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="new-password"
-                  value={passwordDraft}
-                  onChange={(event) => {
-                    setPasswordDraft(event.target.value.replace(/\D/g, '').slice(0, 4));
-                    setLockSettingsSaved(false);
-                    setLockSettingsError('');
-                  }}
-                  placeholder="设置 4 位数字密码"
-                  aria-label="设置锁屏密码"
-                  className="w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs text-[#2C4A5C] outline-none tracking-[0.3em]"
-                />
-              )}
-              <button
-                onClick={handleSaveLockSettings}
-                className="w-full rounded-xl settings-primary bg-sky-600 text-white py-2 text-xs font-bold active:scale-[0.98]"
-              >
-                保存锁屏设置
-              </button>
-              {lockSettingsSaved && <p className="text-[11px] text-emerald-700">锁屏设置已保存。</p>}
-              {lockSettingsError && <p role="alert" className="text-[11px] text-rose-600">{lockSettingsError}</p>}
-            </div>
-
-            <div className="flex items-center justify-between p-3.5">
-              <div>
-                <p className="text-xs font-bold text-[#2C4A5C]">顶部状态栏显示</p>
-                <span className="text-[10px] text-slate-400">时间、电量、灵动岛指示器</span>
-              </div>
-              <input
-                type="checkbox"
-                aria-label="顶部状态栏显示"
-                checked={showStatusBar}
-                onChange={() => {
-                  const saved = onToggleStatusBar();
-                  setStatusBarError(saved ? '' : '状态栏设置保存失败，请检查浏览器本地存储空间。');
-                }}
-              />
-            </div>
-            <AndroidFullscreenControl />
-            <div className="flex items-center justify-between p-3.5">
-              <div>
-                  <p className="text-xs font-bold text-[#2C4A5C]">跟随系统深色模式</p>
-                  <span className="text-[10px] text-slate-400">仅在设备启用深色外观时切换聊天界面</span>
-              </div>
-              <input type="checkbox" checked={followSystemDark} onChange={() => {
-                  const saved = onToggleFollowSystemDark();
-                  setStatusBarError(saved ? '' : '深色模式偏好保存失败，请检查浏览器本地存储空间。');
-              }} aria-label="跟随系统深色模式" />
-            </div>
-            <div className="p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold text-[#2C4A5C]">开机动画</p>
-                </div>
-                <input type="checkbox" aria-label="开机动画" checked={openingEnabled} disabled={openingBusy} onChange={async event => {
-                  const enabled = event.target.checked;
-                  setOpeningBusy(true);
-                  setOpeningError('');
-                  try {
-                    const saved = await onSaveOpening(enabled);
-                    setOpeningError(saved ? '' : '开机动画设置保存失败，请检查浏览器本地存储空间。');
-                  } finally {
-                    setOpeningBusy(false);
-                  }
-                }} />
-              </div>
-              <fieldset disabled={openingBusy}>
-                <legend className="sr-only">开场样式</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {OPENING_STYLES.map(style => <button key={style.id} type="button" aria-pressed={openingStyle === style.id}
-                    onClick={() => void updateOpeningStyle(style.id)}
-                    className={`yy-opening-choice ${openingStyle === style.id ? 'is-selected' : ''}`}>
-                    <span className={`yy-opening-choice-art is-${style.id}`} aria-hidden="true">
-                      {style.id === 'cream' ? <CreamWordmark /> :
-                        style.id === 'across' ? <span className="yy-opening-choice-glass" /> : 'YY'}
-                    </span>
-                    <strong>{style.name}</strong><span>{style.description}</span>
-                  </button>)}
-                </div>
-              </fieldset>
-              <button type="button" disabled={openingBusy} onClick={onPreviewOpening} className="rounded-xl border border-slate-200/70 bg-white/80 px-3 py-2 text-[11px] font-semibold text-[#657187] disabled:opacity-50">
-                预览开机动画
-              </button>
-              {openingError && <p role="alert" className="text-[11px] text-rose-600">{openingError}</p>}
-            </div>
             {statusBarError && <p role="alert" className="px-3.5 pb-2 text-[11px] text-rose-600">{statusBarError}</p>}
 
             {lockSettings.mode !== 'none' && (
@@ -977,14 +837,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
           </p>
           <p className="text-[11px] text-sky-700" role="status">保活状态：{keepAliveStatus || '未开启'}</p>
           {runtimeSettings.keepAlive && <button type="button" disabled={runtimeBusy} onClick={() => void updateRuntime({ keepAlive: true })} className="text-xs font-semibold text-sky-600">恢复保活</button>}
-        </section>
-        <section className="settings-card space-y-3">
-          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="pink"><Sparkles size={17} strokeWidth={1.7} /></span>小P · YYphone 小精灵</h3>
-          <label className="flex items-center justify-between gap-3 text-xs text-slate-600">
-            在主页显示小精灵入口
-            <input type="checkbox" checked={littlePVisible} onChange={(event) => onSaveLittlePVisible(event.target.checked)} aria-label="显示小P主页入口" />
-          </label>
-          <p className="text-[11px] leading-relaxed text-slate-500">可答疑、指路、日常聊天和发表情包，不代操作。功能指南离线可看；AI 回复使用当前主 API，默认携带最近 100 条小P消息，没有长期记忆配置，不读取角色聊天或全局世界书。隐藏入口不删除聊天。</p>
         </section>
         <h2 className="settings-section-label">数据与维护<span>给小世界留一份存档</span></h2>
         <PersistentStorageSettings/>

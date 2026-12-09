@@ -19,7 +19,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   titleDecoration,
 }) => {
   return (
-    <header className={`sticky top-0 z-30 w-full glass-nav px-3 pt-[env(safe-area-inset-top,0px)] md:pt-2.5 pb-1.5 flex items-center justify-between text-[#2C4A5C] shrink-0 border-b border-white/60 ${className}`}>
+    <header className={`muguet-app-header sticky top-0 z-30 w-full glass-nav px-3 pt-[env(safe-area-inset-top,0px)] md:pt-2.5 pb-1.5 flex items-center justify-between text-[#2C4A5C] shrink-0 border-b border-white/60 ${className}`}>
       {/* 
         Back button directly below device notch / Dynamic Island
       */}

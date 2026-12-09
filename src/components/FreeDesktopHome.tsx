@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { Plus, Pencil, Check, Move, X, Clock3, CalendarDays, Image, Type, Heart, Users, Music, IdCard, RotateCcw } from 'lucide-react';
 import { ALL_APPS } from '../data/mockData';
 import type { AppIconOverrides, AppId, AppMetadata, UserProfile } from '../types';
-import type { DesktopPage } from '../utils/desktopNavigation';
+import type { FreeDesktopPage as DesktopPage } from '../utils/desktopNavigation';
 import {
   canRemoveDesktopWidget, completeFreeDesktopLayout, defaultFreeDesktopLayout, DESKTOP_MAX_ROWS, findFreeCell,
   DESKTOP_WIDGET_TEMPLATES, moveDesktopItem, newDesktopTemplate, newDesktopWidget, putDesktopWidget, removeDesktopWidget, REQUIRED_WIDGET_TYPES, WIDGET_NAMES, WIDGET_TYPES,
@@ -194,7 +194,7 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
     </header>
     {(error || repairError) && <div role="alert" className="free-error free-desktop-error" data-desktop-action>{error || repairError}{error && <button type="button" aria-label="关闭桌面提示" onClick={() => setError('')}><X size={14}/></button>}</div>}
     {editing && <p className="free-help free-desktop-hint" data-desktop-action>资料卡、音乐和日历各保留一个；多余的可以移除。</p>}
-    <DesktopPager page={page} onChange={onPageChange} disabled={editing} pages={([0, 1] as const).map(index =>
+    <DesktopPager page={page} onChange={next => onPageChange(next === 0 ? 0 : 1)} disabled={editing} pages={([0, 1] as const).map(index =>
     <div key={index} className="free-scroll" ref={index === page ? scroll : undefined}><div className="free-grid" ref={index === page ? grid : undefined} style={{ gridTemplateRows: `repeat(${index === page ? rows : Math.min(DESKTOP_MAX_ROWS, Math.max(4, ...layout.pages[index].map(item => item.y + item.h)))},var(--free-row))` }}>
       {layout.pages[index].map(item => <section key={item.id} data-free-item={item.id} data-item-kind={item.kind}
         className={`free-item free-item-${item.kind}${drag?.id === item.id ? ' is-dragged' : ''}`}
@@ -212,7 +212,7 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
       const app = ALL_APPS.find(app => app.id === layout.dock[index]);
       return <div key={index} data-free-dock-index={index} data-free-item={app ? `app:${app.id}` : undefined} className={`free-dock-slot${drop?.zone === 'dock' && drop.index === index ? ' is-drop-target' : ''}`}>{app ? appButton(app) : editing && <span className="free-empty-dock">＋</span>}</div>;
     })}</nav>
-    <DesktopPageNavigation page={page} onChange={onPageChange}/>
+    <DesktopPageNavigation page={page} onChange={next => onPageChange(next === 0 ? 0 : 1)} pageCount={2}/>
     {drag && <div className="free-drag-ghost" data-kind={dragItem?.kind ?? 'app'} aria-hidden="true" style={{ left: drag.x - (root.current?.getBoundingClientRect().left ?? 0), top: drag.y - (root.current?.getBoundingClientRect().top ?? 0) }}>
       {dragApp ? <><span className={`free-app-icon bg-gradient-to-br ${dragApp.color}${appIcons[dragApp.id] ? ' home-custom-icon' : ''}`}>{appIcons[dragApp.id] ? <img src={appIcons[dragApp.id]} alt="" draggable={false}/> : renderIcon(dragApp.iconName, `free-app-glyph ${dragApp.textColor ?? ''}`)}</span><small>{dragApp.name}</small></> : <><span>{itemName(drag.id)}</span><Move size={18}/></>}
     </div>}

@@ -1,5 +1,6 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { clearDbStorage, removeCachedStorageItem } from './dbStorage';
+import { withoutRetiredDesktopApps } from './retiredDesktopApps';
 
 export const SETTINGS_KEYS = {
   userProfile: 'pocketos:user-profile',
@@ -33,6 +34,12 @@ export function readSetting<T>(
   fallback: T,
   isValid: (value: unknown) => value is T
 ): T {
+  if (key === SETTINGS_KEYS.beauty || key === SETTINGS_KEYS.beautyPresets) {
+    const saved = readStoredValue<unknown>(key, fallback, (_value): _value is unknown => true);
+    const cleaned = key === SETTINGS_KEYS.beauty ? withoutRetiredDesktopApps(saved)
+      : Array.isArray(saved) ? saved.map(preset => preset && typeof preset === 'object' ? { ...preset, settings: withoutRetiredDesktopApps(preset.settings) } : preset) : saved;
+    return isValid(cleaned) ? cleaned : fallback;
+  }
   return readStoredValue(key, fallback, isValid);
 }
 

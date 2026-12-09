@@ -14,7 +14,6 @@ const SHARED = new Set([
   'yyphone:opening-animation', 'yyphone:opening-style', 'yyphone:chat-appearance', 'yyphone:chat-regex',
   'yyphone:chat-stickers', 'yyphone:chat-sticker-categories', 'yyphone:chat-context-presets',
   'yyphone:calendar-appearance', 'yyphone:music-appearance', 'yyphone:music-player-appearance', 'yyphone:birthday-settings',
-  'yyphone:little-p-visible', 'yyphone:little-p-position',
   'yyphone:backup-date-naming', 'yyphone:netease-music', 'yyphone:launcher-icon',
   'yyphone:christmas-settings', 'yyphone:christmas-reward',
 ]);

@@ -124,12 +124,16 @@ export const DOCK_APPS: AppMetadata[] = [
 ];
 
 export const SECOND_PAGE_APPS: AppMetadata[] = [
-  { id: 'nurture', name: '掌心养成', iconName: 'HeartHandshake', category: '游戏', color: 'from-rose-200/60 to-purple-200/40', textColor: 'text-[#ad86a0]' },
+  { id: 'icons', name: '图标', iconName: 'Shapes', category: '美化', color: 'from-emerald-200/40 to-teal-100/30', textColor: 'text-[#5e8270]' },
+  { id: 'roles', name: '角色', iconName: 'UsersRound', category: '角色', color: 'from-emerald-200/40 to-teal-100/30', textColor: 'text-[#5e8270]' },
+  { id: 'channels', name: '视频号', iconName: 'Clapperboard', category: '生活', color: 'from-sky-200/40 to-cyan-100/30', textColor: 'text-[#668b96]' },
+  { id: 'moments', name: '朋友圈', iconName: 'Images', category: '生活', color: 'from-emerald-200/40 to-lime-100/30', textColor: 'text-[#7e936b]' },
+  { id: 'wechat-reading', name: '微信读书', iconName: 'BookOpen', category: '阅读', color: 'from-teal-200/40 to-emerald-100/30', textColor: 'text-[#658777]' },
+  { id: 'games', name: '游戏', iconName: 'Gamepad2', category: '游戏', color: 'from-violet-200/40 to-sky-100/30', textColor: 'text-[#8587a4]' },
   { id: 'text-adventure', name: '文字冒险', iconName: 'BookOpenText', category: '闲暇', color: 'from-violet-300/40 to-indigo-200/30', textColor: 'text-[#a198c9]' },
   { id: 'time-capsule', name: '时间胶囊', iconName: 'Hourglass', category: '闲暇', color: 'from-sky-200/50 to-cyan-100/30', textColor: 'text-[#8cb5c8]' },
   { id: 'divination', name: '占卜', iconName: 'Orbit', category: '闲暇', color: 'from-amber-100/60 to-purple-200/30', textColor: 'text-[#b3a078]' },
   { id: 'little-sip', name: '一杯之间', iconName: 'CupSoda', category: '闲暇', color: 'from-lime-100/60 to-emerald-200/30', textColor: 'text-[#99ad87]' },
-  { id: 'character-perspective', name: '侧写', iconName: 'ScanFace', category: '角色', color: 'from-rose-200/40 to-violet-100/30', textColor: 'text-[#ad96ba]' },
   { id: 'kitchen', name: '下厨房', iconName: 'CookingPot', category: '生活', color: 'from-orange-200/40 to-amber-100/40', textColor: 'text-[#c7a17e]' },
   { id: 'ao3', name: 'AO3', iconName: 'AO3', category: '阅读', color: 'from-red-100/80 to-rose-100/60', textColor: 'text-[#990000]' },
   { id: 'anthology', name: '文集', iconName: 'Feather', category: '阅读', color: 'from-emerald-100/60 to-rose-100/40', textColor: 'text-[#8c9f89]' },
@@ -137,40 +141,12 @@ export const SECOND_PAGE_APPS: AppMetadata[] = [
 
 export const ALL_APPS: AppMetadata[] = [...MAIN_GRID_APPS, ...SECOND_PAGE_APPS, ...DOCK_APPS];
 
-export const THEMES = [
-  {
-    id: 'ocean-dawn',
-    name: '晨曦冰蓝',
-    gradient: 'from-[#DFF1FA] via-[#EDF7FC] to-[#FFFFFF]',
-    accentColor: '#3888B8',
-    glowColor: 'rgba(223, 241, 250, 0.8)',
-    tagColor: 'bg-sky-100/80 text-sky-800',
-  },
-  {
-    id: 'peach-sakura',
-    name: '蜜桃落樱',
-    gradient: 'from-[#FCE8F0] via-[#FDF5F8] to-[#FFFFFF]',
-    accentColor: '#E07A9A',
-    glowColor: 'rgba(250, 212, 224, 0.8)',
-    tagColor: 'bg-pink-100/80 text-pink-800',
-  },
-  {
-    id: 'mint-breeze',
-    name: '薄荷晨露',
-    gradient: 'from-[#E1F7EF] via-[#F0FAF5] to-[#FFFFFF]',
-    accentColor: '#38A179',
-    glowColor: 'rgba(225, 247, 239, 0.8)',
-    tagColor: 'bg-emerald-100/80 text-emerald-800',
-  },
-  {
-    id: 'twilight-lilac',
-    name: '暮光丁香',
-    gradient: 'from-[#EBE7FA] via-[#F5F2FD] to-[#FFFFFF]',
-    accentColor: '#7E63C4',
-    glowColor: 'rgba(235, 231, 250, 0.8)',
-    tagColor: 'bg-purple-100/80 text-purple-800',
-  },
-];
+const desktopApps = [...MAIN_GRID_APPS, ...SECOND_PAGE_APPS];
+const appsPerPage = Math.ceil(desktopApps.length / 4);
+export const DESKTOP_APP_PAGES: AppMetadata[][] = Array.from({ length: 4 }, (_, page) =>
+  desktopApps.slice(page * appsPerPage, (page + 1) * appsPerPage));
+
+export const THEMES = [{ id: 'default', name: 'Default', gradient: 'from-white to-white', accentColor: '#555555', glowColor: 'transparent', tagColor: 'bg-neutral-100 text-neutral-700' }];
 
 export const FORUM_CATEGORIES = ['全部', '树洞', '剧本围读', '同人二创', '技术探索'];
 
@@ -309,23 +285,4 @@ export const MEMORY_FRAGMENTS = [
   },
 ];
 
-export const WALLPAPERS = [
-  {
-    id: 'dreamy-sky',
-    name: '浮云与微光',
-    style: 'linear-gradient(135deg, #DFF1FA 0%, #FAD4E0 60%, #FFFFFF 100%)',
-    description: '温柔水蓝与粉霞渐变',
-  },
-  {
-    id: 'clear-morning',
-    name: '晴空冰晶',
-    style: 'linear-gradient(180deg, #CEE9F7 0%, #E8F5FD 50%, #FFFFFF 100%)',
-    description: '澄澈透明的晨曦天际',
-  },
-  {
-    id: 'sweet-blossom',
-    name: '浅绯梦境',
-    style: 'linear-gradient(135deg, #FAD4E0 0%, #F5E8FF 50%, #FFFFFF 100%)',
-    description: '如春日花瓣般的暖意',
-  },
-];
+export const WALLPAPERS = [{ id: 'default', name: 'Default', style: '#dce8d8', description: '' }];

@@ -11,8 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  # Rotate the group to bypass the orphaned run left by the Actions outage.
-  group: github-pages-v2
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
@@ -21,17 +20,21 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Check types
+        run: npm run lint
       - name: Build
-        run: bun run build
+        run: npm run build
         env:
           VITE_NETEASE_API_URL: ${{ vars.NETEASE_API_URL }}
-          VITE_ACCESS_API_URL: https://yyphone.pages.dev
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
