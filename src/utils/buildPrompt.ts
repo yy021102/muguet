@@ -377,6 +377,19 @@ const getClockHour = (date: Date, timeZone?: string) => {
   return Number(hour ?? date.getHours());
 };
 
+// Shift calendar dates rather than elapsed hours so DST cannot skip/repeat a day.
+const calendarAnchors = (date: Date, timeZone?: string) => {
+  const parts = new Intl.DateTimeFormat('en', {
+    ...(timeZone ? { timeZone } : {}), year: 'numeric', month: 'numeric', day: 'numeric',
+  }).formatToParts(date);
+  const value = (type: string) => Number(parts.find(part => part.type === type)?.value);
+  const day = Date.UTC(value('year'), value('month') - 1, value('day'));
+  return [-1, 0, 1].map((offset, index) => {
+    const target = new Date(day + offset * 86400000);
+    return `${['昨天', '今天', '明天'][index]}=${target.getUTCFullYear()}年${target.getUTCMonth() + 1}月${target.getUTCDate()}日`;
+  }).join('，');
+};
+
 const timeOfDayLabel = (hour: number) =>
   hour < 5 ? '凌晨' : hour < 9 ? '清晨/早上' : hour < 12 ? '上午' : hour < 14 ? '中午' : hour < 18 ? '下午' : hour < 22 ? '晚上' : '深夜';
 
@@ -1042,15 +1055,15 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
   if (options.timeAwarenessEnabled !== false) {
     const nowDate = new Date();
     const inputDate = latestUserMessage ? Date.parse(latestUserMessage.createdAt) : NaN;
-    const lastMessageDate = options.proactive
-      ? chat.messages.filter(m => !m.hidden && m.senderId !== 'narrator' && !['thought', 'thinking', 'context-note', 'recalled'].includes(m.kind ?? '')).reduce((latest, m) => Math.max(latest, Date.parse(m.createdAt) || 0), 0)
-      : Math.max(lastLocalHistoryDate, Number.isFinite(inputDate) ? inputDate : 0);
+    const lastMessageDate = Math.max(lastLocalHistoryDate,
+      chat.messages.filter(m => !m.hidden && m.senderId !== 'narrator' && !['thought', 'thinking', 'context-note', 'recalled'].includes(m.kind ?? '')).reduce((latest, m) => Math.max(latest, Date.parse(m.createdAt) || 0), 0));
     const gapMs = lastMessageDate > 0 ? nowDate.getTime() - lastMessageDate : 0;
     const hour = getClockHour(nowDate, options.timeZone);
     messages.push({
       role: 'system',
       content: [
         `【当前时间】现在是${formatClock(nowDate, options.timeZone)}，${timeOfDayLabel(hour)}。`,
+        `【日历参照】${calendarAnchors(nowDate, options.timeZone)}。以上按${options.timeZone || '设备本地时区'}计算；跨过午夜就是新的一天，即使只隔几分钟也要区分日期，实际间隔仍按时间戳计算。`,
         options.proactive && lastMessageDate > 0 ? `【上次聊天间隔】上一次实际发言在${formatClock(new Date(lastMessageDate), options.timeZone)}，距现在${formatDuration(Math.max(0, gapMs))}。这次主动联系不代表旧消息刚刚再次发来。` : '',
         Number.isFinite(inputDate)
           ? `【末尾玩家消息的原始发送时间】${formatClock(new Date(inputDate), options.timeZone)}${nowDate.getTime() - inputDate >= 60000 ? `，距现在${formatDuration(nowDate.getTime() - inputDate)}` : ''}。提示词末尾单独列出的玩家消息仍是这条原消息，不是在点击生成回复时重新发送。`
@@ -1060,6 +1073,7 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
           : '请结合现在的时间段（早晨、饭点、深夜等）自然体现角色的状态，不要生硬报时。',
         '关于作息：不要催促玩家睡觉或早起。夜深时最多轻轻关心一次，玩家没有表示要睡就不要再提；禁止反复、连续地催睡、劝睡或“该睡了”式的叮嘱。',
         '【按发送时间理解留言】玩家可能在不同时间连续留言而你一直尚未回复，不能因为现在一起生成回复，就把这些话都当成刚刚发送。较早消息中的“刚刚”“现在”“等会儿”应结合那条消息的发送时间理解；发言时间也不等于其中提到的事件发生时间。结合较新的消息判断情况是否已有变化，不擅自认定旧安排仍未发生或问题仍未解决。可以自然回应不同时段的留言，不必逐条报时；没有回复记录时，不要假装早已回复过，也不要把自己未回复的间隔说成玩家不理你。',
+        '【相对时间与约定】历史消息里的“今天、昨天、明天、今晚、下周”以那条消息发送时的聊天日期为基准，回复时换算到当前日期；例如昨天说的“明天考试”指今天。区分计划时间、事件发生时间与消息发送时间。约定尚未到时不要提前说已发生；时间已过也不代表玩家已完成，缺少后续信息时自然询问。不要仅凭聊天空白推断玩家一直在等待、失眠或故意冷落你；不编造已经兑现的提醒、回复或约定。',
         '聊天记录中的发送时间标记和“（时间流逝…）”都是系统提供的元信息，不是任何人说的话；当前时间是本次生成回复的时间，与各条消息的发送时间不同。不要把时间标记当作台词复述。',
       ].filter(Boolean).join('\n'),
     });

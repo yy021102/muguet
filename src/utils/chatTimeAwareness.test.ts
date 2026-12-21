@@ -160,3 +160,27 @@ test('private context notes and hidden narration do not reset the last real conv
   assert.doesNotMatch(result.map(item => item.content).join('\n'), /不应作为聊天的新消息/);
   assert.equal(result.filter(item => item.content.startsWith('【消息发送时间】')).length, 0);
 });
+
+test('calendar anchors use the chat date across midnight and year boundaries', () => {
+  mock.timers.tick(new Date('2027-01-01T00:05:00+08:00').getTime() - now.getTime());
+  const context = timeContext(prompt());
+  assert.match(context, /昨天=2026年12月31日，今天=2027年1月1日，明天=2027年1月2日/);
+  assert.match(context, /昨天说的“明天考试”指今天/);
+  assert.match(timeContext(prompt({ timeZone: 'America/Los_Angeles' })), /昨天=2026年12月30日，今天=2026年12月31日，明天=2027年1月1日/);
+  assert.doesNotMatch(timeContext(prompt({ timeAwarenessEnabled: false })), /日历参照|相对时间与约定/);
+});
+
+test('calendar tomorrow advances one date through daylight saving transitions', () => {
+  mock.timers.setTime(new Date('2026-11-01T00:30:00-07:00').getTime());
+  assert.match(timeContext(prompt({ timeZone: 'America/Los_Angeles' })), /昨天=2026年10月31日，今天=2026年11月1日，明天=2026年11月2日/);
+});
+
+test('trimming history does not mistake an older user message for the latest conversation', async () => {
+  await storeMessages([
+    message('old', '我去吃饭了', '2026-11-03T13:22:00+08:00'),
+    message('reply', '回来再聊', '2026-11-03T15:21:00+08:00', 'a'),
+  ]);
+  const context = timeContext(prompt({ historyLimit: 0 }));
+  assert.match(context, /原始发送时间】.*13:22，距现在2 小时/);
+  assert.doesNotMatch(context, /距离上一条聊天消息已过去/);
+});
