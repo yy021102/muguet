@@ -138,12 +138,3 @@
 .inspection-action-receipts svg { flex-shrink:0; margin-top:2px; }
 .inspection-action-receipts span { overflow-wrap:anywhere; }
 @media(prefers-reduced-motion:reduce) { .inspection-page { animation:none; } .inspection-touch { animation-duration:.4s; } }
-@media(prefers-color-scheme:dark) {
-  :root[data-follow-system-dark=true] .phone-inspection { background:linear-gradient(140deg,#352d3f,#1e303e); color:#c4d2df; }
-  :root[data-follow-system-dark=true] .inspection-screen { --inspection-bg:#111; --inspection-paper:#1f1f1f; --inspection-text:#ddd; --inspection-muted:#888; --inspection-rule:#303030; }
-  :root[data-follow-system-dark=true] .phone-inspection :is(.inspection-reaction,.inspection-comments p,.inspection-header button,.inspection-controls button) { background:#293e4ce8; color:#c4d2df; border-color:#425565; }
-  :root[data-follow-system-dark=true] .inspection-avatar { background:#40505d; color:#c4d2df; }
-  :root[data-follow-system-dark=true] .inspection-moments-cover { background:linear-gradient(135deg,#354851,#58434e); }
-  :root[data-follow-system-dark=true] .inspection-chat-line.is-own .inspection-bubble { background:#3eb561; color:#111; }
-  :root[data-follow-system-dark=true] .inspection-setup :is(.inspection-permission,.inspection-hidden-chats label,.inspection-setup-footer button) { background:#293e4ce8; color:#c4d2df; border-color:#425565; }
-}

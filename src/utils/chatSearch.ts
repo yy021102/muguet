@@ -1,5 +1,5 @@
 export interface SearchMessage { id: string; text: string; senderId?: string; senderName?: string; createdAt: string; kind?: string; source?: string }
-export interface SearchConversation { id: string; targetId: string; type: 'chat' | 'alias'; title: string; avatarUrl?: string; messages: SearchMessage[] }
+export interface SearchConversation { id: string; targetId: string; type: 'chat'; title: string; avatarUrl?: string; messages: SearchMessage[] }
 export interface ChatSearchResult { conversation: SearchConversation; hits: Array<{ message: SearchMessage; occurrences: number }>; occurrences: number }
 
 export function keywordOccurrences(text: string, query: string): number {

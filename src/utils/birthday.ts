@@ -5,7 +5,6 @@ import { readStoredValue } from './localStorage';
 import { readTheaterSnapshot } from './memoryTheater';
 import { activeMemoryArchive } from './memoryArchives';
 import { getWorldBookEntriesForContacts } from './worldBookPrompt';
-import { isWeChatFavorites, WECHAT_FAVORITES_KEY, type WeChatFavorite } from './wechatFavorites';
 
 export const BIRTHDAY_SETTINGS_KEY = 'muguet:birthday-settings';
 export const BIRTHDAY_LETTERS_KEY = 'muguet:birthday-letters';
@@ -158,18 +157,7 @@ function birthdayWrite<T>(work: () => Promise<T>): Promise<T> {
   const next = writes.then(work, work); writes = next.catch(() => {}); return next;
 }
 
-export function keepBirthdayLetter(letter: BirthdayLetter): Promise<void> {
-  return birthdayWrite(async () => {
-    const favorites = readStoredValue(WECHAT_FAVORITES_KEY, [] as WeChatFavorite[], isWeChatFavorites);
-    const id = `birthday:${letter.id}`;
-    if (favorites.some(f => f.id === id)) return;
-    const favorite: WeChatFavorite = { id, sourceChatId: '', sourceMessageId: id, sourceChatTitle: '生日来信',
-      sourceSenderName: letter.characterName, savedAt: new Date().toISOString(),
-      message: { kind: 'link', text: letter.title, title: letter.title, content: letter.body, source: `生日来信 · ${letter.characterName}` } };
-    await setStorageItemsAtomically({ [WECHAT_FAVORITES_KEY]: [favorite, ...favorites] });
-    window.dispatchEvent(new Event(BIRTHDAY_CHANGE));
-  });
-}
+
 /** Explicit sharing is the only way a birthday letter enters chat history. No long-term memory write. */
 export function shareBirthdayLetter(letter: BirthdayLetter): Promise<string> {
   return birthdayWrite(async () => {

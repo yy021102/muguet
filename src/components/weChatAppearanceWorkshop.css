@@ -5,6 +5,30 @@
 .workshop-heading-icon { display: flex; width: 45px; height: 45px; border-radius: 16px; align-items: center; justify-content: center; background: linear-gradient(140deg,#e7d9ef,#d8eaf7); color: #8e8ab0; border: 1px solid #fff; }
 .workshop-heading h2 { font-size: 19px; letter-spacing: .04em; margin: 0 0 4px; font-weight: 600; }
 .workshop-heading p,.workshop-note { font-size: 10px; line-height: 1.8; color: var(--workshop-muted); margin: 0; }
+.workshop-builtins { margin: 0 0 16px; }
+.workshop-builtins-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 10px; }
+.workshop-builtins-heading h3 { margin: 0; font-size: 13px; font-weight: 500; }
+.workshop-builtins-heading > span { font-size: 10px; color: var(--workshop-muted); }
+.workshop-builtins-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+#root [data-muguet-glass] .workshop-builtins-grid > button { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; padding: 8px 6px 10px; border: 1px solid #dce5e5; border-radius: 16px; background: #ffffff9c; color: var(--workshop-ink); text-align: center; box-shadow: none; }
+#root [data-muguet-glass] .workshop-builtins-grid > button[aria-pressed=true] { border-color: #91b4a5; background: #f1f9f5; box-shadow: 0 0 0 1px #91b4a533; }
+.workshop-builtins-grid strong { font-size: 11px; font-weight: 500; }
+.workshop-builtins-grid small { font-size: 8px; line-height: 1.5; color: var(--workshop-muted); }
+.workshop-style-mini { display: flex; flex-direction: column; gap: 5px; height: 83px; padding: 8px; border-radius: 10px; background: #f5f8f7; overflow: hidden; }
+.style-mini-header { display: block; align-self: center; width: 16px; height: 3px; margin-bottom: 5px; border-radius: 4px; background: #cdd9d5; }
+.style-mini-row { position: relative; display: block; height: 11px; width: 68%; margin-left: 10px; border-radius: 5px; background: #fff; }
+.style-mini-row::before { content: ''; position: absolute; left: -12px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #c5d9cf; }
+.style-mini-own { align-self: flex-end; width: 55%; margin: 0 10px 0 0; background: #dceee6; }
+.style-mini-own::before { left: auto; right: -12px; }
+[data-style=grouped] .style-mini-follow::before { display: none; }
+[data-style=imessage] .style-mini-header { height: 10px; width: 10px; border-radius: 50%; margin: -3px 0 1px; }
+[data-style=imessage] .style-mini-row { margin-left: 0; background: #e9e9eb; }
+[data-style=imessage] .style-mini-row::before { display: none; }
+[data-style=imessage] .style-mini-own { margin-right: 0; background: #007aff; }
+[data-style=wechat] { background: #ededed; }
+[data-style=wechat] .style-mini-row { border-radius: 2px; }
+[data-style=wechat] .style-mini-row::before { border-radius: 2px; background: #ccd8de; }
+[data-style=wechat] .style-mini-own { background: #95ec69; }
 .workshop-tabs { display: flex; border-radius: 16px; background: var(--workshop-card); border: 1px solid var(--workshop-line); padding: 4px; gap: 4px; margin-bottom: 13px; }
 .workshop-tabs button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; padding: 10px 0; border: 0; border-radius: 12px; color: var(--workshop-muted); background: transparent; font-size: 12px; }
 .workshop-tabs button[aria-selected=true] { color: #6b789d; background: linear-gradient(135deg,#eeebf7,#e9f2fa); box-shadow: 0 3px 8px #a5b5ce12; }
@@ -55,9 +79,5 @@
 .workshop-error,.workshop-message { font-size: 10px; line-height: 1.8; margin: 0 0 7px; color: #b77189; }
 .workshop-message { color: #759487; }
 .workshop-spin { animation: workshop-spin 1s linear infinite; } @keyframes workshop-spin { to { transform: rotate(360deg); } }
-.wechat-app[data-wechat-theme=dark] .wechat-workshop { --workshop-ink: #c8d4df; --workshop-muted: #8c9aaa; --workshop-card: #262e38ed; --workshop-line: #3b4652; --workshop-input: #202832; background: radial-gradient(ellipse at 0 0,#352f3e,transparent 55%),radial-gradient(ellipse at 100% 25%,#263c4b,transparent 60%),#1e252e; }
-.wechat-app[data-wechat-theme=dark] .workshop-tabs button[aria-selected=true] { background: #3e485b; color: #d6ddeb; }
-.wechat-app[data-wechat-theme=dark] .workshop-heading-icon { background: linear-gradient(140deg,#4d405a,#354e62); border-color: #667080; }
-.wechat-app[data-wechat-theme=dark] .workshop-mode button[aria-pressed=true] { color: #bdc9e2; border-color: #71819c; }
 @media (max-width: 340px) { .wechat-workshop { padding-left: 10px; padding-right: 10px; } .workshop-card { padding: 11px; } .workshop-colors { gap: 7px; } }
 @media (prefers-reduced-motion: reduce) { .workshop-spin { animation: none; } }

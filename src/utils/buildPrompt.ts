@@ -21,7 +21,6 @@ import { buildGrowthInjection, buildJournalInjection } from './journalData';
 import { describeChatSource, resolveChatHistoryCount } from './chatHistory';
 import { buildGroupJournalInjection } from './groupJournal';
 import { buildChannelMemory } from './channelMemory';
-import { buildAliasMemoryContext, canReadAliasExperience } from './aliasAccounts';
 import { CHAT_COMMUNICATION_RULES } from './chatCommunication';
 import { chatGiftAvailable } from './chatFeaturePrompt';
 import { CHINESE_OUTPUT_RULES, messageTranslation, type ChatTranslation } from './chatLanguage';
@@ -621,7 +620,7 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
   const historyOverride = options.historyWindowOverride === undefined ? undefined : resolveChatHistoryCount(options.historyWindowOverride);
   const requestedHistoryLimit = historyOverride ?? chat.currentChatHistoryCount ?? historyLimit;
   const recentLimit = resolveChatHistoryCount(requestedHistoryLimit);
-  const worldBookScan = chat.messages.filter(message => message.kind !== 'context-note' && canReadAliasExperience(message)).slice(-recentLimit).map(message => message.text);
+  const worldBookScan = chat.messages.filter(message => message.kind !== 'context-note').slice(-recentLimit).map(message => message.text);
   if (currentInput?.trim() && currentInput !== chat.messages.at(-1)?.text) worldBookScan.push(currentInput);
 
   // 1. System base instruction.
@@ -711,10 +710,7 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
   }
 
   // 朋友圈：只注入对聊天中角色尚未读过的动态/评论，已读的不再重复。
-  if (chat.type === 'direct') {
-    const aliasContext = buildAliasMemoryContext(chat.participantIds, true);
-    if (aliasContext) messages.push({ role: 'system', tokenCategory: 'memory', content: aliasContext });
-  }
+
   const unreadMoments = momentsInjection ?? buildMomentsInjection(
     chat.participantIds,
     chat.type === 'observer',
@@ -908,7 +904,7 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
   }
   const localMessages = chat.messages
     .filter((message) =>
-      canReadForumForward(message, chat, chat) && canReadAliasExperience(message) &&
+      canReadForumForward(message, chat, chat) &&
       message.id !== latestUserMessage?.id
     )
     .slice(-recentLimit)
@@ -939,7 +935,7 @@ export const buildPrompt = (options: BuildPromptOptions): OpenAiMessage[] => {
             if (groupJournal) messages.push({ role: 'system', tokenCategory: 'memory', content: groupJournal });
           }
           return conversation.messages
-            .filter((message) => canReadForumForward(message, conversation, chat) && canReadAliasExperience(message))
+            .filter((message) => canReadForumForward(message, conversation, chat))
             .slice(-attachedLimit)
             .map((message) => ({ date: Date.parse(message.createdAt) || 0, message, conversation }));
         })

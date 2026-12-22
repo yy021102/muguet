@@ -97,8 +97,6 @@ interface SettingsAppProps {
   onSaveRuntimeSettings: (settings: ChatRuntimeSettings, resumeKeepAlive?: boolean) => Promise<boolean>;
   keepAliveStatus: string;
   onBack: () => void;
-  followSystemDark: boolean;
-  onToggleFollowSystemDark: () => boolean;
   onLockScreen: () => void;
   lockSettings: { mode: 'none' | 'lock' | 'password'; password: string };
   onSaveLockSettings: (settings: {
@@ -112,8 +110,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   onSaveRuntimeSettings,
   keepAliveStatus,
   onBack,
-  followSystemDark,
-  onToggleFollowSystemDark,
   onLockScreen,
   lockSettings,
   onSaveLockSettings,

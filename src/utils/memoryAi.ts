@@ -6,7 +6,6 @@ import { getWorldBookEntriesForContacts } from './worldBookPrompt';
 import { readStoredValue } from './localStorage';
 import { getChatRelationContexts } from './chatContext';
 import { giftMemoryContent } from './giftMemory';
-import { ALIAS_MEMORY_RULES } from './aliasAccounts';
 import { readMemoryUserName } from './memoryIdentity';
 import {
   addMemoryCandidates,
@@ -25,7 +24,7 @@ import {
 
 export const requestMemoryAiText: typeof requestConfiguredAiText = (system, user, options = {}) => {
   const settings = readMemorySettings();
-  return requestConfiguredAiText(`${system}\n${ALIAS_MEMORY_RULES}`, user, {
+  return requestConfiguredAiText(`${system}`, user, {
     ...options,
     ...(settings.useSecondaryApi ? { api: settings.secondaryApi } : {}),
   });

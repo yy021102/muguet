@@ -152,7 +152,7 @@ export const ListenTogetherWidget: React.FC<{
 
   return (
     <>
-      {!fullScreen && (variant === 'glass' ? <div className="music-glass-widget" data-desktop-widget {...widgetHold}
+      {!fullScreen && (variant === 'glass' ? <div className="music-glass-widget liquid-widget-surface" data-desktop-widget data-liquid-widget {...widgetHold}
         aria-label="一起听歌组件，长按编辑" style={background ? { backgroundImage: `linear-gradient(#ffffff36,#ffffff14),url(${JSON.stringify(background)})` } : undefined}>
         <div className="music-glass-record-area">
           <button type="button" className="music-glass-cover" aria-label="添加或管理音乐" onClick={openPanel} data-playing={player.isPlaying}>

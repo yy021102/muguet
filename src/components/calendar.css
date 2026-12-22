@@ -56,9 +56,3 @@
 .calendar-location-clear { font-size:10px; color:#b58fa4; justify-self:end; }
 .calendar-weather-error { padding-top:8px; font-size:11px; color:#b48195; }
 .calendar-weather-credit { display:block; margin-top:12px; text-align:right; color:#9aa9b5; font-size:8px; }
-@media(prefers-color-scheme:dark) {
-  :root[data-follow-system-dark=true] .calendar-app { background:radial-gradient(ellipse at 0 0,#3b3040,transparent 60%),#1d2a34; color:#c5d1dd; }
-  :root[data-follow-system-dark=true] .calendar-app :is(.calendar-month-card,.calendar-app-tabs,.calendar-agenda > div,.calendar-weather) { background:#293c49d9; border-color:#455562; }
-  :root[data-follow-system-dark=true] .calendar-app :is(h2,.calendar-app-header p,button,p,.calendar-weather-now strong,.calendar-agenda-heading > p) { color:inherit; }
-  :root[data-follow-system-dark=true] .calendar-app :is(.bg-white,.bg-white\/70,.bg-slate-50,.bg-slate-100\/80,.calendar-city-result,.calendar-locate,.calendar-city-search input) { background-color:#344753; color:#c5d1dd; border-color:#4a5d6b; }
-}

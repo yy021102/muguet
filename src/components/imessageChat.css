@@ -1,0 +1,118 @@
+/* The default conversation layout. Custom themes without the layout marker keep their own geometry. */
+.wechat-app[data-message-layout='imessage'] {
+  --imessage-surface: #fff;
+  --imessage-pill: #fff;
+  --imessage-hairline: #d8d8dc;
+  --imessage-ink: #1c1c1e;
+  --imessage-muted: #8e8e93;
+  --imessage-blue: #007aff;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] { background-color: var(--imessage-surface) !important; }
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] :is(.muguet-chat-surface,.muguet-chat-history) { background-color: var(--imessage-surface) !important; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-payment-card::before { display: none; }
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] > .muguet-app-header {
+  min-height: 88px;
+  padding: 3px 16px 10px;
+  align-items: center;
+  border-bottom: 0 !important;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-header-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 5px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e9edf2 !important;
+  color: #6b7584 !important;
+  box-shadow: none !important;
+  font-size: 19px;
+  font-weight: 500;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-header-title { color: var(--imessage-ink) !important; font-size: calc(12px * var(--font-scale, 1)); font-weight: 500; }
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] :is(.muguet-header-back,.muguet-header-action) { color: var(--imessage-blue) !important; }
+.wechat-chat-open[data-message-layout='imessage'][data-chat-type='direct'] .muguet-chat-message-row > .muguet-chat-avatar { display: none; }
+.wechat-chat-open[data-message-layout='imessage']:not([data-chat-type='direct']) .muguet-chat-message-row { --muguet-theme-avatar-size: 28px; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-sender-name { display: block; margin: 0 0 4px 10px; color: var(--imessage-muted); font-size: 11px; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-message-content { max-width: 80%; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-message-bubble.is-plain { border: 0; border-radius: 20px; padding: 10px 15px; box-shadow: none; color: var(--imessage-ink); line-height: 1.45; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-message-bubble.is-user.is-plain { color: #fff; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-message-bubble.is-plain::before { content: ''; position: absolute; display: block; width: 22px; height: 12px; left: -3px; right: auto; top: auto; bottom: 0; background: inherit; pointer-events: none; clip-path: path('M 22 0 C 17 5 11 9 0 10 C 7 12 17 11 22 8 Z'); }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-message-bubble.is-user.is-plain::before { left: auto; right: -3px; transform: scaleX(-1); }
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr) 30px 34px;
+  gap: 6px;
+  align-items: end;
+  width: calc(100% - 24px);
+  min-height: 46px;
+  margin: 6px 12px calc(12px + var(--wechat-chat-safe-bottom, min(env(safe-area-inset-bottom,0px),20px)));
+  padding: 0 7px 0 0;
+  background: transparent !important;
+  border: 0 !important;
+  isolation: isolate;
+}
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 44px;
+  border: 1px solid var(--imessage-hairline);
+  border-radius: 24px;
+  background: var(--imessage-pill);
+  box-shadow: 0 3px 14px rgb(0 0 0 / .035);
+  pointer-events: none;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer .muguet-chat-input {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 46px;
+  width: 100%;
+  margin: 0;
+  padding: 11px 0 10px 12px;
+  background: transparent !important;
+  color: var(--imessage-ink) !important;
+  border: 0 !important;
+  border-radius: 0;
+  line-height: 24px;
+  max-height: 144px;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer:focus-within::before { border-color: #8cbaf4; }
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-input::placeholder { color: var(--imessage-muted); }
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer .muguet-chat-attachments {
+  grid-column: 1;
+  grid-row: 1;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 5px;
+  border-radius: 50%;
+  background: #f0f0f2 !important;
+  color: #6d6d72 !important;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer .muguet-chat-emoji {
+  grid-column: 3;
+  grid-row: 1;
+  width: 30px;
+  height: 34px;
+  margin-bottom: 6px;
+  color: var(--imessage-muted) !important;
+}
+#root [data-muguet-glass] .wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer :is(.muguet-chat-send,.muguet-chat-generate) {
+  grid-column: 4;
+  grid-row: 1;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  color: #fff !important;
+  background: var(--imessage-blue) !important;
+}
+.wechat-chat-open[data-message-layout='imessage'] .muguet-chat-composer .muguet-chat-generate > svg { width: 18px; height: 18px; }
+.wechat-chat-open[data-message-layout='imessage'] :is(.muguet-chat-attachment-panel,.muguet-chat-emoji-panel) { border-radius: 22px; margin-bottom: 12px; }
+.wechat-chat-open[data-message-layout='imessage'][data-chat-type='observer'] .muguet-chat-composer > span { grid-column: 1; grid-row: 1; align-self: center; padding: 8px 0; font-size: 10px; }

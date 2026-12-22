@@ -9,7 +9,6 @@ import { chatFeatureInstructions } from './chatFeaturePrompt';
 import { permittedSticker } from './chatRuntime';
 import { parseChatResponse } from './aiResponse';
 import { toMessageContent } from './buildPrompt';
-import { favoriteShareContent, snapshotFavoriteMessage } from './wechatFavorites';
 
 afterEach(() => mock.restoreAll());
 const dice = BUILTIN_STICKERS[0];
@@ -88,16 +87,4 @@ test('characters use the existing sticker protocol and cannot set their result; 
   assert.doesNotMatch(chatFeatureInstructions({ ...scene, stickerCatalog: '' }), /builtin-dice/);
   assert.doesNotMatch(chatFeatureInstructions({ ...scene, stickerCatalog: '萌：[builtin-1|小猫爱心]' }), /builtin-dice/);
   assert.doesNotMatch(chatFeatureInstructions({ ...scene, callMode: 'voice' }), /builtin-dice/);
-});
-
-test('dice history, independent favorites and forwarding preserve the same face and point description', () => {
-  mock.method(Math, 'random', () => 0.999999);
-  const rolled = resolveChatSticker(dice);
-  const message = { id: 'm', senderId: 'user', kind: 'sticker', text: rolled.description, imageUrl: rolled.imageUrl, createdAt: new Date().toISOString() };
-  assert.match(toMessageContent(message), /骰子：6点/);
-  const snapshot = snapshotFavoriteMessage(message);
-  const shared = favoriteShareContent({ id: 'f', sourceChatId: 'chat', sourceMessageId: 'm', sourceChatTitle: '骰子游戏',
-    sourceSenderName: '玩家', savedAt: message.createdAt, message: snapshot });
-  assert.equal(readChatDiceValue(shared), 6); assert.equal(shared.text, message.text);
-  assert.equal(shared.imageUrl, message.imageUrl);
 });

@@ -7,13 +7,13 @@ import { AvatarFrameEditor } from './AvatarFrameEditor';
 import { WeChatAppearancePreview } from './WeChatAppearancePreview';
 import './weChatAppearanceWorkshop.css';
 import { appearanceFilename } from '../utils/appearanceName';
+import { applyBuiltinChatStyle, BUILTIN_CHAT_STYLES, builtinChatStyleId } from '../utils/chatLayouts';
 
 type Tab = 'page' | 'bubbles' | 'preview';
 interface Props { appearance: ChatAppearance; userName: string; userAvatar?: string; characterAvatar?: string; characterName?: string; onSave: (next: ChatAppearance) => Promise<void> }
 export function WeChatAppearanceWorkshop({ appearance, userName, userAvatar, characterAvatar, characterName, onSave }: Props) {
   const [draft, setDraft] = useState(() => structuredClone(appearance));
   const [tab, setTab] = useState<Tab>('page');
-  const [darkPreview, setDarkPreview] = useState(false);
   const [groupPreview, setGroupPreview] = useState(false);
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<Record<AppearancePart, string>>({ page: '', bubbles: '', all: '' });
@@ -127,14 +127,26 @@ export function WeChatAppearanceWorkshop({ appearance, userName, userAvatar, cha
 
   return <div className="wechat-workshop">
     <header className="workshop-heading"><span className="workshop-heading-icon"><LayoutTemplate size={23} /></span><div><h2>美化工坊</h2><p>喜欢的页面，配上喜欢的气泡。</p></div></header>
+    <section className="workshop-builtins" aria-label="内置聊天样式">
+      <div className="workshop-builtins-heading"><h3>聊天样式</h3><span>轻聊为默认样式</span></div>
+      <div className="workshop-builtins-grid">
+        {BUILTIN_CHAT_STYLES.map(style => <button type="button" key={style.id} disabled={busy} aria-label={`使用${style.name}样式`} aria-pressed={builtinChatStyleId(draft) === style.id} onClick={() => {
+          setDraft(current => applyBuiltinChatStyle(current, style.id));
+          setSelected(current => ({ ...current, page: '', all: '' }));
+          setMessage(''); setError('');
+        }}>
+          <span className="workshop-style-mini" data-style={style.id} aria-hidden="true"><i className="style-mini-header"/><i className="style-mini-row"/><i className="style-mini-row style-mini-follow"/><i className="style-mini-row style-mini-own"/></span>
+          <strong>{style.name}</strong><small>{style.description}</small>
+        </button>)}
+      </div>
+    </section>
     <div className="workshop-tabs" role="tablist" aria-label="美化栏目">
       {([{ id: 'page', label: '页面', Icon: LayoutTemplate }, { id: 'bubbles', label: '气泡', Icon: MessageCircle }, { id: 'preview', label: '预览', Icon: Eye }] as const).map(({ id, label, Icon }) => <button key={id} id={`workshop-tab-${id}`} role="tab" aria-controls="workshop-panel" aria-selected={tab === id} onClick={() => { setTab(id); setName(''); setMessage(''); setError(''); }}><Icon size={15} />{label}</button>)}
     </div>
     <section className="workshop-preview-card">
-      <div className="workshop-preview-heading"><span>实时预览</span><div className="workshop-preview-mode" aria-label="预览模式"><button aria-pressed={!darkPreview} onClick={() => setDarkPreview(false)}>浅色</button><button aria-pressed={darkPreview} onClick={() => setDarkPreview(true)}>深色</button></div></div>
+      <div className="workshop-preview-heading"><span>实时预览</span></div>
       <div className="workshop-preview-mode" aria-label="预览对话类型"><button aria-pressed={!groupPreview} onClick={() => setGroupPreview(false)}>单聊</button><button aria-pressed={groupPreview} onClick={() => setGroupPreview(true)}>群聊</button></div>
-      <WeChatAppearancePreview appearance={draft} compiledCss={compiledCss} dark={darkPreview} group={groupPreview} tall={tab === 'preview'} userAvatar={userAvatar} userName={userName} characterAvatar={characterAvatar} characterName={characterName} />
-      {darkPreview && <p className="workshop-note">深色预览使用系统样式，自定义美化在浅色模式生效。</p>}
+      <WeChatAppearancePreview appearance={draft} compiledCss={compiledCss} group={groupPreview} tall={tab === 'preview'} userAvatar={userAvatar} userName={userName} characterAvatar={characterAvatar} characterName={characterName} />
     </section>
     <fieldset disabled={busy} className="workshop-fields" id="workshop-panel" role="tabpanel" aria-labelledby={`workshop-tab-${tab}`}>
       {tab === 'page' && <>

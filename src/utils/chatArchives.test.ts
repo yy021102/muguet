@@ -7,7 +7,7 @@ import { activeMemoryArchive, chatArchiveKey, deleteMemoryArchive, guardMemoryAr
 import { buildMemoryInjection, readEmbeddings, readMemories, readMemorySettings, writeMemories } from './memoryData';
 import { readGrowthNotes, readJournalEntries, readJournalSettings, writeJournalEntries } from './journalData';
 import { readGroupJournal } from './groupJournal';
-import { ALIAS_ACCOUNTS_KEY, buildAliasMemoryContext, readAliasState, sendAliasMessage, visibleAliasThreads } from './aliasAccounts';
+
 import { buildPrompt } from './buildPrompt';
 
 const values = new Map<string, string>();let failKey = '';
@@ -41,9 +41,7 @@ beforeEach(async () => {
   writeStoredValue('muguet:memory-growth', [{ id: 'gr1', charId: 'a', relationship: '比以前更信任', changes: '愿意说出期待', habits: '', status: 'active', basedOnUntil: stamp(2), createdAt: stamp(2) }]);
   writeStoredValue('muguet:memory-settings', { cursors: { a: stamp(2), b: stamp(1) }, topK: 3 });
   writeStoredValue('muguet:memory-journal-settings', { journalCursors: { a: stamp(2) }, journalEvery: 60, journalPrompt: '保留约定' });
-  writeStoredValue(ALIAS_ACCOUNTS_KEY, { profiles: [{ id: 'p', owner: 'user', userProfileId: 'player', name: '晚风', handle: 'night_wind', avatarUrl: '', bio: '', createdAt: stamp(1) }],
-    threads: [{ id: 'alias-source', charId: 'a', userProfileId: 'player', archiveKey: sourceScope, userAccountId: 'p', characterAccountId: 'main', requester: 'user', status: 'accepted', requestText: '认识一下', requestReply: '你好', identity: 'unknown', blocked: false, unread: 0, createdAt: stamp(1), updatedAt: stamp(2), revision: 2, activityId: 'already-mentioned', mainMentionedActivityId: 'already-mentioned', messages: [{ id: 'am', from: 'user', text: '只是路过问声好', createdAt: stamp(2), identityAtTime: 'unknown' }] }],
-    autoEnabled: false, checks: { [JSON.stringify(['a', sourceScope, 'player'])]: 123 }, lastError: '' });
+
 });
 
 test('a branch inherits the exact conversation, independent memories and vectors, merged journal graph, growth and cursors', async () => {
@@ -59,7 +57,7 @@ test('a branch inherits the exact conversation, independent memories and vectors
   const journal = readJournalEntries();assert.equal(journal.length, 2);assert.equal(journal.find(e => e.level === 1)?.mergedInto, journal.find(e => e.level === 2)?.id);assert(journal.every(e => !['jr1', 'jr2'].includes(e.id)));assert.equal(journal[0].fromMessageId, 'm1');
   assert.notEqual(readGrowthNotes()[0].id, 'gr1');assert.equal(readGrowthNotes()[0].status, 'active');
   assert.equal(readMemorySettings().cursors.a, stamp(2));assert.equal(readJournalSettings().journalCursors.a, stamp(2));assert.equal(readJournalSettings().journalEvery, 60);
-  const alias = visibleAliasThreads()[0];assert.notEqual(alias.id, 'alias-source');assert.equal(alias.identity, 'unknown');assert.equal(alias.mainMentionedActivityId, 'already-mentioned');assert.equal(readAliasState().checks[JSON.stringify(['a', chatArchiveKey('a', id), 'player'])], 123);
+
 });
 
 test('editing, continuing and deleting branch memories cannot change the saved source or sibling timelines', async () => {
@@ -67,19 +65,19 @@ test('editing, continuing and deleting branch memories cannot change the saved s
   writeMemories(readMemories().map(m => m.charId === 'a' ? { ...m, content: 'BRANCH_ONLY_MEMORY' } : m));
   writeJournalEntries(readJournalEntries().map(e => ({ ...e, content: 'BRANCH_ONLY_JOURNAL' })));
   const all = read('muguet:wechat-chats');all[0].messages.push({ id: 'branch-new', senderId: 'a', text: 'BRANCH_ONLY_DIALOGUE', createdAt: stamp(4) });writeStoredValue('muguet:wechat-chats', all);
-  sendAliasMessage(visibleAliasThreads()[0].id, 'BRANCH_ONLY_ALIAS');
+
   const oldGuard = guardMemoryArchive('a');
   await changeChatArchive('chat-a', { mode: 'switch', targetId: 'archive-default' });
-  assert.throws(oldGuard, /存档/);assert(!JSON.stringify(chat().messages).includes('BRANCH_ONLY_DIALOGUE'));assert.equal(readMemories().find(m => m.charId === 'a')?.content, '我答应陪玩家去看海');assert(!JSON.stringify(readJournalEntries()).includes('BRANCH_ONLY_JOURNAL'));assert(!buildAliasMemoryContext(['a']).includes('BRANCH_ONLY_ALIAS'));
-  await changeChatArchive('chat-a', { mode: 'switch', targetId: branch });assert.match(JSON.stringify(chat().messages), /BRANCH_ONLY_DIALOGUE/);assert.match(buildAliasMemoryContext(['a']), /BRANCH_ONLY_ALIAS/);
+  assert.throws(oldGuard, /存档/);assert(!JSON.stringify(chat().messages).includes('BRANCH_ONLY_DIALOGUE'));assert.equal(readMemories().find(m => m.charId === 'a')?.content, '我答应陪玩家去看海');assert(!JSON.stringify(readJournalEntries()).includes('BRANCH_ONLY_JOURNAL'));
+  await changeChatArchive('chat-a', { mode: 'switch', targetId: branch });assert.match(JSON.stringify(chat().messages), /BRANCH_ONLY_DIALOGUE/);
   await changeChatArchive('chat-a', { mode: 'switch', targetId: 'archive-default' });deleteMemoryArchive('a', branch);
-  assert.equal(readMemories().find(m => m.charId === 'a')?.id, 'mem-a');assert.equal(readJournalEntries().length, 2);assert(readEmbeddings()['mem-a']);assert(!read('muguet:memory-items').some((m: any) => m.archiveKey === chatArchiveKey('a', branch)));assert.equal(readAliasState().threads.length, 1);
+  assert.equal(readMemories().find(m => m.charId === 'a')?.id, 'mem-a');assert.equal(readJournalEntries().length, 2);assert(readEmbeddings()['mem-a']);assert(!read('muguet:memory-items').some((m: any) => m.archiveKey === chatArchiveKey('a', branch)));
 });
 
-test('restart saves the current scene but starts with no character memory, journals, growth, cursors or alias history', async () => {
+test('restart saves the current scene but starts with no character memory, journals, growth, cursors', async () => {
   const id = await changeChatArchive('chat-a', { mode: 'restart', name: '重开故事' });
   assert.equal(chat().messages.length, 0);assert.equal(chat().archives[0].messages.length, 3);assert.equal(chat().archives[1].origin, 'restart');
-  assert(!readMemories().some(m => m.charId === 'a'));assert(readMemories().some(m => m.charId === 'shared'));assert.deepEqual(readJournalEntries(), []);assert.deepEqual(readGrowthNotes(), []);assert.equal(readMemorySettings().cursors.a, undefined);assert.equal(readJournalSettings().journalCursors.a, undefined);assert.equal(visibleAliasThreads().length, 0);
+  assert(!readMemories().some(m => m.charId === 'a'));assert(readMemories().some(m => m.charId === 'shared'));assert.deepEqual(readJournalEntries(), []);assert.deepEqual(readGrowthNotes(), []);assert.equal(readMemorySettings().cursors.a, undefined);assert.equal(readJournalSettings().journalCursors.a, undefined);
   await changeChatArchive('chat-a', { mode: 'switch', targetId: 'archive-default' }, id);assert.equal(chat().messages.length, 3);assert.equal(readJournalEntries().length, 2);assert.equal(readGrowthNotes().length, 1);assert.equal(readMemorySettings().cursors.a, stamp(2));
 });
 
@@ -105,7 +103,7 @@ test('group and observer branches retain their own summary cursor and remap ever
 });
 
 test('a failed atomic save leaves the chat and all memory stores exactly at the original point', async () => {
-  const keys = ['muguet:wechat-chats', 'muguet:memory-items', 'muguet:memory-journal', 'muguet:memory-growth', 'muguet:memory-embeddings', 'muguet:memory-settings', 'muguet:memory-journal-settings', ALIAS_ACCOUNTS_KEY];
+  const keys = ['muguet:wechat-chats', 'muguet:memory-items', 'muguet:memory-journal', 'muguet:memory-growth', 'muguet:memory-embeddings', 'muguet:memory-settings', 'muguet:memory-journal-settings'];
   const before = Object.fromEntries(keys.map(key => [key, readStorageString(key)]));failKey = 'muguet:wechat-chats';
   await assert.rejects(changeChatArchive('chat-a', { mode: 'branch' }), /QUOTA_TEST/);
   assert.deepEqual(Object.fromEntries(keys.map(key => [key, readStorageString(key)])), before);

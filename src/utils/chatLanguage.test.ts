@@ -70,7 +70,8 @@ test('translation renders as an ordinary themed character bubble without visible
 test('editing and deleting share the long-press menu; single taps never expose message actions or a pat button', () => {
   const source = readFileSync(resolve('src', 'apps', 'WeChatApp.tsx'), 'utf8');
   const menu = source.slice(source.indexOf('const richMenu ='), source.indexOf('const editor ='));
-  for (const label of ['引用', '复制消息', '收藏', '编辑', '删除']) assert.match(menu, new RegExp(`>\\s*${label}\\s*</button>`));
+  for (const label of ['引用', '复制消息', '编辑', '删除']) assert.match(menu, new RegExp(`>\\s*${label}\\s*</button>`));
+  assert.doesNotMatch(menu, /收藏/);
   assert.doesNotMatch(menu, /sendPat|拍一拍/);
   assert.doesNotMatch(source, /selectedMessageId|messageActions/);
   const press = source.slice(source.indexOf('const messagePress ='), source.indexOf('const handleMessageTap ='));

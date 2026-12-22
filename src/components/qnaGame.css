@@ -264,38 +264,7 @@
 .wechat-app[data-wechat-qna="true"] > .muguet-wechat-header :is(h1, button) { color: inherit; }
 .wechat-app[data-wechat-qna="true"] > .muguet-wechat-header h1 { font-weight: 500; letter-spacing: .12em; }
 .wechat-app[data-wechat-qna="true"] > .muguet-wechat-header .muguet-header-back svg { stroke-width: 1.6; }
-
-.wechat-app[data-wechat-theme="dark"] .qna-app {
-  --qn-paper: #252e29;
-  --qn-bg: #1e2521;
-  --qn-ink: #e0e7dc;
-  --qn-muted: #a8b3a4;
-  --qn-line: #414b40;
-  --qn-sage: #a6bc99;
-  --qn-soft: #333f32;
-  --qn-rose: #deb0a3;
-  --qn-blush: #40312e;
-  --qn-bar: #1e2521ed;
-  --qn-hover: #b7caaa;
-  --qn-answer-bg: #303b2fcc;
-  --qn-user-ink: #e6c4b5;
-  --qn-error-bg: #402f2b;
-  --qn-error-ink: #edb5a6;
-  --qn-error-line: #74534b;
-}
-.wechat-app[data-wechat-theme="dark"] .qna-primary { color: #1e2920; }
-.wechat-app[data-wechat-theme="dark"] .qna-paper { box-shadow: 0 6px 18px -15px #000; }
-.wechat-app[data-wechat-theme="dark"] .qna-hero { background: radial-gradient(ellipse at 88% 48%, #49553d40, transparent 62%), radial-gradient(ellipse at 12% 0%, #73504725, transparent 65%); }
-.wechat-app[data-wechat-theme="dark"] .qna-letter-art { filter: brightness(.8) saturate(.8); }
-.wechat-app[data-wechat-theme="dark"] .qna-bank-cover { background: #303b31; color: #bacaa9; border-color: #49564c; box-shadow: 2px 3px 0 #414b4040; }
-.wechat-app[data-wechat-theme="dark"] .qna-bank-cover[data-tone="rose"] { background: #423533; color: #dbb0a4; border-color: #64514b; }
-.wechat-app[data-wechat-theme="dark"] .qna-bank-cover[data-tone="night"] { background: #393542; color: #c9bdd8; border-color: #534c60; }
-.wechat-app[data-wechat-theme="dark"] .qna-bank-cover[data-tone="blue"] { background: #303d40; color: #b0cbd0; border-color: #495c61; }
-.wechat-app[data-wechat-theme="dark"] .qna-question-paper { background: var(--qn-paper); border-left-color: #6c7d60; }
-.wechat-app[data-wechat-theme="dark"] .qna-result-answer-copy p { border-left-color: #6c7d60; }
-.wechat-app[data-wechat-theme="dark"] .qna-result-answer[data-user="true"] .qna-result-answer-copy p { border-left-color: #9a7568; }
 /* The shared dark header uses important background and border rules. */
-:root .wechat-app[data-wechat-theme="dark"][data-wechat-qna="true"] > .muguet-wechat-header { background: #1e2521 !important; border-color: #414b40 !important; color: #e0e7dc; }
 
 @keyframes qna-reveal { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes qna-spin { to { transform: rotate(360deg); } }

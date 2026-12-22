@@ -50,5 +50,4 @@
 .moments-action-sheet button:disabled { opacity: .4; }
 .moments-action-sheet button.is-danger { color: #fa5151; }
 .moments-action-sheet button:last-child { border-top: 7px solid var(--moment-panel); border-bottom: 0; }
-[data-wechat-theme="dark"] .moments-root { --moment-bg: #191919; --moment-bar: #202020; --moment-ink: #ddd; --moment-name: #899cbe; --moment-muted: #777; --moment-panel: #252525; --moment-line: #2d2d2d; }
 @media (max-width: 340px) { .moment-post { padding-left: 14px; padding-right: 14px; gap: 9px; } .moment-content { font-size: 15px; } .moment-interaction-menu button { min-width: 72px; padding-left: 8px; padding-right: 8px; } }

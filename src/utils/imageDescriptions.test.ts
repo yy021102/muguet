@@ -9,7 +9,6 @@ import { toOpenAiMessages, toGeminiContents } from './chatVision';
 import { describeForSummary } from './journalData';
 import { saveVisionApi, VISION_API_KEY, EMPTY_VISION_API, readVisionApi } from './visionApi';
 import { isPersonaRecordKey } from './personaStorage';
-import { snapshotFavoriteMessage, favoriteShareContent } from './wechatFavorites';
 
 const values = new Map<string, string>();
 const storage = { getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => values.set(k, v), removeItem: (k: string) => values.delete(k), clear: () => values.clear(), key: (i: number) => [...values.keys()][i] ?? null, get length() { return values.size; } };
@@ -242,12 +241,4 @@ test('a changed picture invalidates only its descriptor; out-of-window photos, s
     { id: 'new-text', senderId: 'user', text: '换个话题', createdAt: '2026-11-01T10:03:00Z' });
   c.currentChatHistoryCount = 1; writeStoredValue(key, [c]); const messages = prompt();
   assert.equal(pendingImageTargets(messages).length, 0); assert(!messages.some(m => m.images?.length));
-});
-
-test('a saved picture can be forwarded from favorites with its objective descriptor and without character thoughts', () => {
-  const image = { ...photo(), imageDescription: { sourceKey: imageSourceKey(photo().imageUrl), text: '灰白色的猫' }, thought: 'private thought' };
-  const snapshot = snapshotFavoriteMessage(image);
-  assert(!JSON.stringify(snapshot).includes('private thought'));
-  const shared = favoriteShareContent({ id: 'favorite', sourceChatId: 'chat', sourceMessageId: 'photo', sourceChatTitle: '林渡', sourceSenderName: '我', savedAt: '', message: snapshot });
-  assert.equal(imageDescriptionText(shared), '灰白色的猫');
 });

@@ -11,6 +11,8 @@ export interface BubbleCssPreset {
   userBubbleColor?: string; characterBubbleColor?: string;
   userBubbleOpacity?: number; characterBubbleOpacity?: number;
 }
+export const MESSAGE_APPEARANCE_EVENT = 'muguet:message-appearance';
+
 export interface ChatAppearancePreset {
   id: string; name: string; backgroundUrl: string;
   userBubbleColor?: string; characterBubbleColor?: string;
@@ -30,7 +32,7 @@ export interface ChatAppearance {
   bubbleMode?: 'follow' | 'custom'; bubbleOverride?: BubbleStyle;
 }
 
-export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
+export const DEFAULT_BUBBLE_CSS = `/* 独立气泡
  * .is-user 是我的消息，.is-character 是角色消息。
  * 本框只改变文字、语音与展开的翻译气泡，不改变页面和按钮功能。
  * 颜色跟随下方色盘；也可以把 background 改成颜色、渐变或 url("图片链接")。
@@ -40,12 +42,12 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
 /* 01 气泡主体：形状、边框、内边距、文字、阴影 */
 .muguet-chat-message-bubble.is-plain {
   white-space: pre-wrap; /* 保留消息里的换行和空行 */
-  border-radius: 4px;
-  padding: 8px 12px;
-  color: #111;
+  border-radius: 16px;
+  padding: 10px 13px;
+  color: #25382f;
   font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.5;
-  border: none;
+  border: 0;
   box-shadow: none;
 }
 .muguet-chat-message-bubble.is-user.is-plain { background: var(--muguet-user-bubble-color); }
@@ -53,15 +55,7 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
 
 /* 02 尖角：改成 content: none 可隐藏；::after 可添加装饰 */
 .muguet-chat-message-bubble.is-plain::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 1px;
-  background: inherit;
-  transform: rotate(45deg);
+  display: none;
 }
 .muguet-chat-message-bubble.is-user.is-plain::before { left: auto; right: -5px; }
 
@@ -70,11 +64,11 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
 .muguet-chat-voice-duration { font-size: calc(12px * var(--font-scale, 1)); }
 `;
 export const DEFAULT_BUBBLE_STYLE: BubbleStyle = {
-  css: DEFAULT_BUBBLE_CSS, userBubbleColor: '#95ec69', characterBubbleColor: '#ffffff',
+  css: DEFAULT_BUBBLE_CSS, userBubbleColor: '#dceee6', characterBubbleColor: '#ffffff',
   userBubbleOpacity: 1, characterBubbleOpacity: 1,
 };
 export const DEFAULT_CHAT_APPEARANCE: ChatAppearance = {
-  backgroundUrl: '', userBubbleColor: '#95ec69', characterBubbleColor: '#ffffff',
+  backgroundUrl: '', userBubbleColor: '#dceee6', characterBubbleColor: '#ffffff',
   userBubbleOpacity: 1, characterBubbleOpacity: 1, bubbleCss: '', layoutCss: '', themeCss: DEFAULT_WECHAT_THEME_CSS,
   sendIconUrl: '', generateIconUrl: '', presets: [], bubblePresets: [], pagePresets: [], bubbleMode: 'follow',
 };
@@ -138,8 +132,7 @@ function legacyCss(css: string, exclude: boolean) {
   return compileWeChatTheme(css, { root: '.muguet-chat-surface', bubbles: exclude ? 'exclude' : undefined, animationPrefix: 'muguet-wechat-legacy-' });
 }
 const rgba = (hex: string, alpha: number) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${alpha})`;
-export function compileChatAppearance(a: ChatAppearance, dark = false): string {
-  if (dark) return '';
+export function compileChatAppearance(a: ChatAppearance): string {
   if (!isChatAppearance(a)) throw new Error('美化设置中的颜色、透明度或预设格式无效，请检查后再保存。');
   const independent = a.bubbleMode === 'custom';
   const page = [legacyCss(a.bubbleCss ?? '', independent), legacyCss(a.layoutCss ?? '', independent), compileWeChatTheme(a.themeCss ?? '', { bubbles: independent ? 'exclude' : undefined })];

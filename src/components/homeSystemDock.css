@@ -24,13 +24,6 @@
 .leisure-home > .home-system-dock { margin-left:0;margin-right:0; }
 .leisure-home > .home-system-dock[data-dock-style="minimal"] { margin-left:-16px;margin-right:-16px; }
 .leisure-home > .home-system-dock[data-dock-style="moonlit"] { margin-left:1px;margin-right:1px; }
-@media (prefers-color-scheme:dark) {
-  :root[data-follow-system-dark="true"] .home-system-dock[data-dock-style="minimal"] { --dock-ink:#bfc0b4;--dock-line:#414237; }
-  :root[data-follow-system-dark="true"] .home-system-dock[data-dock-style="minimal"] .home-system-icon:not(.has-custom-icon) { background:#32332c;border-color:#45463d; }
-  :root[data-follow-system-dark="true"] .home-system-dock[data-dock-style="minimal"] .home-system-glyph { color:#bfc0b4; }
-  :root[data-follow-system-dark="true"] .home-system-dock[data-dock-style="moonlit"] { --dock-ink:#baacc9;--dock-panel:#ffffff0b;--dock-line:#ffffff21; }
-  :root[data-follow-system-dark="true"] .home-system-dock[data-dock-style="moonlit"] .home-system-icon:not(.has-custom-icon) { background:linear-gradient(135deg,#4c425c,#373746);border-color:#ffffff24; }
-}
 [data-desktop-icons] .home-system-icon:not(.has-custom-icon) { opacity:var(--desktop-icons); }
 [data-desktop-panels] .home-system-dock { background:rgb(255 255 255 / var(--desktop-panels)) !important;border-color:rgb(255 255 255 / var(--desktop-panels));box-shadow:none;backdrop-filter:none; }
 [data-desktop-color] .home-system-dock { --dock-ink:var(--desktop-text); }

@@ -9,7 +9,6 @@ export const SETTINGS_KEYS = {
   backupDateNaming: 'muguet:backup-date-naming',
   chatRuntime: 'muguet:chat-runtime',
   lock: 'muguet:lock-settings',
-  followSystemDark: 'muguet:follow-system-dark',
   openingAnimation: 'muguet:opening-animation',
   openingStyle: 'muguet:opening-style',
   voiceModel: 'muguet:voice-model',

@@ -1,14 +1,16 @@
+import imessageLayoutCss from './imessageChat.css?raw';
+import { chatLayoutFromCss } from '../utils/chatLayouts';
 import { chatAvatarThemeVariables } from '../utils/chatAvatarTheme';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Heart, MoreHorizontal, Plus, Send, Smile, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ChevronLeft, Heart, MoreHorizontal, Plus, Send, Smile, Volume2 } from 'lucide-react';
 import type { ChatAppearance } from '../utils/chatAppearance';
 import { avatarFrameWrapStyle } from '../utils/avatarFrame';
 import { hexToRgba } from './ColorWheel';
 import { ChatPaymentCard } from './ChatPaymentCard';
 
 const BASE = `
-* { box-sizing: border-box; } html,body,#preview-root { margin: 0; width: 100%; height: 100%; }
+* { box-sizing: border-box; } html,body,#root,#preview-root { margin: 0; width: 100%; height: 100%; }
 body { font-family: "PingFang SC","Microsoft YaHei",sans-serif; font-size: 14px; }
 button,input { font: inherit; } button { border: 0; cursor: default; } p { margin: 0; } svg { flex-shrink: 0; }
 .wechat-app { --font-scale: 1; --muguet-chat-avatar-size: var(--muguet-theme-avatar-size,40px); display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: #ededed; color: #111; }
@@ -19,7 +21,6 @@ button,input { font: inherit; } button { border: 0; cursor: default; } p { margi
 .muguet-chat-history { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 16px 12px; background-image: var(--muguet-chat-wallpaper,none); background-size: cover; background-position: center; background-attachment: scroll; }
 .muguet-chat-history > * + * { margin-top: 20px; } .muguet-chat-timestamp { font-size: 10px; text-align: center; color: #999; }
 .muguet-chat-quote { align-self: flex-start; width: max-content; max-width: 100%; margin-top: 5px; padding: 6px 10px; border: 1px solid #e1e1e1b3; border-radius: 4px; background: #f5f5f5e0; color: #888; font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .muguet-chat-quote.is-user { align-self: flex-end; }
-.wechat-app[data-wechat-theme="dark"] .muguet-chat-quote { background: #282828; color: #aaa; border-color: #353535; }
 .muguet-chat-message-row { display: flex; gap: 12px; align-items: flex-start; } .flex-row-reverse { flex-direction: row-reverse; }
 .muguet-chat-avatar { display: flex; align-items: center; justify-content: center; width: var(--muguet-chat-avatar-size); height: var(--muguet-chat-avatar-size); border-radius: 4px; flex-shrink: 0; background: #dce9ef; color: #657c90; overflow: hidden; font-size: 14px; }
 .muguet-chat-avatar > span { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: inherit; overflow: hidden; } .muguet-chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -38,42 +39,43 @@ button,input { font: inherit; } button { border: 0; cursor: default; } p { margi
 .muguet-chat-composer button { display: flex; align-items: center; justify-content: center; width: 28px; height: 32px; padding: 0; flex-shrink: 0; background: transparent; color: inherit; }
 .muguet-chat-input { min-width: 0; width: 100%; flex: 1; background: white; border: 0; border-radius: 5px; padding: 8px 12px; font-size: 16px; }
 .muguet-chat-attachments { order: 0; } .muguet-chat-input { order: 1; } .muguet-chat-emoji { order: 2; } .muguet-chat-generate,.muguet-chat-send { order: 3; } .muguet-chat-composer img { width: 24px; height: 24px; object-fit: contain; }
-.wechat-app[data-wechat-theme=dark] { background: #181818; color: #eee; }
-.wechat-app[data-wechat-theme=dark] .muguet-wechat-header,.wechat-app[data-wechat-theme=dark] .muguet-chat-composer { background: #202020; color: #ddd; border-color: #333; }
-.wechat-app[data-wechat-theme=dark] .muguet-chat-message-bubble { color: #eee; } .wechat-app[data-wechat-theme=dark] .muguet-chat-input { background: #303030; color: #eee; }
 `;
-const DOCUMENT = `<!doctype html><html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${BASE}</style></head><body><div id="preview-root"></div></body></html>`;
+const DOCUMENT = `<!doctype html><html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${BASE}</style></head><body><div id="root"><div data-muguet-glass style="height:100%"><div id="preview-root"></div></div></div></body></html>`;
 
-export function WeChatAppearancePreview({ appearance, compiledCss, dark, group = false, tall = false, userAvatar, userName = '我', characterAvatar, characterName = '聊天预览' }: {
-  appearance: ChatAppearance; compiledCss: string; dark: boolean; group?: boolean; tall?: boolean; userAvatar?: string; userName?: string; characterAvatar?: string; characterName?: string;
+export function WeChatAppearancePreview({ appearance, compiledCss, group = false, tall = false, userAvatar, userName = '我', characterAvatar, characterName = '聊天预览' }: {
+  appearance: ChatAppearance; compiledCss: string; group?: boolean; tall?: boolean; userAvatar?: string; userName?: string; characterAvatar?: string; characterName?: string;
 }) {
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [input, setInput] = useState('');
-  const userColor = dark ? '#20b565' : hexToRgba(appearance.userBubbleColor, appearance.userBubbleOpacity ?? 1);
-  const charColor = dark ? '#2c2c2c' : hexToRgba(appearance.characterBubbleColor, appearance.characterBubbleOpacity ?? 1);
-  const avatar = (own: boolean) => <span className="muguet-chat-avatar" style={avatarFrameWrapStyle(dark ? undefined : own ? appearance.userAvatarFrame : appearance.characterAvatarFrame)}><span>{own && userAvatar ? <img src={userAvatar} alt="" /> : own ? userName.slice(0, 1) : characterAvatar ? <img src={characterAvatar} alt=""/> : characterName.slice(0, 1)}</span></span>;
-  const row = (id: string, own: boolean, content: React.ReactNode, kind = 'is-plain', quote?: string) => <div key={id} className={`muguet-chat-message-row flex ${own ? 'flex-row-reverse' : ''}`}>
+  const chatLayout = chatLayoutFromCss(appearance.themeCss);
+  const isIMessageLayout = chatLayout === 'imessage';
+  const userColor = hexToRgba(appearance.userBubbleColor, appearance.userBubbleOpacity ?? 1);
+  const charColor = hexToRgba(appearance.characterBubbleColor, appearance.characterBubbleOpacity ?? 1);
+  const avatar = (own: boolean) => <span className="muguet-chat-avatar" style={avatarFrameWrapStyle(own ? appearance.userAvatarFrame : appearance.characterAvatarFrame)}><span>{own && userAvatar ? <img src={userAvatar} alt="" /> : own ? userName.slice(0, 1) : characterAvatar ? <img src={characterAvatar} alt=""/> : characterName.slice(0, 1)}</span></span>;
+  const row = (id: string, own: boolean, content: React.ReactNode, kind = 'is-plain', quote?: string, continuation = false) => <div key={id} data-message-group={continuation ? 'continuation' : 'start'} className={`muguet-chat-message-row flex ${own ? 'flex-row-reverse' : ''}`}>
     {avatar(own)}<div className="muguet-chat-message-content" style={{ alignItems: own ? 'flex-end' : 'flex-start' }}>{group && !own && <span className="muguet-chat-sender-name">{characterName}</span>}<div className={`muguet-chat-message-bubble ${own ? 'is-user' : 'is-character'} ${kind}`}>{content}</div>{quote && <div className={`muguet-chat-quote ${own ? 'is-user' : 'is-character'}`}>{quote}</div>}</div>
   </div>;
   return <div className="wechat-workshop-preview">
     <iframe title="聊天美化实时预览" sandbox="allow-same-origin" srcDoc={DOCUMENT} style={{ height: tall ? 560 : 300 }}
       onLoad={e => setTarget(e.currentTarget.contentDocument?.getElementById('preview-root') ?? null)} />
     {target && createPortal(<>
-      <style>{dark ? '' : compiledCss}</style>
-      <div className="wechat-app wechat-chat-open" data-wechat-theme={dark ? 'dark' : 'light'} style={chatAvatarThemeVariables(characterAvatar, userAvatar) as React.CSSProperties}>
-        <header className="muguet-wechat-header"><button className="muguet-header-back" aria-label="预览返回"><ArrowLeft size={22} /></button><div className="muguet-header-identity"><span className="muguet-header-avatar" aria-hidden="true">{characterAvatar ? <img src={characterAvatar} alt=""/> : characterName.slice(0, 1)}</span><span className="muguet-header-title">{characterName}</span></div><span className="muguet-header-action"><button aria-label="预览设置"><MoreHorizontal size={22} /></button></span></header>
+      <style>{imessageLayoutCss + '\n' + compiledCss}</style>
+      <div data-message-layout={chatLayout} data-chat-type={group ? 'group' : 'direct'} className="wechat-app wechat-chat-open" data-wechat-theme="light" style={chatAvatarThemeVariables(characterAvatar, userAvatar) as React.CSSProperties}>
+        <header className="muguet-app-header muguet-wechat-header"><button className="muguet-header-back" aria-label="预览返回">{isIMessageLayout ? <ChevronLeft size={27} /> : <ArrowLeft size={22} />}</button><div className="muguet-header-identity"><span className="muguet-header-avatar" aria-hidden="true">{characterAvatar ? <img src={characterAvatar} alt=""/> : characterName.slice(0, 1)}</span><span className="muguet-header-title">{characterName}</span></div><span className="muguet-header-action"><button aria-label="预览设置"><MoreHorizontal size={22} /></button></span></header>
         <div className="muguet-chat-surface" style={{ '--muguet-user-bubble-color': userColor, '--muguet-character-bubble-color': charColor,
-          '--muguet-chat-wallpaper': !dark && appearance.backgroundUrl ? `linear-gradient(rgba(243,246,250,.38),rgba(243,246,250,.38)),url("${appearance.backgroundUrl.replaceAll('"', '%22')}")` : 'none' } as React.CSSProperties}>
+          '--muguet-chat-wallpaper': appearance.backgroundUrl ? `linear-gradient(rgba(243,246,250,.38),rgba(243,246,250,.38)),url("${appearance.backgroundUrl.replaceAll('"', '%22')}")` : 'none' } as React.CSSProperties}>
           <div className="muguet-chat-history">
             <p className="muguet-chat-timestamp">今天 16:20</p>
             {row('short', false, '今天也想和你说说话')}
+            {row('short-follow', false, '还想一起去散散步。', 'is-plain', undefined, true)}
             {row('reply', true, '好呀，慢慢说 🌷', 'is-plain', 'TA：今天也想和你说说话')}
+            {row('reply-follow', true, '我在认真听。', 'is-plain', undefined, true)}
             {row('long', false, '有些好看的风景，想留给你一起看。长一点的消息也要好好换行，留出对面头像的位置。')}
             {row('voice', true, <span className="muguet-chat-voice-message"><span className="muguet-chat-voice-duration">12″</span><Volume2 size={23} /></span>, 'is-plain is-voice')}
             {row('packet', false, <ChatPaymentCard kind="red-packet" text="把今天的好运分给你" outgoing={false} group={false} onOpen={() => {}} />, 'is-special is-payment')}
             {row('transfer', true, <ChatPaymentCard kind="transfer" text="" amount="52.00" status="received" outgoing group={false} onOpen={() => {}} />, 'is-special is-payment')}
           </div>
-          <div className="muguet-chat-composer"><button className="muguet-chat-attachments" aria-label="预览加号"><Plus size={25} /></button><input className="muguet-chat-input" aria-label="预览输入框" value={input} maxLength={100} onChange={e => setInput(e.target.value)} placeholder="输入消息" /><button className="muguet-chat-emoji" aria-label="预览表情"><Smile size={25} /></button>{input.trim() ? <button className="muguet-chat-send" aria-label="预览发送" onClick={() => setInput('')}>{!dark && appearance.sendIconUrl ? <img src={appearance.sendIconUrl} alt="" /> : <Send size={23} />}</button> : <button className="muguet-chat-generate" aria-label="预览生成">{!dark && appearance.generateIconUrl ? <img src={appearance.generateIconUrl} alt="" /> : <Heart size={23} />}</button>}</div>
+          <div className="muguet-chat-composer"><button className="muguet-chat-attachments" aria-label="预览加号"><Plus size={25} /></button><input className="muguet-chat-input" aria-label="预览输入框" value={input} maxLength={100} onChange={e => setInput(e.target.value)} placeholder="输入消息" /><button className="muguet-chat-emoji" aria-label="预览表情"><Smile size={25} /></button>{input.trim() ? <button className="muguet-chat-send" aria-label="预览发送" onClick={() => setInput('')}>{appearance.sendIconUrl ? <img src={appearance.sendIconUrl} alt="" /> : isIMessageLayout ? <ArrowUp size={20} /> : <Send size={23} />}</button> : <button className="muguet-chat-generate" aria-label="预览生成">{appearance.generateIconUrl ? <img src={appearance.generateIconUrl} alt="" /> : <Heart size={23} />}</button>}</div>
         </div>
       </div>
     </>, target)}

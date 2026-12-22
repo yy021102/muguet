@@ -21,9 +21,8 @@ test('conversation presets follow global by default; page snapshots keep indepen
   global.pagePresets![0].backgroundUrl = 'edited.jpg';
   const next = conversationAppearance(global, chat);
   assert.equal(next.backgroundUrl, 'page.jpg', 'saved snapshots survive library edits');
-  assert.equal(chatBackground({ backgroundUrl: 'private.jpg' }, next.backgroundUrl, false), 'private.jpg');
-  assert.equal(chatBackground(chat, next.backgroundUrl, true), '');
-  assert.equal(compileChatAppearance(next, true), '');
+  assert.equal(chatBackground({ backgroundUrl: 'private.jpg' }, next.backgroundUrl), 'private.jpg');
+  assert.equal(chatBackground(chat, next.backgroundUrl), 'page.jpg');
   assert.equal(conversationAppearance(global, { ...chat, customAppearanceEnabled: false }), global);
   assert.equal(before.backgroundUrl, global.backgroundUrl); assert.deepEqual(before.bubbleOverride, global.bubbleOverride);
 });
@@ -71,11 +70,10 @@ test('separate exports contain only their intended styles, and full exports reta
   assert.equal(all.format, 'muguet-chat-appearance'); assert.equal(all.version, 1); assert.deepEqual(all.style?.userAvatarFrame, a.userAvatarFrame); assert.deepEqual(all.style?.bubbleOverride, a.bubbleOverride);
   assert.throws(() => exportChatAppearance({ ...a, bubbleMode: 'follow' }, 'bubbles'), /独立气泡/);
 });
-test('invalid new settings are rejected and dark mode completely disables all custom code', () => {
+test('invalid new appearance settings are rejected', () => {
   const a = appearance(); assert(isChatAppearance(a)); assert(!isChatAppearance({ ...a, bubbleMode: 'bad' }));
   assert(!isChatAppearance({ ...a, bubbleOverride: { ...a.bubbleOverride, userBubbleOpacity: NaN } })); assert(!isChatAppearance({ ...a, bubbleOverride: { ...a.bubbleOverride, userBubbleColor: 'red;}' } }));
   assert.throws(() => compileChatAppearance({ ...a, bubbleMode: 'follow', bubbleOverride: { ...a.bubbleOverride!, userBubbleColor: '#bad' } }), /设置/);
-  assert.equal(compileChatAppearance(a, true), '');
 });
 
 test('page, bubble and combination exports retain the matching preset name', () => {

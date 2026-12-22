@@ -2,7 +2,6 @@ import { initializeDbStorage, setStorageItemsAtomically } from './dbStorage';
 import { readStorageString } from './localStorage';
 import { activeMemoryArchive, chatArchiveKey, invalidateMemoryArchive } from './memoryArchives';
 import { forkGroupJournalState, GROUP_JOURNAL_KEY, invalidateGroupJournal } from './groupJournal';
-import { ALIAS_ACCOUNTS_KEY, ALIAS_EVENT, readAliasState } from './aliasAccounts';
 import { restorePhoneInspectionHistory } from './phoneInspection';
 import { SETTINGS_KEYS } from './settings';
 
@@ -85,20 +84,7 @@ function copyCharacterMemory(charId: string, fromId: string, toId: string, branc
     for (const [oldId, newId] of clonedMemoryIds) if (embeddings[oldId]) copied[newId] = structuredClone(embeddings[oldId]);
     changes['muguet:memory-embeddings'] = copied;
   }
-  if (branch) {
-    const aliases = readAliasState();
-    const source = aliases.threads.filter(thread => thread.charId === charId && thread.archiveKey === fromScope);
-    if (source.length) {
-      const checks = { ...aliases.checks };
-      for (const [key, value] of Object.entries(aliases.checks)) {
-        try {
-          const tuple = JSON.parse(key);
-          if (Array.isArray(tuple) && tuple[0] === charId && tuple[1] === fromScope) checks[JSON.stringify([charId, toScope, tuple[2]])] = value;
-        } catch { /* Global scheduling stamps do not belong to a chat archive. */ }
-      }
-      changes[ALIAS_ACCOUNTS_KEY] = { ...aliases, checks, threads: [...aliases.threads, ...source.map(thread => ({ ...structuredClone(thread), id: crypto.randomUUID(), experienceKey: thread.experienceKey || thread.id, archiveKey: toScope, unread: 0 }))] };
-    }
-  }
+
   return changes;
 }
 
@@ -216,7 +202,6 @@ export function changeChatArchive(chatId: string, choice: ArchiveChoice, expecte
     changes[CHATS_KEY] = allChats.map(item => item.id === chatId ? { ...item, context, archives: nextArchives, activeArchiveId: nextId, archiveRevision: crypto.randomUUID(), messages: nextMessages, updatedAt: now } : item);
     await setStorageItemsAtomically(changes);
     if (charId) invalidateMemoryArchive(charId); else invalidateGroupJournal(chatId);
-    if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event(ALIAS_EVENT));
     return nextId;
   });
 }

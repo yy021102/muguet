@@ -1,9 +1,7 @@
 /* Shared glass materials. Controls float above a quiet, legible content plane. */
 [data-muguet-glass]{--mg-ink:#253e4b;--mg-muted:#5c7582;--mg-accent:#397b8e;--mg-panel:linear-gradient(135deg,#ffffff80,#e4f3f43b);--mg-control:linear-gradient(150deg,#ffffff91,#e2f3f343);--mg-edge:#ffffffb0;--mg-shadow:inset 0 1px 0 #fffffff0,inset 1px 0 0 #ffffff73,inset 0 -1px 0 #ffffff35,0 6px 24px #173a4a14;color:var(--mg-ink);isolation:isolate}
-[data-muguet-glass]::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#1734470d,#142f3e0a 40%,#092c3424);z-index:-1}
 .muguet-wallpaper{position:absolute;inset:0;z-index:-2;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;filter:none}
 [data-wallpaper-scene='lock']>.muguet-wallpaper{filter:none}
-[data-muguet-glass]:not([data-home-wallpaper])::before{background:none}
 [data-muguet-glass]:not([data-home-wallpaper]) .toy-home{--toy-ink:#40594b}
 [data-muguet-glass]:not([data-home-wallpaper]) .toy-home :is(.toy-brand,.toy-wordmark,.toy-model,.toy-profile-top,.toy-profile-top button,.toy-avatar,.toy-hello,.toy-profile-copy p,.toy-mood,.toy-handle,.toy-section-label,.toy-key,.toy-app,.toy-quick-links,.toy-imprint,.home-system-glyph,.home-system-name,.desktop-page-navigation,.toy-explore){color:#456250;text-shadow:none}
 [data-muguet-glass]:not([data-home-wallpaper]) .toy-app-name{color:#405a48;text-shadow:none}
@@ -12,7 +10,9 @@
 [data-muguet-glass]:not([data-home-wallpaper]) .free-desktop,[data-muguet-glass]:not([data-home-wallpaper]) .free-app-glyph{color:#456250}
 .phone-viewport{background:#d6e0e4!important}
 [data-muguet-glass] :is(.glass-card,.glass-dock,.glass-nav,.settings-card){background:var(--mg-panel)!important;border:1px solid var(--mg-edge)!important;box-shadow:var(--mg-shadow)!important;-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%)}
-[data-muguet-glass] .muguet-app-layer,[data-muguet-glass] [data-app-layer]:not(.hidden){background:linear-gradient(#dfedf34a,#e4f0f254)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* A single app backdrop spans the full canvas, including the reserved safe area. */
+[data-muguet-glass][data-wallpaper-scene='app']::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#dfedf34a,#e4f0f254);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-muguet-glass] .muguet-app-layer,[data-muguet-glass] [data-app-layer]:not(.hidden){background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-muguet-glass] :is(.muguet-app-layer,[data-app-layer])>:is(div,section,main,article):not([role='dialog']){background-color:transparent!important;background-image:none!important}
 [data-muguet-glass] :is(.settings-app,.wechat-app,.muguet-chat-surface,.muguet-chat-message-list){background:transparent!important}
 [data-muguet-glass] .muguet-app-header{margin:8px 10px 6px;width:calc(100% - 20px);border-radius:26px;padding:7px 10px;min-height:54px;color:var(--mg-ink)}
@@ -35,9 +35,6 @@
 [data-muguet-glass] :is([role='dialog'],[role='alertdialog']){background:linear-gradient(140deg,#f4fbfbe8,#d7e9eee0)!important;border:1px solid #ffffffc2!important;box-shadow:inset 0 1px 0 white,0 24px 64px #112f4a30!important;backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);color:var(--mg-ink)}
 [data-muguet-glass] :is(.muguet-chat-composer,.muguet-chat-bottom-bar){background:linear-gradient(135deg,#ecf7f7a6,#d5eaf080)!important;border:1px solid #ffffff9e!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:var(--mg-shadow)}
 [data-muguet-glass] .muguet-chat-composer{margin:0 7px 7px;border-radius:23px}
-[data-muguet-glass] .muguet-chat-message-bubble.is-plain:not(:has(.muguet-regex-message)){background:linear-gradient(135deg,#ffffffb5,#e4f0f180)!important;border:1px solid #ffffffe0;border-radius:19px;box-shadow:var(--mg-shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#233e4a}
-[data-muguet-glass] .muguet-chat-message-bubble.is-user.is-plain:not(:has(.muguet-regex-message)){background:linear-gradient(145deg,#cde7eecc,#b7d6dfaa)!important}
-[data-muguet-glass] .muguet-chat-message-bubble.is-plain::before{display:none}
 [data-muguet-glass] .wechat-app.wechat-main-tabs>header.glass-nav{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 [data-muguet-glass] .wechat-app nav[class*='bottom'],[data-muguet-glass] .wechat-app .glass-dock{background:var(--mg-panel)!important;backdrop-filter:blur(24px);border-radius:26px;border:1px solid #ffffffaa;box-shadow:var(--mg-shadow)}
 [data-muguet-glass] .wechat-app :is([class~='bg-white'],[class~='bg-[#ededed]']){background-color:transparent!important}
@@ -70,9 +67,6 @@
 [data-muguet-glass] .muguet-layout-switch{display:flex;gap:7px;padding:6px;border-radius:23px}
 [data-muguet-glass] .muguet-layout-switch button{flex:1;padding:11px 8px;border-radius:18px;font-size:12px;font-weight:550;color:#557180}
 [data-muguet-glass] .muguet-layout-switch button[aria-pressed='true']{background:var(--mg-control);box-shadow:var(--mg-shadow);color:#254b5c;border:1px solid #ffffffa8}
-[data-muguet-glass] .wechat-app[data-wechat-theme='dark']{--mg-ink:#e4f1f7;--mg-muted:#a9c1cb;--mg-panel:linear-gradient(135deg,#2a4856c9,#203643a6);--mg-control:linear-gradient(150deg,#44616fc9,#233e4ba6);--mg-edge:#ffffff35;background:#142c3a94!important;color:var(--mg-ink)}
-[data-muguet-glass] .wechat-app[data-wechat-theme='dark'] :is(input:not([type='checkbox']),textarea,select){background-color:#1b3544c7!important;color:#e5f0f6}
-[data-muguet-glass] .wechat-app[data-wechat-theme='dark'] .muguet-chat-message-bubble.is-plain:not(:has(.muguet-regex-message)){background:linear-gradient(135deg,#3e5a68cc,#274552a8)!important;color:#e5f1f6}
 [data-muguet-glass] :is(.settings-content,.muguet-app-layer)>[class*='bg-white']{background:transparent!important}
 /* Clear home icons and widgets sit directly on the photographic wallpaper. */
 .toy-home{--toy-ink:#f8fdff;display:flex;flex-direction:column;height:100%;min-height:0;padding:0 22px;color:var(--toy-ink);font-family:var(--app-font-family);isolation:isolate}

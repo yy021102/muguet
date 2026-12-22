@@ -5,7 +5,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
   name: 'user',
   handle: '@user',
   avatarSeed: 'user',
-  signature: '天天开心',
+  signature: '个性签名',
   level: 'Lv.9 灵识观测者',
   tags: ['深蓝偏执', '漫游中', '番茄钟狂热'],
   battery: 88,
@@ -23,7 +23,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
 export const MAIN_GRID_APPS: AppMetadata[] = [
   {
     id: 'wechat',
-    name: '微信',
+    name: '消息',
     iconName: 'MessageCircle',
     category: '通讯',
     color: 'from-emerald-400/30 to-teal-500/20',
@@ -283,4 +283,4 @@ export const MEMORY_FRAGMENTS = [
   },
 ];
 
-export const WALLPAPERS = [{ id: 'default', name: 'Default', style: '#dce8d8', description: '' }];
+export const WALLPAPERS = [{ id: 'default', name: '云水', style: '#f6fbfa', description: '白色、浅绿与浅蓝轻柔晕染' }];

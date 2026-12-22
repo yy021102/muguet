@@ -29,6 +29,6 @@ export function chatSecondaryApi(chat: ChatOverrides): ApiConnection | undefined
   return api;
 }
 
-export function chatBackground(chat: ChatOverrides | null | undefined, globalBackground: string | undefined, dark: boolean): string {
-  return dark ? '' : chat?.backgroundUrl || globalBackground || '';
+export function chatBackground(chat: ChatOverrides | null | undefined, globalBackground: string | undefined): string {
+  return chat?.backgroundUrl || globalBackground || '';
 }

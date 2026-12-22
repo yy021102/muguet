@@ -58,5 +58,4 @@
 .pomo-specimen-label p { line-height:1.7; }
 .pomo-gallery-empty { text-align:center; font-size:12px; opacity:.65; padding:15px 0 0; }
 @media(prefers-reduced-motion:reduce) { .pomo-potted-plant.is-watering,.pomo-watering-drops { animation:none; } }
-@media(prefers-color-scheme:dark) { :root[data-follow-system-dark=true] .pomo-dream-garden::before { background:radial-gradient(ellipse at 15% 35%,#3b574a,transparent 60%),linear-gradient(145deg,#313a3e,#493d48); } :root[data-follow-system-dark=true] .pomo-flower-gallery { background:linear-gradient(140deg,#2d3d37,#3e333f); color:#cfddd5; } :root[data-follow-system-dark=true] :is(.pomo-garden-care,.pomo-specimen-label) { background:#2e3d3cbf; border-color:#5e7168; } :root[data-follow-system-dark=true] .pomo-garden-plant-info :is(h3,p,small) { color:#c2d1c8; } }
 

@@ -51,7 +51,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const renderAppIcon = (name: string, className?: string) => <AppGlyph name={name} className={className}/>;
   const renderPage = (page: DesktopPage) => page === 0 ? <FirstPageHome profile={userProfile} apps={DESKTOP_APP_PAGES[0]} appIcons={appIcons} renderIcon={renderAppIcon}
-    onOpenApp={onOpenApp} onProfile={() => setIsProfileEditorOpen(true)}/> : <ToyHome page={page} profile={userProfile}
+    onOpenApp={onOpenApp} onSaveProfile={onSaveUserProfile}/> : <ToyHome page={page} profile={userProfile}
     apps={DESKTOP_APP_PAGES[page]} appIcons={appIcons}
     renderIcon={renderAppIcon} onOpenApp={onOpenApp}
     onProfile={() => setIsProfileEditorOpen(true)} />;

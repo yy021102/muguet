@@ -32,6 +32,7 @@ import { appearanceFilename } from '../utils/appearanceName';
 import { DEFAULT_LOCK_APPEARANCE, isLockScreenAppearance } from '../utils/lockAppearance';
 import { isFreeDesktopLayout } from '../utils/freeDesktop';
 const IconsApp = lazy(() => import('./IconsApp').then(module => ({ default: module.IconsApp })));
+const MessageAppearanceApp = lazy(() => import('./MessageAppearanceApp').then(module => ({ default: module.MessageAppearanceApp })));
 
 interface ThemeCustomizerAppProps {
   fontSettings: FontSettings;
@@ -103,6 +104,7 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
   onSaveSettings,
 }) => {
   const [iconsOpen, setIconsOpen] = useState(false);
+  const [messageAppearanceOpen, setMessageAppearanceOpen] = useState(false);
   const [wallpaperDraft, setWallpaperDraft] = useState(customWallpapers);
   const [lockAppearanceDraft, setLockAppearanceDraft] = useState(currentSettings.lockScreenAppearance ?? DEFAULT_LOCK_APPEARANCE);
   const [presets, setPresets] = useState(() =>
@@ -317,6 +319,7 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
   };
 
   if (iconsOpen) return <Suspense fallback={<div role="status">加载中…</div>}><IconsApp settings={currentSettings} onSave={onSaveSettings ?? onApplyPreset} onBack={() => setIconsOpen(false)}/></Suspense>;
+  if (messageAppearanceOpen) return <Suspense fallback={<div role="status">加载中…</div>}><MessageAppearanceApp onBack={() => setMessageAppearanceOpen(false)}/></Suspense>;
 
   return (
     <div className="flex-1 w-full flex flex-col bg-[#F3F7FA] overflow-hidden">
@@ -329,6 +332,9 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4">
         <button type="button" className="glass-card flex w-full items-center gap-3 rounded-2xl p-4 text-left text-[#587589]" onClick={() => setIconsOpen(true)}>
           <Shapes size={20}/><span className="flex-1 text-xs font-semibold">图标与玻璃</span><ChevronRight size={15}/>
+        </button>
+        <button type="button" className="glass-card flex w-full items-center gap-3 rounded-2xl p-4 text-left text-[#587589]" onClick={() => setMessageAppearanceOpen(true)}>
+          <Palette size={20}/><span className="flex-1 text-xs font-semibold">消息外观</span><ChevronRight size={15}/>
         </button>
         <section className="muguet-layout-switch glass-card rounded-2xl p-3">
           <button type="button" aria-pressed={currentSettings.homeStyle !== 'free'} onClick={() => onApplyPreset({ ...currentSettings, homeStyle: 'classic' })}>基础布局</button>

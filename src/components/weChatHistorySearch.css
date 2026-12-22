@@ -19,5 +19,4 @@
 .muguet-search-byline time { flex-shrink:0; color:var(--search-muted); font-size:10px; }
 .muguet-search-excerpt { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; }
 .muguet-search-more,.muguet-search-empty { display:block; width:100%; margin:0; padding:25px 12px; text-align:center; color:var(--search-muted); font-size:12px; }
-[data-wechat-theme=dark] .muguet-chat-search { --search-surface:#1d1d1d; --search-ink:#ddd; --search-muted:#888; --search-line:#303030; }
 [data-search-highlight=true] { outline:2px solid #91c8aa; outline-offset:4px; border-radius:6px; scroll-margin-block:90px; }

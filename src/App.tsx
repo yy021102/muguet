@@ -17,7 +17,7 @@ import { readSetting, saveSetting, SETTINGS_KEYS } from './utils/settings';
 import { iconGlassStyle, isIconGlass } from './utils/iconGlass';
 import { LiquidGlassLighting } from './components/LiquidGlassLighting';
 import { LaunchScreen } from './components/LaunchScreen';
-import { DEFAULT_BACKGROUND_COLOR } from './utils/defaultWallpaper';
+import { DEFAULT_BACKGROUND_COLOR, DEFAULT_WALLPAPER_URL } from './utils/defaultWallpaper';
 import { setStorageItemsAtomically } from './utils/dbStorage';
 import { CoupleBellNotice } from './components/CoupleBellNotice';
 import { CoupleLetterRuntime } from './components/CoupleLetterRuntime';
@@ -134,7 +134,6 @@ const isUserProfile = (value: unknown): value is UserProfile => {
 function BlockedContactRuntime() {
   useEffect(() => {
     const process = () => {
-      void import('./utils/aliasAi').then(module => module.processCharacterAliases()).catch(error => console.warn('Alias request scheduling failed.', error));
       void processBlockedContactSchedules().catch((error: unknown) => {
         console.error('Blocked-contact scheduling failed.', error);
         showMuguetError(error instanceof Error ? error.message : '拉黑后的联系调度失败。');
@@ -196,24 +195,6 @@ export default function App() {
   const isWeChatSurface = activeApp === 'wechat' || isActivityOpen;
   const [phoneExplorerOpened, setPhoneExplorerOpened] = useState(false);
   useEffect(() => { if (activeApp === 'phone_explorer') setPhoneExplorerOpened(true); }, [activeApp]);
-  const [followSystemDark, setFollowSystemDark] = useState(() =>
-    readSetting(SETTINGS_KEYS.followSystemDark, false, (value): value is boolean => typeof value === 'boolean')
-  );
-  useEffect(() => {
-    document.documentElement.dataset.followSystemDark = String(followSystemDark);
-    return () => { delete document.documentElement.dataset.followSystemDark; };
-  }, [followSystemDark]);
-  const handleToggleFollowSystemDark = (): boolean => {
-    const nextValue = !followSystemDark;
-    try {
-      saveSetting(SETTINGS_KEYS.followSystemDark, nextValue);
-      setFollowSystemDark(nextValue);
-      return true;
-    } catch (error) {
-      console.error('Could not save system dark appearance preference.', error);
-      return false;
-    }
-  };
   const [userProfile, setUserProfile] = useState<UserProfile>(() =>
     readSetting(SETTINGS_KEYS.userProfile, INITIAL_USER_PROFILE, isUserProfile)
   );
@@ -544,7 +525,7 @@ export default function App() {
         <LiquidGlassLighting/>
         <div className="muguet-wallpaper" aria-hidden="true" style={{
           backgroundColor: DEFAULT_BACKGROUND_COLOR,
-          backgroundImage: beautySettings.wallpapers.homeScreen ? `url(${JSON.stringify(beautySettings.wallpapers.homeScreen)})` : undefined,
+          backgroundImage: `url(${JSON.stringify(beautySettings.wallpapers.homeScreen || DEFAULT_WALLPAPER_URL)})`,
         }} />
         <EdgeSwipeBack enabled={!isLocked}/>
         {launchVisible && <LaunchScreen onComplete={() => setLaunchVisible(false)}/>}
@@ -559,7 +540,7 @@ export default function App() {
               timeString={timeString}
               dateString={dateString}
               wallpaperStyle={currentWallpaper.style}
-              wallpaperImage={beautySettings.wallpapers.lockScreen}
+              wallpaperImage={beautySettings.wallpapers.lockScreen || DEFAULT_WALLPAPER_URL}
               appearance={beautySettings.lockScreenAppearance}
               password={lockSettings.mode === 'password' ? lockSettings.password : undefined}
             />
@@ -590,8 +571,6 @@ export default function App() {
                   onSaveRuntimeSettings={handleRuntimeSettings}
                   keepAliveStatus={keepAliveStatus}
                   onBack={handleBackToHome}
-                  followSystemDark={followSystemDark}
-                  onToggleFollowSystemDark={handleToggleFollowSystemDark}
                   onLockScreen={handleLock}
                   lockSettings={lockSettings}
                   onSaveLockSettings={handleSaveLockSettings}
@@ -661,7 +640,6 @@ export default function App() {
                 activityPage={isActivityOpen ? activeApp : undefined}
                 onBack={handleBackToHome}
                 isVisible={activeApp === 'wechat' && !isLocked}
-                followSystemDark={followSystemDark}
                 runtimeSettings={runtimeSettings}
                 requestedChat={requestedChat}
                 onMessage={handleChatNotification}

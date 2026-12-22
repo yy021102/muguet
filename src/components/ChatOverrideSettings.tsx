@@ -38,13 +38,13 @@ export function ChatOverrideSettings({ value, onChange, onBusyChange, appearance
           <optgroup label="页面预设">{appearance.pagePresets?.map(p => <option key={p.id} value={JSON.stringify(['page', p.id])}>{p.name}</option>)}</optgroup>
           <optgroup label="整套搭配">{appearance.presets.map(p => <option key={p.id} value={JSON.stringify(['all', p.id])}>{p.name}</option>)}</optgroup>
         </select>
-        <p className="text-[10px] text-slate-400">保存设置后仅用于本对话。深色模式跟随系统。</p>
+        <p className="text-[10px] text-slate-400">保存设置后仅用于本对话。</p>
       </>}
     </section>}
     <details style={{ order: 3 }} className="rounded-2xl border border-sky-100 bg-sky-50/50 p-3">
       <summary className="cursor-pointer text-xs font-semibold text-[#2C4A5C]">本对话聊天背景</summary>
       <div className="mt-3 space-y-2">
-        <p className="text-[10px] text-slate-400">只用于当前对话，未设置时跟随全局美化；深色模式不显示背景图。</p>
+        <p className="text-[10px] text-slate-400">只用于当前对话，未设置时跟随全局美化。</p>
         <label className="block space-y-1 text-[11px] text-slate-600">背景图片链接<input aria-label="本对话背景链接" type="url" disabled={busy} value={value.backgroundUrl?.startsWith('data:') ? '' : value.backgroundUrl ?? ''} placeholder={value.backgroundUrl?.startsWith('data:') ? '已使用上传的背景' : '留空跟随全局背景'} onChange={event => onChange({ backgroundUrl: event.target.value })} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"/></label>
         {value.backgroundUrl && <img src={value.backgroundUrl} alt="本对话背景预览" className="h-28 w-full rounded-xl object-cover"/>}
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">

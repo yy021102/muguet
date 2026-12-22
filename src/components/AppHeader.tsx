@@ -8,6 +8,7 @@ interface AppHeaderProps {
   rightAction?: React.ReactNode;
   className?: string;
   titleDecoration?: React.ReactNode;
+  backIcon?: React.ReactNode;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -17,6 +18,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   rightAction,
   className = '',
   titleDecoration,
+  backIcon,
 }) => {
   return (
     <header className={`muguet-app-header sticky top-0 z-30 w-full glass-nav px-3 pt-2.5 pb-1.5 flex items-center justify-between text-[#2C4A5C] shrink-0 border-b border-white/60 ${className}`}>
@@ -29,7 +31,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         aria-label="返回上一级"
         className="muguet-header-back w-10 h-10 -ml-1 rounded-full flex items-center justify-center hover:bg-black/5 active:scale-90 transition-all text-[#2C4A5C] cursor-pointer"
       >
-        <ArrowLeft className="w-5 h-5 stroke-[2.4]" />
+        {backIcon ?? <ArrowLeft className="w-5 h-5 stroke-[2.4]" />}
       </button>
 
       {/* Title & Subtitle */}

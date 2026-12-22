@@ -30,6 +30,7 @@ export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => voi
     {!fullScreen && <div
       {...hold}
       data-desktop-widget
+      data-liquid-widget
       role="button"
       tabIndex={0}
       onClick={open}
@@ -38,7 +39,7 @@ export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => voi
       style={background
         ? { backgroundImage: `url(${JSON.stringify(background)})` }
         : { backgroundImage: 'linear-gradient(135deg, rgba(186,230,253,0.75), rgba(255,255,255,0.55) 50%, rgba(251,207,232,0.75))' }}
-      className={`rounded-[clamp(20px,4.8vw,28px)] aspect-square p-3 overflow-hidden relative shadow-sm cursor-pointer active:scale-[0.98] transition-all bg-cover bg-center ${background ? 'border border-white/70' : 'glass-card'}`}
+      className={`liquid-widget-surface rounded-[clamp(20px,4.8vw,28px)] aspect-square p-3 overflow-hidden relative shadow-sm cursor-pointer active:scale-[0.98] transition-all bg-cover bg-center ${background ? 'border border-white/70' : 'glass-card'}`}
     >
       <div className="absolute inset-x-[9%] top-[10%] text-[#587589]/60">
         <p className="whitespace-nowrap text-[clamp(15px,4.2vw,18px)] font-light italic leading-none tracking-tight tabular-nums">{today.getFullYear()}/{String(today.getMonth() + 1).padStart(2, '0')}/{String(today.getDate()).padStart(2, '0')}</p>

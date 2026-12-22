@@ -1,0 +1,42 @@
+/* Clear lens material. Only widget surfaces receive optics; the wallpaper stays raw. */
+[data-muguet-glass] .liquid-widget-surface{
+  isolation:isolate;
+  border:1px solid #ffffff50!important;
+  background-color:#ffffff08!important;
+  -webkit-backdrop-filter:blur(2px) saturate(1.08)!important;
+  backdrop-filter:blur(2px) saturate(1.08)!important;
+  box-shadow:inset 0 2px 2px #ffffffcc,inset 2px 0 3px #ffffff6b,inset -1px 0 2px #ffffff28,inset 0 -3px 4px #182b331f,0 2px 3px #10232a0a,0 10px 24px #10232a1a!important;
+}
+[data-muguet-glass] .liquid-widget-surface:not(.first-profile-glass){position:relative}
+[data-muguet-glass] .liquid-widget-surface:not([style*='url(']){
+  background-image:linear-gradient(145deg,#ffffff29,transparent 40% 70%,#ffffff12)!important;
+}
+[data-muguet-glass][data-glass-refraction] .liquid-widget-surface{
+  backdrop-filter:url(#muguet-widget-lens) blur(1.5px) saturate(1.08)!important;
+}
+[data-muguet-glass] .liquid-widget-surface::before{
+  content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at var(--widget-light-x,24%) var(--widget-light-y,8%),#ffffff4a,transparent 72%),linear-gradient(112deg,#ffffff12,transparent 28% 75%,#ffffff16);
+  opacity:.75;
+}
+[data-muguet-glass] .liquid-widget-surface::after{
+  content:'';position:absolute;inset:0;z-index:3;padding:1.5px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from 135deg at var(--widget-light-x,24%) var(--widget-light-y,8%),#ffffff0a,#ffffffcf 18%,#ffffff24 32%,#ffffff0a 45%,#ffffffd9 62%,#ffffff26 78%,#ffffff0a);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
+.liquid-widget-surface.first-profile-glass{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+[data-muguet-glass] .liquid-widget-surface.decoration-surface:not([style*='url(']){
+  background-color:color-mix(in srgb,var(--decor-paper) 7%,transparent)!important;
+}
+[data-muguet-glass] .liquid-widget-surface.free-widget-body:not([style*='url(']){
+  background-color:color-mix(in srgb,var(--template-paper) 7%,transparent)!important;
+}
+/* Text and uploaded pictures are ordinary foreground content, never filtered. */
+@media(prefers-reduced-transparency:reduce){
+  [data-muguet-glass] .liquid-widget-surface{background:#f3f5f2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  [data-muguet-glass] .liquid-widget-surface::before{display:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-muguet-glass] .liquid-widget-surface{background-color:#ffffffd9!important}
+}

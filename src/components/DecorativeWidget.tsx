@@ -43,7 +43,7 @@ export function DecorativeWidget({ settings }: { settings: DesktopWidgetSettings
     '--decor-font': `calc(${settings.fontSize}px * var(--font-scale,1))`, borderRadius: settings.radius,
     ...(settings.backgroundImage ? { backgroundImage: `linear-gradient(#ffffff50,#ffffff25),url(${JSON.stringify(settings.backgroundImage)})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}),
   } as CSSProperties;
-  return <div className={`decoration-surface decor-${template}`} style={style}>
+  return <div className={`decoration-surface liquid-widget-surface decor-${template}`} data-liquid-widget style={style}>
     {template === 'lace' && <>
       <span className="decor-lace-frame"><DecorPhoto settings={settings}/></span><Ribbon/>
     </>}

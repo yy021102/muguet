@@ -4,11 +4,10 @@ import { clearDbStorage } from './dbStorage';
 import { readStorageString, writeStoredValue } from './localStorage';
 import {
   BIRTHDAY_LETTERS_KEY, BIRTHDAY_SETTINGS_KEY, DEFAULT_BIRTHDAY_SETTINGS, birthdayDaysAway, birthdayInYear,
-  birthdayIsDue, birthdayUser, isBirthdaySettings, keepBirthdayLetter, localBirthdayDate, nextBirthday,
+  birthdayIsDue, birthdayUser, isBirthdaySettings, localBirthdayDate, nextBirthday,
   parseBirthdayLetter, prepareBirthdayLetter, readBirthdayLetters, saveBirthdaySettings, shareBirthdayLetter, validBirthday,
 } from './birthday';
 import { toMessageContent } from './buildPrompt';
-import { isWeChatFavorites, WECHAT_FAVORITES_KEY } from './wechatFavorites';
 
 const values = new Map<string, string>();
 const events = new EventTarget();
@@ -138,15 +137,7 @@ test('network or formatting failures do not cache a fake letter and can be retri
   await prepareBirthdayLetter('a', '2026-10-29', new AbortController().signal);
   assert.equal(readBirthdayLetters('2026-10-29').length, 1);
 });
-test('keeping a letter creates an independent deduplicated favorite with full content, without touching chat', async () => {
-  mock.method(globalThis, 'fetch', async () => answer());
-  const letter = await prepareBirthdayLetter('a', '2026-10-29', new AbortController().signal);
-  const before = readStorageString('muguet:wechat-chats');
-  await Promise.all([keepBirthdayLetter(letter), keepBirthdayLetter(letter)]);
-  const favorites = read(WECHAT_FAVORITES_KEY);
-  assert(isWeChatFavorites(favorites)); assert.equal(favorites.length, 1); assert.equal(favorites[0].message.content, body);
-  assert.equal(readStorageString('muguet:wechat-chats'), before);
-});
+
 test('a selected contact with no existing conversation can bring a prepared letter into a new valid direct chat', async () => {
   writeStoredValue('muguet:wechat-chats', read('muguet:wechat-chats').filter((c: any) => c.id !== 'main-b'));
   mock.method(globalThis, 'fetch', async () => answer());

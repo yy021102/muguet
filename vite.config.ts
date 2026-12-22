@@ -16,7 +16,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['manifest.json', 'muguet-logo.png', 'icons/*.png', 'ao3-logo.png'],
+        includeAssets: ['manifest.json', 'muguet-logo.png', 'icons/*.png', 'ao3-logo.png', 'wallpapers/*.webp'],
         manifest: false,
         workbox: {
           importScripts: ['notification-events.js'],

@@ -5,6 +5,7 @@ import './liquidGlass.css';
 import './components/desktopDecorations.css';
 import './components/musicGlassWidget.css';
 import './components/firstPageHome.css';
+import './components/liquidWidgets.css';
 import { initializeDbStorage } from './utils/dbStorage';
 import { installAndroidStatusBar } from './utils/androidStatusBar';
 
