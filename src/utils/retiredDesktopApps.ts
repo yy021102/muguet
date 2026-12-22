@@ -1,4 +1,4 @@
-const retired = new Set(['nurture', 'character-perspective']);
+const retired = new Set(['nurture', 'character-perspective', 'inventory', 'little-sip', 'kitchen', 'text-adventure', 'time-capsule', 'icons']);
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** Keep uploaded images and widget placement when removing retired app shortcuts. */

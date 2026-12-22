@@ -61,14 +61,14 @@ import { DEFAULT_LOCK_APPEARANCE, isLockScreenAppearance } from './lockAppearanc
 import { LockScreen } from '../components/LockScreen';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { answerPaper, buildPaperMemoryInjection, discardPaper, openDailyPaper, paperCandidates, PAPER_NOTES_KEY, parsePaperNotesState, readPaperNotes, retainPaperNotes, setPaperFavorite, loadPaperNotes, type PaperContent, type PaperNote } from './paperNotes';
-import { generateDailyPaper, generatePaperReply } from './paperNotesAi';
+
+
 import { generateCoupleBatch } from './coupleSpaceAi';
 import { generateFocusRank } from './pomodoroAi';
 import { buildCalendarContext, emptyCalendarData, toDateKey, writeCalendarData } from './calendarData';
 import { replaceJournalRange, selectJournalRange } from './journalRange';
 import { processBlockedContactSchedules } from './blockedContact';
-import { addInventoryItem, INVENTORY_KEY, readInventory } from './inventoryData';
+
 import { splitJournalMessages } from './journalPolicy';
 import { incomingCallsAllowed } from './chatRuntime';
 import { compressJournal } from './journalAi';
@@ -92,14 +92,14 @@ test('free desktop is optional, renders linked widgets and keeps its shared dock
   for (const page of [0, 1] as const) {
     const markup = renderToStaticMarkup(createElement(HomeScreen, {
       page, onPageChange: () => {}, homeStyle: 'free', freeDesktop: defaultFreeDesktopLayout(),
-      apps: MAIN_GRID_APPS, dockApps: DOCK_APPS, appIcons: { wechat: 'free-custom-wechat.png' }, userProfile: INITIAL_USER_PROFILE,
+      apps: MAIN_GRID_APPS, dockApps: DOCK_APPS, appIcons: { settings: 'free-custom-settings.png' }, userProfile: INITIAL_USER_PROFILE,
       onOpenApp: () => {}, onSaveUserProfile: () => true, onSaveFreeDesktop: () => true,
     }));
     assert.ok(markup.includes('aria-label="自由桌面"'));
-    assert.ok(markup.includes('src="free-custom-wechat.png"'));
+    assert.ok(markup.includes('src="free-custom-settings.png"'));
     assert.equal((markup.match(/aria-label="桌面分页"/g) ?? []).length, 1);
     for (const app of DOCK_APPS) assert.ok(markup.includes(`aria-label="${app.name}"`));
-    if (page === 0) for (const label of ['编辑个人资料', '添加或管理音乐', '打开日历', '小纸条', '物品']) assert.ok(markup.includes(label));
+    if (page === 0) for (const label of ['编辑个人资料', '添加或管理音乐', '打开日历']) assert.ok(markup.includes(label));
   }
 });
 test('desktop countdown uses local calendar dates rather than elapsed hours across midnight or DST', () => {
@@ -117,9 +117,9 @@ test('desktop polish removes footer branding in every style and only renders occ
         page, onPageChange: () => {}, homeStyle, freeDesktop, apps: MAIN_GRID_APPS, dockApps: DOCK_APPS,
         appIcons: {}, userProfile: INITIAL_USER_PROFILE, onOpenApp: () => {}, onSaveUserProfile: () => true,
       }));
-      assert.doesNotMatch(markup, /<footer\b[^>]*>\s*YYphone\s*<\/footer>/);
+      assert.doesNotMatch(markup, /<footer\b[^>]*>\s*Muguet\s*<\/footer>/);
       if (homeStyle === 'free' && page === 0) {
-        assert.match(markup, /YYphone/);
+        assert.match(markup, /Muguet/);
         assert.doesNotMatch(markup, /我的小小世界/);
       }
       if (homeStyle === 'free') assert.equal((markup.match(/class="free-dock-slot/g) ?? []).length, 3);
@@ -136,21 +136,18 @@ test('desktop polish exposes background upload on all eight widgets and override
     assert.match(editor, /aria-label="上传组件背景图"/);
     assert.match(editor, /alt="组件背景预览"/);
     assert.match(editor, /aria-label="移除背景图"/);
-    const view = renderToStaticMarkup(createElement(FreeDesktopWidget, {
-      widget, profile: { ...INITIAL_USER_PROFILE, coverImageUrl: 'https://example.test/old-cover.png' }, characters: [],
-      onCalendar: () => {}, onProfile: () => {}, onNotes: () => {}, onInventory: () => {},
-    }));
+    const view = renderToStaticMarkup(createElement(FreeDesktopWidget, { widget, profile: { ...INITIAL_USER_PROFILE, coverImageUrl: 'https://example.test/old-cover.png' }, characters: [], onCalendar: () => {}, onProfile: () => {} }));
     if (type === 'calendar' || type === 'music') assert.ok(view.includes(background));
     if (type === 'profile') {
       assert.doesNotMatch(view, /old-cover.png/);
-      for (const label of ['编辑个人资料', '小纸条', '物品']) assert.ok(view.includes(`aria-label="${label}"`));
+      for (const label of ['编辑个人资料']) assert.ok(view.includes(`aria-label="${label}"`));
       assert.match(view, /free-profile-identity/);
     }
   }
   assert.equal(localStorage.getItem(MUSIC_APPEARANCE_KEY), before);
 });
 test('desktop templates render distinct original shapes, editable fields and linked music without requiring external artwork', () => {
-  const classes = { heart: 'free-heart-widget', bow: 'free-bow-widget', ticket: 'free-ticket-widget', vinyl: 'free-vinyl-widget', cloud: 'free-cloud-widget',
+  const classes = { lace: 'decor-lace', triptych: 'decor-triptych', petal: 'decor-petal', locket: 'decor-locket', heart: 'free-heart-widget', bow: 'free-bow-widget', ticket: 'free-ticket-widget', vinyl: 'free-vinyl-widget', cloud: 'free-cloud-widget',
     portrait: 'free-portrait-widget', whisper: 'free-whisper-widget', capsule: 'free-capsule-widget', battery: 'free-battery-widget', disc: 'free-disc-widget' };
   let layout = defaultFreeDesktopLayout();
   for (const template of DESKTOP_WIDGET_TEMPLATES) {
@@ -158,12 +155,12 @@ test('desktop templates render distinct original shapes, editable fields and lin
     widget.settings.title = '我自己的标题';
     widget.settings.text = '我自己的短句';
     widget.settings.images = ['https://example.test/my-photo.png'];
-    const markup = renderToStaticMarkup(createElement(FreeDesktopWidget, {
-      widget, profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {}, onNotes: () => {}, onInventory: () => {},
-    }));
+    const markup = renderToStaticMarkup(createElement(FreeDesktopWidget, { widget, profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {} }));
     assert.ok(markup.includes(classes[template.id]));
-    assert.ok(markup.includes('我自己的标题'));
-    if (template.id !== 'disc') assert.ok(markup.includes('我自己的短句'));
+    const pictureOnly = ['lace', 'triptych', 'locket'].includes(template.id);
+    if (pictureOnly) assert.doesNotMatch(markup, /我自己的标题|我自己的短句|decor-caption|decor-eyebrow/);
+    else assert.ok(markup.includes('我自己的标题'));
+    if (template.id !== 'disc' && !pictureOnly) assert.ok(markup.includes('我自己的短句'));
     else assert.doesNotMatch(markup, /free-vinyl-sleeve|free-vinyl-controls|我自己的短句/);
     if (template.id !== 'cloud' && template.id !== 'battery') assert.ok(markup.includes('https://example.test/my-photo.png'));
     if (template.id === 'vinyl') {
@@ -192,7 +189,7 @@ test('desktop templates render distinct original shapes, editable fields and lin
   for (const template of DESKTOP_WIDGET_TEMPLATES) assert.ok(home.includes(`data-widget-template="${template.id}"`));
 });
 test('desktop decorative battery renders boundary levels and glass disc defaults match its editor', () => {
-  const props = { profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {}, onNotes: () => {}, onInventory: () => {} };
+  const props = { profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {} };
   const battery = newDesktopTemplate('battery', 'battery:levels');
   for (const level of [0, 37, 100]) {
     battery.settings.batteryLevel = level;
@@ -218,7 +215,7 @@ test('desktop templates use unique SVG clip IDs and ticket names can be changed 
   const ticket = newDesktopTemplate('ticket', 'ticket:names');
   ticket.settings.personNames = ['小月', '亲爱的'];
   ticket.settings.characterIds = ['role:one'];
-  const props = { profile: INITIAL_USER_PROFILE, characters: [{ id: 'role:one', name: '原角色名字', avatarUrl: '' }], onCalendar: () => {}, onProfile: () => {}, onNotes: () => {}, onInventory: () => {} };
+  const props = { profile: INITIAL_USER_PROFILE, characters: [{ id: 'role:one', name: '原角色名字', avatarUrl: '' }], onCalendar: () => {}, onProfile: () => {} };
   const markup = renderToStaticMarkup(createElement('div', null, ...[heart, heart, cloud, cloud, ticket].map((widget, index) => createElement(FreeDesktopWidget, { ...props, key: index, widget }))));
   const ids = [...markup.matchAll(/<clipPath id="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, 4);
@@ -231,7 +228,7 @@ test('vinyl appearance renders matching preview controls and keeps the disc surf
   widget.settings.vinylColor = '#e8cdda';
   widget.settings.vinylOpacity = 0;
   widget.settings.images = ['https://example.test/center.png'];
-  const props = { profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {}, onNotes: () => {}, onInventory: () => {} };
+  const props = { profile: INITIAL_USER_PROFILE, characters: [], onCalendar: () => {}, onProfile: () => {} };
   const markup = renderToStaticMarkup(createElement(FreeDesktopWidget, { ...props, widget }));
   assert.match(markup, /--vinyl-color:#e8cdda/);
   assert.match(markup, /--vinyl-opacity:0/);
@@ -438,7 +435,7 @@ test('group generation continues the latest member turn without re-sending the o
   saveSetting(WECHAT_CHATS_STORAGE_KEY, chats);
   assert.match(buildPrompt({ chatId: direct.id }).at(-1)!.content, /旧玩家话题/);
 });
-const questionPaper = async (): Promise<PaperContent> => ({ kind: 'question', content: '今天看海时，你最喜欢哪个瞬间？' });
+
 
 const testApi = () => saveSetting(SETTINGS_KEYS.apiPresets, [{
   id: 'features', name: '测试', endpoint: 'https://features.invalid/v1', apiKey: 'test',
@@ -447,57 +444,16 @@ const aiResponse = (content: unknown) => new Response(JSON.stringify({
   choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }],
 }));
 
-test('paper retention keeps exactly 100 newest nonfavorites plus unlimited favorites and persists migration', async () => {
-  const papers: PaperNote[] = Array.from({ length: 108 }, (_, index) => ({
-    id: `paper-${index}`, charId: 'a', chatId: 'a', archiveKey: 'a', kind: 'thought',
-    date: localDateString(new Date(2026, 0, index + 1)), content: `纸条${index}`,
-    ...(index < 3 ? { favorite: true } : {}),
-  }));
-  const retained = retainPaperNotes([...papers].reverse());
-  assert.equal(retained.length, 103);
-  assert.equal(retained.filter((paper) => !paper.favorite).length, 100);
-  assert.ok(papers.slice(0, 3).every((paper) => retained.some((item) => item.id === paper.id)));
-  assert.ok(!retained.some((paper) => paper.id === 'paper-3'));
-  assert.ok(retained.some((paper) => paper.id === 'paper-8'));
-  saveSetting(PAPER_NOTES_KEY, { version: 1, days: {}, notes: papers, memories: papers });
-  await loadPaperNotes();
-  const saved = JSON.parse(readStorageString(PAPER_NOTES_KEY)!);
-  assert.equal(saved.notes.length, 103);
-  assert.equal(saved.memories.length, 108);
-  await setPaperFavorite('paper-0', false);
-  assert.equal(readPaperNotes().notes.length, 102);
-  assert.ok(!readPaperNotes().notes.some((paper) => paper.id === 'paper-0'));
-  await setPaperFavorite('paper-107', true);
-  assert.equal(readPaperNotes().notes.find((paper) => paper.id === 'paper-107')?.favorite, true);
-  await assert.rejects(setPaperFavorite('missing', true), /不存在/);
-  assert.throws(() => parsePaperNotesState({ version: 1, days: {}, notes: [{ ...papers[0], favorite: 'yes' }], memories: [] }), /格式无效/);
-});
 
-test('receiving the next paper evicts the oldest nonfavorite but preserves favorites and receipt history', async () => {
-  paperFixture();
-  const today = paperDate();
-  const papers: PaperNote[] = Array.from({ length: 101 }, (_, index) => ({
-    id: `old-${index}`, charId: 'paper-a', chatId: 'chat-paper-a', archiveKey: activeMemoryArchive('paper-a'),
-    kind: 'thought', content: '旧纸条', date: localDateString(new Date(2026, 0, index + 1)),
-    favorite: index === 0,
-  }));
-  saveSetting(PAPER_NOTES_KEY, { version: 1, days: {}, notes: papers, memories: papers });
-  const received = await openDailyPaper(questionPaper, { now: () => today });
-  assert.ok(received);
-  const state = readPaperNotes();
-  assert.equal(state.notes.length, 101);
-  assert.ok(state.notes.some((paper) => paper.id === 'old-0'));
-  assert.ok(!state.notes.some((paper) => paper.id === 'old-1'));
-  await setPaperFavorite(received.id, true);
-  assert.equal((await openDailyPaper(questionPaper, { now: () => today }))?.favorite, true);
-});
+
+
 
 test('phone generates all scopes with one request and includes world, player and chat settings', async () => {
   paperFixture(); testApi();
   const contacts = JSON.parse(readStorageString('pocketos:wechat-contacts')!);
   contacts[0].worldBooks = [{ bookId: 'phone-world' }];
   saveSetting('pocketos:wechat-contacts', contacts);
-  saveSetting('yyphone:world-books', [
+  saveSetting('muguet:world-books', [
     { id: 'phone-world', name: '关联书', entries: [{ id: 'e', title: '规则', content: '角色住在浮空城', depth: 'back' }] },
     { id: 'global-world', name: '全局书', isGlobal: true, entries: [{ id: 'g', title: '全局', content: '城市没有地铁', depth: 'front' }] },
     { id: 'other-world', name: '其他角色私有', entries: [{ id: 'o', title: '秘密', content: '不应出现的世界书秘密', depth: 'front' }] },
@@ -557,7 +513,7 @@ test('phone shopping uses character memories and accepts only three to five dist
   let items = Array.from({ length: 3 }, (_, i) => ({ name: `相机配件${i}`, price: 39.9 + i, category: '摄影', variant: '黑色', note: '下次看海带上' }));
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => { body = String(init?.body); calls++; return aiResponse({ items }); });
   readAlipayData();
-  const chatsBefore = readStorageString(WECHAT_CHATS_STORAGE_KEY), moneyBefore = readStorageString('yyphone:alipay-data');
+  const chatsBefore = readStorageString(WECHAT_CHATS_STORAGE_KEY), moneyBefore = readStorageString('muguet:alipay-data');
   const ctx = { charId: 'paper-a', charName: '纸条角色甲', userName: '玩家', npcs: [] };
   const result = await generatePhoneScope('shopping', ctx, prev);
   assert.equal(calls, 1); assert.equal(result.shoppingCart?.length, 3); assert.match(body, /SHOPPING_MEMORY/); assert.match(body, /今天一起去看了海/); assert.match(body, /不能把加购写成已购买/);
@@ -565,7 +521,7 @@ test('phone shopping uses character memories and accepts only three to five dist
   assert.equal((await generatePhoneScope('shopping', ctx, prev)).shoppingCart?.length, 5);
   items = items.slice(0, 2); await assert.rejects(generatePhoneScope('shopping', ctx, prev), /3～5/);
   items = Array.from({ length: 3 }, () => ({ ...items[0] })); await assert.rejects(generatePhoneScope('shopping', ctx, prev), /重复/);
-  assert.equal(readStorageString(WECHAT_CHATS_STORAGE_KEY), chatsBefore); assert.equal(readStorageString('yyphone:alipay-data'), moneyBefore);
+  assert.equal(readStorageString(WECHAT_CHATS_STORAGE_KEY), chatsBefore); assert.equal(readStorageString('muguet:alipay-data'), moneyBefore);
 });
 
 test('icity generates one complete diary with private memory and rejects multiple entries or truncated oversized content', async () => {
@@ -730,23 +686,7 @@ test('journal range selection is inclusive and replacement invalidates ancestors
   assert.equal(next[1].mergedInto, undefined);
 });
 
-test('inventory excludes sent purchases, foreign recipients and food in backfill and existing linked records', () => {
-  const order = (id: string, senderId: string, orderMode: string, extra = {}) => ({
-    id, senderId, kind: 'order', orderCategory: 'shopping', orderMode,
-    title: id, text: id, createdAt: '2026-10-25T10:00:00Z', ...extra,
-  });
-  const messages = [order('self', 'user', 'self'), order('received', 'char', 'gift'),
-    order('sent', 'user', 'gift'), order('foreign', 'char', 'gift', { recipientId: 'other' }),
-    order('food', 'char', 'gift', { orderCategory: 'eleme' })];
-  saveSetting(WECHAT_CHATS_STORAGE_KEY, [{ id: 'box', type: 'direct', participantIds: ['char'], messages }]);
-  assert.deepEqual(readInventory().map(item => item.title).sort(), ['received', 'self']);
-  assert.equal(addInventoryItem({ kind: 'purchase', title: '送给角色', desc: '', emoji: '', recipientId: 'char' }), false);
-  assert.equal(readInventory().length, 2);
-  const legacy = { id: 'inv-msg-sent', kind: 'purchase', title: '旧版送出', desc: '', emoji: '', acquiredAt: '2026-10-25' };
-  saveSetting(INVENTORY_KEY, { backfilled: true, items: [legacy, { ...legacy, id: 'unlinked', title: '来源已删除的自购物品' }] });
-  assert.deepEqual(readInventory().map(item => item.title), ['来源已删除的自购物品']);
-  assert.equal(JSON.parse(readStorageString(WECHAT_CHATS_STORAGE_KEY)!)[0].messages.length, 5);
-});
+
 
 test('journal splitting follows configured count and retains the full long selected range', () => {
   const messages = Array.from({ length: 305 }, (_, id) => ({ id, text: '一条消息' }));
@@ -1102,11 +1042,11 @@ test('beauty export includes only applied appearance, not saved presets or unsav
       assert.ok(exported);
       const payload = JSON.parse(await exported.text());
       assert.deepEqual(payload, {
-        format: 'yyphone-beauty', version: 1,
+        format: 'muguet-beauty', version: 1,
         presets: [{ id: 'current-design', name: presets[0]?.id === 'named' ? 'a' : '当前搭配', settings: JSON.parse(JSON.stringify(portableHomeBeauty(currentSettings))) }],
       });
       assert.equal(exported.type, 'application/json');
-      assert.equal(anchor.download, presets[0]?.id === 'named' ? 'yyphone-beauty-a.json' : 'yyphone-beauty.json');
+      assert.equal(anchor.download, presets[0]?.id === 'named' ? 'muguet-beauty-a.json' : 'muguet-beauty.json');
       assert.equal(clicked, true);
       assert.equal(revoked, 'blob:beauty-test');
       assert.match(status, /当前已应用/);
@@ -1136,30 +1076,20 @@ test('Halloween home supports custom grid, dock icons and wallpaper without repl
   assert.match(standard, /夜游玩家/); assert.match(standard, /今晚来讨糖/);
   assert.match(custom, /holiday-wallpaper.png/); assert.doesNotMatch(custom, /halloween-home-art/);
   assert.match(custom, /holiday-grid.png/); assert.match(custom, /holiday-dock.png/);
-  for (const label of ['编辑资料', '小纸条', '物品', '打开日历', '系统应用']) assert.ok(custom.includes(label));
+  for (const label of ['编辑资料', '打开日历', '系统应用']) assert.ok(custom.includes(label));
 });
 
-test('home profile edit sits beside paper notes and custom grid and dock icons replace the whole tile', () => {
-  const render = (custom: boolean) => renderToStaticMarkup(createElement(HomeScreen, {
-    page: 0, onPageChange: () => {},
-    userProfile: INITIAL_USER_PROFILE,
-    apps: [{ ...MAIN_GRID_APPS[0], badge: 3 }],
-    dockApps: [DOCK_APPS[0]],
-    onOpenApp: () => {},
-    onSaveUserProfile: () => true,
-    appIcons: custom ? { [MAIN_GRID_APPS[0].id]: 'grid-icon.png', [DOCK_APPS[0].id]: 'dock-icon.png' } : {},
+test('home profile editing and custom app images remain after removing notes and inventory shortcuts', () => {
+  const html = renderToStaticMarkup(createElement(HomeScreen, {
+    page: 0, onPageChange: () => {}, userProfile: INITIAL_USER_PROFILE, apps: MAIN_GRID_APPS,
+    dockApps: [DOCK_APPS[0]], onOpenApp: () => {}, onSaveUserProfile: () => true,
+    appIcons: { [MAIN_GRID_APPS[0].id]: 'grid-icon.png', [DOCK_APPS[0].id]: 'dock-icon.png' },
   }));
-  const html = render(true);
-  assert.equal((html.match(/aria-label="编辑资料"/g) ?? []).length, 1);
-  assert.match(html, /title="编辑资料" class="[^"]*from-\[#DCEEFF\][^"]*to-white/);
-  assert.match(html, /title="编辑资料"[^]*?<\/button><button[^]*?aria-label="小纸条"/);
-  assert.match(html, /<img src="grid-icon.png" alt="" class="absolute inset-0 h-full w-full object-cover"/);
-  assert.match(html, /home-system-icon has-custom-icon home-custom-icon"><img src="dock-icon.png" alt=""/);
-  assert.ok(html.includes('>3</span>'), 'app badges remain outside the image tile');
-  for (const color of [MAIN_GRID_APPS[0].color, DOCK_APPS[0].color]) {
-    assert.ok(!html.includes(color), 'custom tiles must not retain the default gradient overlay');
-    assert.ok(render(false).includes(color), 'system tiles keep their original background');
-  }
+  assert.match(html, /first-profile-card/);
+  assert.match(html, /first-profile-avatar/);
+  assert.match(html, /home-custom-icon[^>]*><img src="grid-icon.png"/);
+  assert.match(html, /home-system-icon has-custom-icon home-custom-icon"><img src="dock-icon.png"/);
+  assert.doesNotMatch(html, /PaperNotes|profile-postcard-actions|free-profile-actions/);
 });
 
 const groupJournalFixture = (count = 30, type: 'group' | 'observer' = 'group', id = 'journal-group') => {
@@ -1438,156 +1368,21 @@ test('group journals do not expose forum forwards restricted to their original d
   assert.match(request, /论坛转发内容不向本群开放/);
 });
 
-test('paper candidates only include real unblocked direct contacts with message history', () => {
-  paperFixture();
-  assert.deepEqual(paperCandidates().map((item) => item.charId), ['paper-a', 'paper-b']);
-});
 
-test('daily paper generation is serialized, persists the random author on failure and never redraws after deletion', async () => {
-  paperFixture();
-  await assert.rejects(openDailyPaper(async (selected) => {
-    assert.equal(selected.charId, 'paper-b');
-    throw new Error('mock offline');
-  }, { now: paperDate, random: () => 0.99 }), /mock offline/);
-  assert.equal(readPaperNotes().notes.length, 0);
-  assert.equal(readPaperNotes().days['2026-10-18'].charId, 'paper-b');
-  let calls = 0;
-  const generate = async () => { calls += 1; return questionPaper(); };
-  const [first, second] = await Promise.all([
-    openDailyPaper(generate, { now: paperDate, random: () => 0 }),
-    openDailyPaper(generate, { now: paperDate, random: () => 0 }),
-  ]);
-  assert.equal(calls, 1);
-  assert.equal(first?.id, second?.id);
-  assert.equal(first?.charId, 'paper-b');
-  assert.equal(readPaperNotes().notes.length, 1);
-  await discardPaper(first!.id);
-  assert.equal(readPaperNotes().notes.length, 0);
-  assert.equal(readPaperNotes().memories.length, 1);
-  assert.equal(await openDailyPaper(generate, { now: paperDate }), undefined);
-  assert.equal(calls, 1);
-  const tomorrow = await openDailyPaper(generate, { now: () => new Date(2026, 9, 19, 0, 1) });
-  assert.equal(tomorrow?.date, '2026-10-19');
-  assert.equal(calls, 2);
-});
 
-test('only question papers accept one same-day answer and retries retain the original answer', async () => {
-  paperFixture();
-  const first = await openDailyPaper(questionPaper, { now: paperDate, random: () => 0 });
-  assert.ok(first);
-  await assert.rejects(answerPaper(first.id, '是海边的风。', async () => { throw new Error('mock reply failure'); }, paperDate), /mock reply failure/);
-  assert.equal(readPaperNotes().notes[0].answer, '是海边的风。');
-  assert.equal(readPaperNotes().memories[0].answer, '是海边的风。');
-  const replied = await answerPaper(first.id, '不能替换已经传回的回答', async (paper) => {
-    assert.equal(paper.answer, '是海边的风。');
-    return '那阵风，我也记得。';
-  }, paperDate);
-  assert.equal(replied.reply, '那阵风，我也记得。');
-  await assert.rejects(answerPaper(first.id, '再问一次', async () => '不应请求', paperDate), /不能再传递/);
-  assert.equal(readPaperNotes().memories[0].reply, replied.reply);
-  assert.equal(readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray)[0].messages.length, 1);
-});
 
-test('thought and unsaid papers cannot be passed and old questions expire without API calls', async () => {
-  for (const kind of ['thought', 'unsaid', 'question'] as const) {
-    paperFixture();
-    saveSetting(PAPER_NOTES_KEY, parsePaperNotesState(undefined));
-    const first = await openDailyPaper(async () => ({ kind, content: '留给你的心里话' }), { now: paperDate });
-    assert.ok(first);
-    let calls = 0;
-    await assert.rejects(answerPaper(first.id, '回答', async () => { calls += 1; return '不应请求'; },
-      () => new Date(2026, 9, 19, 0, 1)), kind === 'question' ? /只能在收到当天/ : /只有提问/);
-    assert.equal(calls, 0);
-    await assert.rejects(answerPaper(first.id, '', async () => '不应请求', paperDate), kind === 'question' ? /请输入回答/ : /只有提问/);
-  }
-});
 
-test('paper generation rejects no candidates, invalid content, midnight rollover and archive switches without consuming the day', async () => {
-  await assert.rejects(openDailyPaper(questionPaper, { now: paperDate }), /先去微信/);
-  paperFixture();
-  await assert.rejects(openDailyPaper(async () => ({ kind: 'thought', content: '' }), { now: paperDate }), /格式无效/);
-  assert.equal(readPaperNotes().days['2026-10-18'].noteId, undefined);
-  let now = paperDate();
-  await assert.rejects(openDailyPaper(async () => {
-    now = new Date(2026, 9, 19, 0, 0);
-    return questionPaper();
-  }, { now: () => now }), /已过零点/);
-  assert.equal(readPaperNotes().notes.length, 0);
-  await assert.rejects(openDailyPaper(async (selected) => {
-    const chats = readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray);
-    saveSetting(WECHAT_CHATS_STORAGE_KEY, chats.map((chat) => chat.id === selected.chatId ? { ...chat, activeArchiveId: 'new-paper-archive' } : chat));
-    return questionPaper();
-  }, { now: paperDate }), /存档/);
-  assert.equal(readPaperNotes().notes.length, 0);
-});
 
-test('paper memories are private, persist after discarding, follow archives and clear on archive deletion', async () => {
-  paperFixture();
-  const first = await openDailyPaper(questionPaper, { now: paperDate, random: () => 0 });
-  assert.ok(first);
-  const prompt = buildPrompt({ chatId: 'chat-paper-a' });
-  assert.match(prompt.map((item) => item.content).join('\n'), /今天看海时，你最喜欢哪个瞬间/);
-  assert.match(buildPaperMemoryInjection(['paper-a'], 'direct'), /通常不要在聊天里提起/);
-  assert.equal(buildPaperMemoryInjection(['paper-b'], 'direct'), '');
-  assert.equal(buildPaperMemoryInjection(['paper-a'], 'group'), '');
-  assert.equal(buildPaperMemoryInjection(['paper-a'], 'observer'), '');
-  await discardPaper(first.id);
-  assert.match(buildPaperMemoryInjection(['paper-a'], 'direct'), /今天看海时/);
-  const chats = readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray);
-  saveSetting(WECHAT_CHATS_STORAGE_KEY, chats.map((chat) => ({ ...chat, activeArchiveId: 'new-archive' })));
-  assert.equal(buildPaperMemoryInjection(['paper-a'], 'direct'), '');
-  saveSetting(WECHAT_CHATS_STORAGE_KEY, chats);
-  deleteMemoryArchive('paper-a', 'paper-archive');
-  assert.equal(buildPaperMemoryInjection(['paper-a'], 'direct'), '');
-  assert.equal(readPaperNotes().memories.length, 0);
-});
 
-test('paper data corruption is explicit and never overwritten by opening a paper', async () => {
-  assert.throws(() => parsePaperNotesState({ version: 2 }), /格式无效/);
-  saveSetting(PAPER_NOTES_KEY, { bad: 'keep this data' });
-  await assert.rejects(openDailyPaper(questionPaper, { now: paperDate }), /格式无效/);
-  assert.deepEqual(readStoredValue(PAPER_NOTES_KEY, {}, (value): value is object => !!value), { bad: 'keep this data' });
-});
 
-test('actual paper AI receives persona, selected world books, active memories and configured recent context without modifying chat', async () => {
-  Object.assign(window, { setTimeout, clearTimeout });
-  paperFixture();
-  saveSetting(SETTINGS_KEYS.apiPresets, [{ id: 'paper-test', name: '测试', endpoint: 'https://paper-test.example/v1', apiKey: 'test' }]);
-  saveSetting(SETTINGS_KEYS.activeApiPreset, 'paper-test');
-  saveSetting('pocketos:wechat-contacts', [{ id: 'paper-a', name: '纸条角色甲', persona: '不善表达但关心玩家', worldBooks: [{ bookId: 'paper-book' }] }]);
-  saveSetting('yyphone:world-books', [{ id: 'paper-book', name: '纸条背景', entries: [{ id: 'entry', title: '偏好', content: '海边长大的背景设定', depth: 'front' }] }]);
-  writeMemories([{ ...archiveMemory('paper-memory', 'paper-a'), content: '玩家喜欢把贝壳带回家', category: 'core' }]);
-  const requests: string[] = [];
-  mock.method(globalThis, 'fetch', async (_input: unknown, init?: RequestInit) => {
-    requests.push(String(init?.body));
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(requests.length === 1 ?
-      { kind: 'question', content: '那枚贝壳，你放在哪里了？' } : { reply: '那就让它替你留住海风。' }) } }] }), { status: 200 });
-  });
-  const first = await openDailyPaper(generateDailyPaper, { now: paperDate, random: () => 0 });
-  assert.ok(first);
-  const response = await answerPaper(first.id, '放在床边啦', generatePaperReply, paperDate);
-  assert.equal(response.reply, '那就让它替你留住海风。');
-  for (const request of requests) {
-    assert.match(request, /不善表达但关心玩家/);
-    assert.match(request, /海边长大的背景设定/);
-    assert.match(request, /玩家喜欢把贝壳带回家/);
-    assert.match(request, /今天一起去看了海/);
-    assert.match(request, /必须匿名/);
-    const payload = JSON.parse(request);
-    const system = payload.messages.find((message: { role: string }) => message.role === 'system').content;
-    assert.match(system, /你清楚玩家看不见作者是谁/);
-    assert.match(system, /试探只是可选的小彩蛋/);
-    assert.match(system, /不要所有角色都吃醋或盘问/);
-    assert.match(system, /不得凭空断言玩家另有恋人/);
-    assert.match(system, /纸条表面不必具体/);
-    assert.match(system, /程度由人设决定/);
-  }
-  assert.match(requests[1], /最后一次回复/);
-  assert.match(requests[1], /不因被猜中或被问身份就自报姓名/);
-  assert.match(requests[1], /根据玩家实际回答和人设/);
-  assert.match(requests[1], /放在床边啦/);
-  assert.equal(readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray)[0].messages.length, 1);
-});
+
+
+
+
+
+
+
+
 
 test('direct balance edits persist exact amounts without changing other financial records', () => {
   const originalWindow = window;
@@ -1600,7 +1395,7 @@ test('direct balance edits persist exact amounts without changing other financia
     writeAlipayData(finance);
     assert.equal(updateAlipayBalance(' 1234.56 '), 1234.56);
     assert.deepEqual(readAlipayData(), { ...finance, balance: 1234.56 });
-    assert.deepEqual(events, ['yyphone:finance-change']);
+    assert.deepEqual(events, ['muguet:finance-change']);
     for (const value of ['', '-1', '1.234', 'abc', 'NaN', 'Infinity', '1e3', '9007199254740992']) {
       assert.throws(() => updateAlipayBalance(value), /金额/);
       assert.equal(readAlipayData().balance, 1234.56);
@@ -1735,7 +1530,7 @@ test('character export includes only selected books and remaps books and entries
     worldBooks: [{ bookId: 'b1', entryId: 'e1' }, { bookId: 'b3' }], linkedNpcIds: ['private-npc'],
   };
   const bundle = JSON.parse(JSON.stringify(buildCharacterExport(contact, ['b1', 'b2'], books)));
-  assert.equal(bundle.format, 'yyphone-contacts');
+  assert.equal(bundle.format, 'muguet-contacts');
   assert.equal(bundle.version, 1);
   assert.equal(bundle.contacts[0].persona, '人设');
   assert.equal(bundle.contacts[0].bio, '介绍');
@@ -1829,7 +1624,7 @@ test('latest thought injection adds flexible continuity guidance only when enabl
 
 test('scene-gated gift and image instructions preserve cross-app initiative without advertising call attachments', () => {
   paperFixture();
-  saveSetting('yyphone:taobao-market-products', Array.from({ length: 20 }, (_, index) => ({
+  saveSetting('muguet:taobao-market-products', Array.from({ length: 20 }, (_, index) => ({
     id: `scene-product-${index}`, category: 'eleme', title: `SCENE_PRODUCT_${index}`,
     desc: '现做的家常饭菜，配有蔬菜和热汤', price: 24, emoji: '🍱',
   })));
@@ -1858,7 +1653,7 @@ test('scene-gated gift and image instructions preserve cross-app initiative with
     assert.doesNotMatch(buildPrompt(options).map(message => message.content).join('\n'), /情节礼物规则：|SCENE_PRODUCT_|existingProductId/);
   }
   assert.ok(buildPrompt({ chatId: 'chat-group' }).some(message => message.content.includes('情节礼物规则：')));
-  saveSetting('yyphone:taobao-market-products', []);
+  saveSetting('muguet:taobao-market-products', []);
   assert.ok(buildPrompt(normalOptions).some(message => message.content.includes('若要现场生成')));
 });
 
@@ -2111,11 +1906,11 @@ test('real chat photos retain 1280px detail within 400KB while other images keep
 
 test('legacy memory, journals, growth and cursors migrate to current archive and restore together', () => {
   archiveFixture();
-  saveSetting('yyphone:memory-items', [archiveMemory('old'), archiveMemory('shared', 'shared'), archiveMemory('other', 'other')]);
-  saveSetting('yyphone:memory-journal', [{ id: 'journal-old', charId: 'archive-char', content: '旧身份日记', level: 1, from: '2026-01-01', to: '2026-01-02', messageCount: 10, createdAt: '', source: 'manual' }]);
-  saveSetting('yyphone:memory-growth', [{ id: 'growth-old', charId: 'archive-char', relationship: '旧身份关系', changes: '变化', habits: '', createdAt: '', basedOnUntil: '', status: 'active' }]);
-  saveSetting('yyphone:memory-settings', { ...DEFAULT_MEMORY_SETTINGS, cursors: { 'archive-char': 'old-memory-cursor' } });
-  saveSetting('yyphone:memory-journal-settings', { journalCursors: { 'archive-char': 'old-journal-cursor' } });
+  saveSetting('muguet:memory-items', [archiveMemory('old'), archiveMemory('shared', 'shared'), archiveMemory('other', 'other')]);
+  saveSetting('muguet:memory-journal', [{ id: 'journal-old', charId: 'archive-char', content: '旧身份日记', level: 1, from: '2026-01-01', to: '2026-01-02', messageCount: 10, createdAt: '', source: 'manual' }]);
+  saveSetting('muguet:memory-growth', [{ id: 'growth-old', charId: 'archive-char', relationship: '旧身份关系', changes: '变化', habits: '', createdAt: '', basedOnUntil: '', status: 'active' }]);
+  saveSetting('muguet:memory-settings', { ...DEFAULT_MEMORY_SETTINGS, cursors: { 'archive-char': 'old-memory-cursor' } });
+  saveSetting('muguet:memory-journal-settings', { journalCursors: { 'archive-char': 'old-journal-cursor' } });
   prepareMemoryArchiveSwitch();
   assert.equal(memoryArchiveLabel('archive-char'), '旧身份');
   assert.ok(readMemories().find((m) => m.id === 'old')?.archiveKey);
@@ -2296,7 +2091,7 @@ test('assembled token breakdown attributes world books, personas, memory and mou
   const contacts = JSON.parse(readStorageString('pocketos:wechat-contacts')!);
   contacts[0].persona = 'SOURCED_CHARACTER';
   saveSetting('pocketos:wechat-contacts', contacts);
-  saveSetting('yyphone:world-books', [{
+  saveSetting('muguet:world-books', [{
     id: 'token-book', name: '明细测试书', isGlobal: true,
     entries: ['front', 'middle', 'back'].map(depth => ({ id: depth, title: depth, content: `SOURCED_BOOK_${depth}`, depth })),
   }]);
@@ -2312,7 +2107,7 @@ test('assembled token breakdown attributes world books, personas, memory and mou
     ] };
   chats[1].messages = [{ id: 'mounted', senderId: 'paper-b', text: 'SOURCED_MOUNTED', createdAt: '2026-11-04T10:02:00Z' }];
   saveSetting(WECHAT_CHATS_STORAGE_KEY, chats);
-  saveSetting('yyphone:character-context-events', [{ charId: 'paper-a', content: 'SOURCED_OTHER', createdAt: new Date().toISOString() }]);
+  saveSetting('muguet:character-context-events', [{ charId: 'paper-a', content: 'SOURCED_OTHER', createdAt: new Date().toISOString() }]);
   const prompt = buildPrompt({ chatId: chats[0].id, memoryInjection: { text: 'SOURCED_MEMORY', ids: ['memory'] } });
   const sources = {
     SOURCED_HISTORY: 'history', SOURCED_MOUNTED: 'mountedHistory', SOURCED_INPUT: 'currentInput',
@@ -2384,7 +2179,7 @@ test('sticker catalogue includes built-in and imported stickers', () => {
 });
 
 test('shared AI helper supports isolated history on OpenAI and Gemini without changing default worldbook behavior', async () => {
-  saveSetting('yyphone:world-books', [{ id: 'private-world', name: 'private', isGlobal: true, entries: [{ id: 'e', title: 'private', content: 'PRIVATE_WORLDBOOK_SENTINEL', depth: 'front' }] }]);
+  saveSetting('muguet:world-books', [{ id: 'private-world', name: 'private', isGlobal: true, entries: [{ id: 'e', title: 'private', content: 'PRIVATE_WORLDBOOK_SENTINEL', depth: 'front' }] }]);
   const bodies: Record<string, unknown>[] = [];
   mock.method(globalThis, 'fetch', async (_input: unknown, init?: RequestInit) => {
     bodies.push(JSON.parse(String(init?.body)));
@@ -2488,23 +2283,7 @@ test('chat format validation rejects malformed fields but preserves existing att
   assert.deepEqual(parseChatResponse(JSON.stringify({ reply })).reply, reply);
 });
 
-test('live chat history uses JSON without changing stored messages, paper tasks or image payloads', async () => {
-  paperFixture();
-  await openDailyPaper(questionPaper, { now: paperDate, random: () => 0 });
-  const chats = readStoredValue(WECHAT_CHATS_STORAGE_KEY, [], Array.isArray);
-  chats[0].messages.push({ id: 'old-reply', senderId: 'paper-a', text: '我也想再去看海', createdAt: '2026-10-18T12:01:00Z' });
-  saveSetting(WECHAT_CHATS_STORAGE_KEY, chats);
-  const before = localStorage.getItem(WECHAT_CHATS_STORAGE_KEY);
-  const structured = buildPrompt({ chatId: 'chat-paper-a', structuredHistory: true });
-  const previous = structured.find((message) => message.role === 'assistant');
-  assert.deepEqual(JSON.parse(previous?.content ?? ''), {
-    speakerId: 'paper-a', reply: ['我也想再去看海'],
-  });
-  const plain = buildPrompt({ chatId: 'chat-paper-a' });
-  assert.equal(plain.find((message) => message.role === 'assistant')?.content, '纸条角色甲：我也想再去看海');
-  assert.match(structured.map((message) => message.content).join('\n'), /不是输出示例/);
-  assert.equal(localStorage.getItem(WECHAT_CHATS_STORAGE_KEY), before);
-});
+
 
 test('speaker-prefix validation detects self labels without rewriting quoted dialogue or attachments', () => {
   const speakers = {
@@ -3069,7 +2848,7 @@ test('memory API is independent of the main API and covers journal generation', 
   });
   assert.equal(readMemorySettings().useSecondaryApi, true);
   assert.equal(await requestMemoryAiText('test system', 'test user'), '记忆整理结果');
-  saveSetting('yyphone:wechat-chats', [{
+  saveSetting('muguet:wechat-chats', [{
     id: 'memory-api-chat', type: 'direct', participantIds: ['char-1'],
     messages: Array.from({ length: 10 }, (_, i) => ({
       id: `m-${i}`, senderId: 'user', text: '记住我喜欢看海',
@@ -3095,7 +2874,7 @@ test('forum and memory generation use applicable world books and memory candidat
     persona: '角色人设标记',
     worldBooks: [{ bookId: 'character-book' }],
   }]);
-  saveSetting('yyphone:world-books', [
+  saveSetting('muguet:world-books', [
     { id: 'global-book', name: '全局设定', isGlobal: true, entries: [
       { id: 'global-entry', title: '全局条目', content: '全局世界书标记', depth: 'front' },
     ] },
@@ -3309,14 +3088,14 @@ test('notification clicks focus an existing phone or open its scoped chat URL', 
     let opened = '';
     let message: unknown;
     const client = {
-      url: 'https://phone.example/YYppphh/',
+      url: 'https://phone.example/Muguet/',
       focus: async () => { focused = true; },
       postMessage: (value: unknown) => { message = value; },
     };
     runInNewContext(script, {
       URL,
       self: {
-        registration: { scope: 'https://phone.example/YYppphh/' },
+        registration: { scope: 'https://phone.example/Muguet/' },
         addEventListener: (name: string, callback: (event: unknown) => void) => {
           assert.equal(name, 'notificationclick');
           handler = callback;
@@ -3336,9 +3115,9 @@ test('notification clicks focus an existing phone or open its scoped chat URL', 
     assert.equal(closed, true);
     if (existing) {
       assert.equal(focused, true);
-      assert.equal(JSON.stringify(message), JSON.stringify({ type: 'yyphone:open-chat', chatId: 'chat-1' }));
+      assert.equal(JSON.stringify(message), JSON.stringify({ type: 'muguet:open-chat', chatId: 'chat-1' }));
     } else {
-      assert.equal(opened, 'https://phone.example/YYppphh/?chat=chat-1');
+      assert.equal(opened, 'https://phone.example/Muguet/?chat=chat-1');
     }
   }
 });

@@ -7,10 +7,10 @@ import { activeMemoryArchive } from './memoryArchives';
 import { getWorldBookEntriesForContacts } from './worldBookPrompt';
 import { isWeChatFavorites, WECHAT_FAVORITES_KEY, type WeChatFavorite } from './wechatFavorites';
 
-export const BIRTHDAY_SETTINGS_KEY = 'yyphone:birthday-settings';
-export const BIRTHDAY_LETTERS_KEY = 'yyphone:birthday-letters';
-export const BIRTHDAY_SEEN_KEY = 'yyphone:birthday-seen';
-export const BIRTHDAY_CHANGE = 'yyphone:birthday-change';
+export const BIRTHDAY_SETTINGS_KEY = 'muguet:birthday-settings';
+export const BIRTHDAY_LETTERS_KEY = 'muguet:birthday-letters';
+export const BIRTHDAY_SEEN_KEY = 'muguet:birthday-seen';
+export const BIRTHDAY_CHANGE = 'muguet:birthday-change';
 export interface BirthdaySettings {
   enabled: boolean;
   monthDay: string;
@@ -66,7 +66,7 @@ export const readBirthdaySeen = () => readStoredValue(BIRTHDAY_SEEN_KEY, [] as s
 export const readBirthdayCharacters = (): BirthdayCharacter[] => rows('pocketos:wechat-contacts')
   .filter(c => str(c.id) && str(c.name)).map(c => ({ id: str(c.id), name: str(c.name), avatarUrl: str(c.avatarUrl), persona: str(c.persona) }));
 export function birthdayUser() {
-  const profile = readStoredValue('yyphone:wechat-profile', {}, record);
+  const profile = readStoredValue('muguet:wechat-profile', {}, record);
   const home = readStoredValue('pocketos:user-profile', {}, record);
   const personas = readStoredValue('pocketos:personas', {}, record);
   const active = Array.isArray(personas.profiles) ? personas.profiles.filter(record).find(p => p.id === personas.activeProfileId) : undefined;
@@ -175,7 +175,7 @@ export function shareBirthdayLetter(letter: BirthdayLetter): Promise<string> {
   return birthdayWrite(async () => {
     const character = readBirthdayCharacters().find(c => c.id === letter.characterId);
     if (!character || letterScope(character) !== letter.scope) throw new Error('请回到写信时的角色与存档，再带回聊天。');
-    const chats = rows('yyphone:wechat-chats');
+    const chats = rows('muguet:wechat-chats');
     let chat = chats.find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === letter.characterId);
     if (!chat) {
       chat = { id: `chat-${crypto.randomUUID()}`, type: 'direct', participantIds: [letter.characterId],
@@ -190,7 +190,7 @@ export function shareBirthdayLetter(letter: BirthdayLetter): Promise<string> {
       const now = new Date().toISOString();
       const message = { id, senderId: letter.characterId, kind: 'link', title: letter.title,
         text: '一封生日来信', source: '生日来信', content: `致 ${letter.userName}：\n\n${letter.body}\n\n${letter.characterName}`, createdAt: now };
-      await setStorageItemsAtomically({ 'yyphone:wechat-chats': chats.map(c => c.id === chat.id ? { ...c, messages: [...messages, message], updatedAt: now } : c) });
+      await setStorageItemsAtomically({ 'muguet:wechat-chats': chats.map(c => c.id === chat.id ? { ...c, messages: [...messages, message], updatedAt: now } : c) });
     }
     window.dispatchEvent(new Event(BIRTHDAY_CHANGE));
     return str(chat.id);

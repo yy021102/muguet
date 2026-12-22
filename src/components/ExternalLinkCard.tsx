@@ -15,8 +15,8 @@ export function ExternalLinkCard({ url, text, saved, onResolved, disabled }: { u
     }).catch(() => {});
     return () => { alive = false; };
   }, [url]);
-  return <div className="yy-external-link-share">{caption && caption !== preview.title && <p className="yy-link-share-caption">{caption}</p>}<a className="yy-external-link-card" href={disabled ? undefined : url} target="_blank" rel="noopener noreferrer" onClick={event => { if (!disabled) event.stopPropagation(); else event.preventDefault(); }} aria-label={`打开${preview.source}链接：${preview.title}`}>
-    <div className="yy-link-card-main"><div><strong>{preview.title}</strong>{preview.description && <p>{preview.description}</p>}</div>{preview.image && !failedImage ? <img src={preview.image} alt="" referrerPolicy="no-referrer" onError={() => setFailedImage(true)} /> : <span className="yy-link-card-placeholder"><LinkIcon size={25} strokeWidth={1.4} /></span>}</div>
+  return <div className="muguet-external-link-share">{caption && caption !== preview.title && <p className="muguet-link-share-caption">{caption}</p>}<a className="muguet-external-link-card" href={disabled ? undefined : url} target="_blank" rel="noopener noreferrer" onClick={event => { if (!disabled) event.stopPropagation(); else event.preventDefault(); }} aria-label={`打开${preview.source}链接：${preview.title}`}>
+    <div className="muguet-link-card-main"><div><strong>{preview.title}</strong>{preview.description && <p>{preview.description}</p>}</div>{preview.image && !failedImage ? <img src={preview.image} alt="" referrerPolicy="no-referrer" onError={() => setFailedImage(true)} /> : <span className="muguet-link-card-placeholder"><LinkIcon size={25} strokeWidth={1.4} /></span>}</div>
     <footer><span>{preview.source}</span><ExternalLink size={11} /></footer>
   </a></div>;
 }

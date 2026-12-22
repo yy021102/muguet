@@ -2,9 +2,9 @@ import { readStorageString, readStoredValue, writeStoredValue } from './localSto
 import { archiveCursorsForWrite, guardMemoryArchive, readArchiveCursors, readArchiveRecords, writeArchiveRecords } from './memoryArchives';
 import { memoryQueryParts, type MemoryRecallQuery } from './memoryRecall';
 
-export const MEMORY_ITEMS_KEY = 'yyphone:memory-items';
-export const MEMORY_EMBEDDINGS_KEY = 'yyphone:memory-embeddings';
-export const MEMORY_SETTINGS_KEY = 'yyphone:memory-settings';
+export const MEMORY_ITEMS_KEY = 'muguet:memory-items';
+export const MEMORY_EMBEDDINGS_KEY = 'muguet:memory-embeddings';
+export const MEMORY_SETTINGS_KEY = 'muguet:memory-settings';
 /** 不属于某个角色、对所有角色都生效的玩家通用记忆 */
 export const SHARED_MEMORY_ID = 'shared';
 
@@ -515,7 +515,7 @@ export const addMemoryCandidates = async (
 // ==================== 导入 / 导出 ====================
 export const exportMemories = (charId: string | 'all') => {
   const items = readMemories().filter((item) => charId === 'all' || item.charId === charId);
-  return { type: 'yyphone-memories', version: 1, exportedAt: new Date().toISOString(), memories: items };
+  return { type: 'muguet-memories', version: 1, exportedAt: new Date().toISOString(), memories: items };
 };
 
 export const importMemories = (
@@ -575,7 +575,7 @@ export const importMemories = (
 
 export const readWechatChatsRaw = (): unknown[] => {
   try {
-    const parsed: unknown = JSON.parse(readStorageString('yyphone:wechat-chats') ?? '[]');
+    const parsed: unknown = JSON.parse(readStorageString('muguet:wechat-chats') ?? '[]');
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];

@@ -69,7 +69,7 @@ export type AstrologyRecord = NatalRecord | AstrologyStudy;
 export interface AstrologyStore { profiles: BirthProfile[]; records: NatalRecord[]; studies: AstrologyStudy[] }
 export interface NatalInterpretInput { record: AstrologyRecord; reader: DivinationReader; signal: AbortSignal }
 export interface CharacterBirthInput { kind: 'birth-draft'; actorId: string; requirements: string; signal: AbortSignal }
-export const ASTROLOGY_KEY = 'yyphone:astrology';
+export const ASTROLOGY_KEY = 'muguet:astrology';
 export const normalizeAngle = (angle: number) => ((angle % 360) + 360) % 360;
 export const angleDistance = (a: number, b: number) => {
   const difference = normalizeAngle(a - b);

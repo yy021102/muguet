@@ -2,7 +2,7 @@ import { getActiveApiPreset, type ApiConnection } from './aiApi';
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { textApiConfig } from './textApiConfig';
 
-export const GAME_API_KEY = 'yyphone:game-api';
+export const GAME_API_KEY = 'muguet:game-api';
 export type GameApiConfig = ApiConnection & { model: string };
 export const EMPTY_GAME_API: GameApiConfig = { endpoint: '', apiKey: '', model: '' };
 export const readGameApi = (): GameApiConfig => readStoredValue(GAME_API_KEY, EMPTY_GAME_API,

@@ -13,17 +13,17 @@ beforeEach(async () => { await clearDbStorage(); });
 
 test('shared prompt library persists names and text without storing role or API configuration', async () => {
   const chats = [{ id: 'a', imageGenerationPrompt: '角色专属内容' }, { id: 'b' }];
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': chats, 'yyphone:image-generation': { apiKey: 'not-in-library' } });
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': chats, 'muguet:image-generation': { apiKey: 'not-in-library' } });
   const preset = await saveImagePromptPreset(' 清新水彩 ', ' 低饱和\n水彩纸纹理 ');
   assert.deepEqual(readImagePromptPresets(), [{ id: preset.id, name: '清新水彩', prompt: '低饱和\n水彩纸纹理' }]);
   assert.equal(personaStorageKey(IMAGE_PROMPT_PRESETS_KEY, 'another-persona'), IMAGE_PROMPT_PRESETS_KEY);
-  assert.deepEqual(JSON.parse(readStorageString('yyphone:wechat-chats')!), chats);
+  assert.deepEqual(JSON.parse(readStorageString('muguet:wechat-chats')!), chats);
   assert.doesNotMatch(readStorageString(IMAGE_PROMPT_PRESETS_KEY)!, /not-in-library|角色专属内容/);
   await saveImagePromptPreset('更新后的名字', '更新后的风格', preset.id);
   assert.equal(readImagePromptPresets()[0].prompt, '更新后的风格');
   await deleteImagePromptPreset(preset.id);
   assert.deepEqual(readImagePromptPresets(), []);
-  assert.deepEqual(JSON.parse(readStorageString('yyphone:wechat-chats')!), chats, 'library changes do not overwrite applied chat prompts');
+  assert.deepEqual(JSON.parse(readStorageString('muguet:wechat-chats')!), chats, 'library changes do not overwrite applied chat prompts');
 });
 
 test('concurrent saves preserve both presets and reject invalid or duplicate input without losing data', async () => {

@@ -3,8 +3,8 @@ import { readStoredValue } from './localStorage';
 import { compressImage } from './imageFile';
 import { MOMENTS_STORAGE_KEY } from './momentsData';
 
-const CHAT_STORAGE_KEY = 'yyphone:wechat-chats';
-const FORUM_POSTS_STORAGE_KEY = 'yyphone:forum-posts';
+const CHAT_STORAGE_KEY = 'muguet:wechat-chats';
+const FORUM_POSTS_STORAGE_KEY = 'muguet:forum-posts';
 const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
 const compressDataUrl = async (url: string) => {

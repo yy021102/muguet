@@ -61,7 +61,7 @@ export function GlobalFontSettings({ fontSettings, onSaveFontSettings }: {
             void (async () => {
               try {
                 const imported = await readFontFile(file);
-                await new FontFace('YYphoneImportCheck', `url(${JSON.stringify(imported.dataUrl)})`).load();
+                await new FontFace('MuguetImportCheck', `url(${JSON.stringify(imported.dataUrl)})`).load();
                 if (!alive.current) return;
                 const next = { ...fontSettings, url: '', file: imported };
                 // Font files can be much larger than ordinary settings. Await the

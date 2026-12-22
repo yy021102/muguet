@@ -9,7 +9,7 @@ export type ChannelSettings = { identity: string; avatarUrl: string; accountId: 
   persona?: string; audienceAttitude?: string; followingCount?: number; followerCount?: number };
 export type ChannelProfileStore = { activePresetId: string; settings: ChannelSettings;
   presets: { id: string; name: string; settings: ChannelSettings }[] };
-export const CHANNEL_PROFILE_KEY = 'yyphone:channels:profile-settings';
+export const CHANNEL_PROFILE_KEY = 'muguet:channels:profile-settings';
 export const emptyChannelSettings = (): ChannelSettings => ({ identity: '', avatarUrl: '', accountId: '', nickname: '', bio: '',
   platformSetting: '', prompt: '', roles: [], relationships: [], worldBookIds: [] });
 export const emptyChannelProfile = (): ChannelProfileStore => ({ activePresetId: '', settings: emptyChannelSettings(), presets: [] });

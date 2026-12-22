@@ -2,7 +2,7 @@ import { readStoredValue, writeStoredValue } from './localStorage';
 import { setStorageItemsAtomically } from './dbStorage';
 import { getWorldBookEntriesForContacts, readWorldBookOptions } from './worldBookPrompt';
 import { AO3_KEY, AO3_DRAFT_KEY, isAo3State, isAo3Draft, readAo3State, readAo3Draft, type Ao3State } from './ao3Data';
-export const AO3_SETTINGS_KEY = 'yyphone:ao3-settings';
+export const AO3_SETTINGS_KEY = 'muguet:ao3-settings';
 interface Ao3Settings { prompt: string; topPrompt?: string; worldBookIds?: string[]; penNames?: Record<string, string> }
 const valid = (v: unknown): v is Ao3Settings => !!v && typeof v === 'object' && 'prompt' in v && typeof v.prompt === 'string' && v.prompt.length <= 20000 &&
   (!('topPrompt' in v) || typeof v.topPrompt === 'string' && v.topPrompt.length <= 20000) &&
@@ -43,11 +43,11 @@ export const AO3_NARRATIVE_RULES = [
   '细腻来自角色独有的感受与表达。让感官细节、生活质地、心理转折和具体行动承载情感，文句长短有呼吸，温柔文艺但不堆辞藻或套用情话。犬儒者可有自嘲与克制，外放者可直率热烈；不要把所有角色写成同一种温柔文青。玩家的回应要符合其设定，不凭空添加经历或性格。',
   '使用原创表达，不仿写或拼贴特定作家的标志性句式。追求鲜活、细腻、有生活观察和余味的文字。续章也遵守上述视角和人物内核。',
 ].join('\n');
-export const exportAo3Data = () => ({ format: 'yyphone-ao3', version: 1, state: readAo3State(), draft: readAo3Draft(), settings: readAo3Settings() });
+export const exportAo3Data = () => ({ format: 'muguet-ao3', version: 1, state: readAo3State(), draft: readAo3Draft(), settings: readAo3Settings() });
 export async function importAo3Data(value: unknown) {
   if (!value || typeof value !== 'object') throw new Error('不是有效的 AO3 备份。');
   const v = value as ReturnType<typeof exportAo3Data>;
-  if (v.format !== 'yyphone-ao3' || v.version !== 1 || !isAo3State(v.state) || !(v.draft === null || isAo3Draft(v.draft)) || !valid(v.settings)) throw new Error('备份内容不完整或格式不支持，原数据已保留。');
+  if (v.format !== 'muguet-ao3' || v.version !== 1 || !isAo3State(v.state) || !(v.draft === null || isAo3Draft(v.draft)) || !valid(v.settings)) throw new Error('备份内容不完整或格式不支持，原数据已保留。');
   await setStorageItemsAtomically({ [AO3_KEY]: v.state, [AO3_DRAFT_KEY]: v.draft, [AO3_SETTINGS_KEY]: v.settings });
 }
 export async function clearAo3Data() {

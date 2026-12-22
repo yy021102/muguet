@@ -4,7 +4,7 @@ import { isVisibleChatMessage } from './chatHistory';
 import { npcParticipantId, readCharacterNpcs } from './characterNpcs';
 
 const row = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-const chats = () => readStoredValue<unknown[]>('yyphone:wechat-chats', [], (value): value is unknown[] => Array.isArray(value)).filter(row);
+const chats = () => readStoredValue<unknown[]>('muguet:wechat-chats', [], (value): value is unknown[] => Array.isArray(value)).filter(row);
 export const readOfflineGroupChats = () => chats().flatMap(chat => chat.type === 'group' && typeof chat.id === 'string'
   ? [{ id: chat.id, name: typeof chat.groupTitle === 'string' && chat.groupTitle.trim() ? chat.groupTitle : '未命名群聊' }] : []);
 

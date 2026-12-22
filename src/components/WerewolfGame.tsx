@@ -57,7 +57,7 @@ type Props = {
   onShare: (result: { id: string; detail: string }, recipients: string[]) => void;
 };
 
-const STORAGE_KEY = 'yyphone:werewolf-session:v1';
+const STORAGE_KEY = 'muguet:werewolf-session:v1';
 const roleName: Record<WolfRole, string> = {
   wolf: '狼人', seer: '预言家', witch: '女巫', guard: '守卫', villager: '村民',
 };

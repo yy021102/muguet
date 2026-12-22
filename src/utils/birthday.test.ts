@@ -31,9 +31,9 @@ beforeEach(async () => {
     { id: 'a', name: '林渡', persona: 'PERSONA_A', worldBooks: [{ bookId: 'book-a' }], avatarUrl: '' },
     { id: 'b', name: '时予', persona: 'NEVER_OTHER_PERSONA', worldBooks: [], avatarUrl: '' },
   ]);
-  writeStoredValue('yyphone:api-presets', [{ id: 'api', name: 'api', endpoint: 'https://test.invalid/v1', apiKey: 'test', model: 'birthday-model' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'api', name: 'api', endpoint: 'https://test.invalid/v1', apiKey: 'test', model: 'birthday-model' }]);
   const now = '2026-10-27T10:00:00Z';
-  writeStoredValue('yyphone:wechat-chats', [
+  writeStoredValue('muguet:wechat-chats', [
     { id: 'main-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'current', blocked: false, updatedAt: now,
       archives: [{ id: 'old', messages: [{ text: 'NEVER_OLD_ARCHIVE' }] }], messages: [
         ...Array.from({ length: 170 }, (_, i) => ({ id: `m${i}`, senderId: i % 2 ? 'a' : 'user', text: i === 169 ? '灯替你留着' : `私聊内容${i}`, createdAt: now, thought: 'NEVER_THOUGHT_FIELD' })),
@@ -43,12 +43,12 @@ beforeEach(async () => {
       ] },
     { id: 'main-b', type: 'direct', participantIds: ['b'], blocked: false, messages: [{ id: 'b1', senderId: 'b', text: 'NEVER_OTHER_CHAT', createdAt: now }] },
   ]);
-  writeStoredValue('yyphone:memory-items', [
+  writeStoredValue('muguet:memory-items', [
     { id: 'memory-a', charId: 'a', archiveKey: '["a","current"]', content: 'OWN_MEMORY', importance: 5 },
     { id: 'old', charId: 'a', archiveKey: '["a","old"]', content: 'NEVER_OLD_MEMORY' },
     { id: 'other', charId: 'b', content: 'NEVER_OTHER_MEMORY' },
   ]);
-  writeStoredValue('yyphone:world-books', [
+  writeStoredValue('muguet:world-books', [
     { id: 'book-a', name: '设定', entries: [{ id: 'entry', title: '城市', content: 'BOUND_WORLD_BOOK', depth: 'middle' },
       { id: 'green', title: '关键词', content: 'KEYWORD_WORLD_BOOK', activation: 'keyword', keywords: ['灯'], depth: 'middle' }] },
     { id: 'book-b', name: '其他', entries: [{ id: 'other', title: '禁止', content: 'NEVER_OTHER_BOOK', depth: 'middle' }] },
@@ -88,7 +88,7 @@ test('letter parsing preserves uneven paragraphs and rejects truncated or malfor
   assert.throws(() => parseBirthdayLetter('broken'), /JSON/);
 });
 test('preparing a birthday letter uses only own current timeline, persona and linked books, caches once, and never injects memory or chat', async () => {
-  const before = ['yyphone:wechat-chats', 'yyphone:memory-items'].map(readStorageString); let calls = 0;
+  const before = ['muguet:wechat-chats', 'muguet:memory-items'].map(readStorageString); let calls = 0;
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     calls++; const raw = String(init?.body), payload = JSON.parse(raw), data = JSON.parse(payload.messages[1].content);
     assert(!raw.includes('NEVER_')); assert(raw.includes('PERSONA_A')); assert(raw.includes('BOUND_WORLD_BOOK'));
@@ -101,7 +101,7 @@ test('preparing a birthday letter uses only own current timeline, persona and li
   const [letter, again] = await Promise.all([prepareBirthdayLetter('a', '2026-10-29', signal), prepareBirthdayLetter('a', '2026-10-29', signal)]);
   assert.equal(letter.id, again.id); await prepareBirthdayLetter('a', '2026-10-29', signal); assert.equal(calls, 1);
   assert.equal(readBirthdayLetters('2026-10-29').length, 1);
-  assert.deepEqual(['yyphone:wechat-chats', 'yyphone:memory-items'].map(readStorageString), before);
+  assert.deepEqual(['muguet:wechat-chats', 'muguet:memory-items'].map(readStorageString), before);
   assert.equal(letter.userName, '小满'); assert.equal(letter.body, body);
 });
 test('preparations for multiple characters preserve each other and cache is scoped to birthday, persona and active archive', async () => {
@@ -109,7 +109,7 @@ test('preparations for multiple characters preserve each other and cache is scop
   await Promise.all(['a', 'b'].map(id => prepareBirthdayLetter(id, '2026-10-29', new AbortController().signal)));
   assert.equal(readBirthdayLetters('2026-10-29').length, 2);
   assert.equal(readBirthdayLetters('2027-10-29').length, 0);
-  const chats = read('yyphone:wechat-chats'); chats[0].activeArchiveId = 'other'; writeStoredValue('yyphone:wechat-chats', chats);
+  const chats = read('muguet:wechat-chats'); chats[0].activeArchiveId = 'other'; writeStoredValue('muguet:wechat-chats', chats);
   assert.deepEqual(readBirthdayLetters('2026-10-29').map(l => l.characterId), ['b']);
   const personas = read('pocketos:personas'); personas.activeProfileId = 'other'; writeStoredValue('pocketos:personas', personas);
   assert.equal(readBirthdayLetters('2026-10-29').length, 0);
@@ -120,7 +120,7 @@ test('cancelled or late responses after switching an archive, deleting a role or
   await assert.rejects(prepareBirthdayLetter('a', '2026-10-29', controller.signal), { name: 'AbortError' });
   assert.equal(read(BIRTHDAY_LETTERS_KEY), null);
   mock.restoreAll(); mock.method(globalThis, 'fetch', async () => {
-    const chats = read('yyphone:wechat-chats'); chats[0].activeArchiveId = 'other'; writeStoredValue('yyphone:wechat-chats', chats); return answer();
+    const chats = read('muguet:wechat-chats'); chats[0].activeArchiveId = 'other'; writeStoredValue('muguet:wechat-chats', chats); return answer();
   });
   await assert.rejects(prepareBirthdayLetter('a', '2026-10-29', new AbortController().signal), /存档已变化/);
   assert.equal(read(BIRTHDAY_LETTERS_KEY), null);
@@ -141,17 +141,17 @@ test('network or formatting failures do not cache a fake letter and can be retri
 test('keeping a letter creates an independent deduplicated favorite with full content, without touching chat', async () => {
   mock.method(globalThis, 'fetch', async () => answer());
   const letter = await prepareBirthdayLetter('a', '2026-10-29', new AbortController().signal);
-  const before = readStorageString('yyphone:wechat-chats');
+  const before = readStorageString('muguet:wechat-chats');
   await Promise.all([keepBirthdayLetter(letter), keepBirthdayLetter(letter)]);
   const favorites = read(WECHAT_FAVORITES_KEY);
   assert(isWeChatFavorites(favorites)); assert.equal(favorites.length, 1); assert.equal(favorites[0].message.content, body);
-  assert.equal(readStorageString('yyphone:wechat-chats'), before);
+  assert.equal(readStorageString('muguet:wechat-chats'), before);
 });
 test('a selected contact with no existing conversation can bring a prepared letter into a new valid direct chat', async () => {
-  writeStoredValue('yyphone:wechat-chats', read('yyphone:wechat-chats').filter((c: any) => c.id !== 'main-b'));
+  writeStoredValue('muguet:wechat-chats', read('muguet:wechat-chats').filter((c: any) => c.id !== 'main-b'));
   mock.method(globalThis, 'fetch', async () => answer());
   const letter = await prepareBirthdayLetter('b', '2026-10-29', new AbortController().signal);
-  const chatId = await shareBirthdayLetter(letter), chats = read('yyphone:wechat-chats');
+  const chatId = await shareBirthdayLetter(letter), chats = read('muguet:wechat-chats');
   const created = chats.find((c: any) => c.id === chatId);
   assert.deepEqual(created.participantIds, ['b']); assert.equal(created.type, 'direct');
   assert.equal(created.blocked, false); assert.equal(created.pinned, false); assert.equal(created.narratorEnabled, false);
@@ -161,14 +161,14 @@ test('a selected contact with no existing conversation can bring a prepared lett
 test('explicit sharing appends one readable letter to the original chat only, does not touch archives or long-term memory, and rejects a changed or blocked timeline', async () => {
   mock.method(globalThis, 'fetch', async () => answer());
   const letter = await prepareBirthdayLetter('a', '2026-10-29', new AbortController().signal);
-  const before = read('yyphone:wechat-chats'), memoryBefore = readStorageString('yyphone:memory-items');
+  const before = read('muguet:wechat-chats'), memoryBefore = readStorageString('muguet:memory-items');
   const ids = await Promise.all([shareBirthdayLetter(letter), shareBirthdayLetter(letter)]); assert.deepEqual(ids, ['main-a', 'main-a']);
-  const after = read('yyphone:wechat-chats'); assert.equal(after[0].messages.length, before[0].messages.length + 1);
+  const after = read('muguet:wechat-chats'); assert.equal(after[0].messages.length, before[0].messages.length + 1);
   assert.deepEqual(after[0].archives, before[0].archives); assert.deepEqual(after[1], before[1]);
-  assert.equal(readStorageString('yyphone:memory-items'), memoryBefore);
+  assert.equal(readStorageString('muguet:memory-items'), memoryBefore);
   assert.match(toMessageContent(after[0].messages.at(-1)), /灯还亮着/);
-  after[0].blocked = true; writeStoredValue('yyphone:wechat-chats', after);
+  after[0].blocked = true; writeStoredValue('muguet:wechat-chats', after);
   await assert.rejects(shareBirthdayLetter(letter), /拉黑/);
-  after[0].activeArchiveId = 'different'; writeStoredValue('yyphone:wechat-chats', after);
+  after[0].activeArchiveId = 'different'; writeStoredValue('muguet:wechat-chats', after);
   await assert.rejects(shareBirthdayLetter(letter), /存档/);
 });

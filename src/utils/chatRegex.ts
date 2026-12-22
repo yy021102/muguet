@@ -1,6 +1,6 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
-export const CHAT_REGEX_KEY = 'yyphone:chat-regex';
-export const CHAT_REGEX_EVENT = 'yyphone:chat-regex-change';
+export const CHAT_REGEX_KEY = 'muguet:chat-regex';
+export const CHAT_REGEX_EVENT = 'muguet:chat-regex-change';
 export interface ChatRegexRule { id: string; name: string; enabled: boolean; pattern: string; flags: string; replacement: string; target: 'character' | 'user' | 'both'; interactive?: boolean; testText?: string; prompt?: string; promptEnabled?: boolean }
 export interface ChatRegexSettings { enabled: boolean; rules: ChatRegexRule[] }
 export const EMPTY_CHAT_REGEX: ChatRegexSettings = { enabled: true, rules: [] };
@@ -47,7 +47,7 @@ export function exportChatRegex(settings: ChatRegexSettings, ruleId?: string) {
   const valid = validateChatRegex(settings);
   const rules = ruleId === undefined ? valid.rules : valid.rules.filter(rule => rule.id === ruleId);
   if (ruleId !== undefined && !rules.length) throw new Error('要导出的正则不存在。');
-  return { format: 'yyphone-chat-regex', version: 1, settings: { ...valid, rules } };
+  return { format: 'muguet-chat-regex', version: 1, settings: { ...valid, rules } };
 }
 
 export function buildChatRegexPrompt(settings = readChatRegex()): string {

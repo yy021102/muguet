@@ -31,8 +31,8 @@ beforeEach(async () => {
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', persona: '经济宽裕，说话有自己的节奏', worldBooks: [] },
       { id: 'b', name: '时予', persona: '不同角色', worldBooks: [] }],
-    'yyphone:wechat-chats': [chat('chat-a', ['a']), chat('chat-b', ['b']), chat('group', ['a', 'b'], 'group')],
-    'yyphone:api-presets': [{ id: 'api', name: '本地测试', endpoint: 'http://127.0.0.1:39123/v1', apiKey: 'fixture' }],
+    'muguet:wechat-chats': [chat('chat-a', ['a']), chat('chat-b', ['b']), chat('group', ['a', 'b'], 'group')],
+    'muguet:api-presets': [{ id: 'api', name: '本地测试', endpoint: 'http://127.0.0.1:39123/v1', apiKey: 'fixture' }],
     [ALIPAY_STORAGE_KEY]: { ...emptyAlipayData(), balance: 100, intimateCards: [
       { id: 'card', charId: 'a', charName: '林渡', monthlyLimit: 1000, usedAmount: 0, note: '不用为小事客气' },
     ] },
@@ -103,12 +103,12 @@ test('wallet rejects five, seven and malformed records without replacing existin
   assert.equal(JSON.stringify(prev), original);
 });
 test('intimate spending saves payer awareness with the charge but never fabricates a character message', () => {
-  const originalChats = readStorageString('yyphone:wechat-chats');
+  const originalChats = readStorageString('muguet:wechat-chats');
   const paid = chargeAlipay(18, '淘宝 · 奶茶 [自购]', { type: 'intimate', charId: 'a' }, { recordLedger: false });
   assert.equal(paid.data.balance, 100);
   assert.equal(paid.data.intimateCards[0].usedAmount, 18);
   assert.equal(paid.data.ledgerList.length, 0, 'payer awareness is independent of personal bookkeeping');
-  assert.equal(readStorageString('yyphone:wechat-chats'), originalChats);
+  assert.equal(readStorageString('muguet:wechat-chats'), originalChats);
   assert.equal(readAlipayData().intimatePayReceipts?.length, 1);
   assert.equal(paid.intimatePayReceiptId, paid.data.intimatePayReceipts?.[0].id);
   const own = JSON.stringify(buildPrompt({ chatId: 'chat-a', currentInput: '在吗', timeAwarenessEnabled: false }));
@@ -125,8 +125,8 @@ test('balance payments and failed intimate charges never create awareness; archi
   assert.throws(() => chargeAlipay(1001, '未买到的物品', { type: 'intimate', charId: 'a' }), /额度不足/);
   assert.equal(readAlipayData().intimatePayReceipts, undefined);
   chargeAlipay(12, '本存档消费', { type: 'intimate', charId: 'a' });
-  const chats = get('yyphone:wechat-chats'); chats[0].activeArchiveId = 'two';
-  writeStoredValue('yyphone:wechat-chats', chats);
+  const chats = get('muguet:wechat-chats'); chats[0].activeArchiveId = 'two';
+  writeStoredValue('muguet:wechat-chats', chats);
   assert.equal(intimatePayAwareness(readAlipayData(), 'a'), '');
   const prompt = JSON.stringify(buildPrompt({ chatId: 'chat-a', currentInput: '在吗', timeAwarenessEnabled: false }));
   assert.doesNotMatch(prompt, /本存档消费/);
@@ -171,9 +171,9 @@ test('grounded jealousy guidance preserves explicit personality and events witho
   const contacts = get('pocketos:wechat-contacts');
   contacts[0].persona = '容易吃醋，但通常克制，会先弄清事实。';
   writeStoredValue('pocketos:wechat-contacts', contacts);
-  const chats = get('yyphone:wechat-chats');
+  const chats = get('muguet:wechat-chats');
   chats[0].context = '昨晚玩家明确告诉林渡：前任提出复合，玩家已经拒绝。';
-  writeStoredValue('yyphone:wechat-chats', chats);
+  writeStoredValue('muguet:wechat-chats', chats);
   const prompt = buildPrompt({ chatId: 'chat-a', currentInput: '我已经拒绝了，不想再联系。', timeAwarenessEnabled: false })
     .map(message => message.content).join('\n');
   assert.ok(prompt.includes(contacts[0].persona));

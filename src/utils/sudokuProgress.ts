@@ -1,6 +1,6 @@
 import type { SudokuDifficulty } from './sudoku';
 
-export const SUDOKU_PROGRESS_KEY = 'yyphone:sudoku:progress';
+export const SUDOKU_PROGRESS_KEY = 'muguet:sudoku:progress';
 export type SudokuCharacterMode = 'off' | 'help' | 'participate' | 'watch';
 export type SudokuChatLine = { from: 'user' | 'character'; name: string; text: string };
 export interface SudokuProgress {

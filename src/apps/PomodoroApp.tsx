@@ -30,7 +30,7 @@ import {
   User,
 } from 'lucide-react';
 import { AppHeader } from '../components/AppHeader';
-import { showYyError } from '../components/ErrorDialog';
+import { showMuguetError } from '../components/ErrorDialog';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
 import { readStoredValue, writeStoredValue } from '../utils/localStorage';
 import { compressImage } from '../utils/imageFile';
@@ -183,15 +183,15 @@ const DEFAULT_POMO_PRESET: PomoThemePreset = {
 const todayDateStr = () => localDateString();
 
 const POMODORO_STORAGE_KEYS = {
-  tasks: 'yyphone:pomodoro-tasks',
-  records: 'yyphone:pomodoro-records',
-  greenhouse: 'yyphone:pomodoro-greenhouse',
-  rankList: 'yyphone:pomodoro-rank-list',
-  themePresets: 'yyphone:pomodoro-theme-presets',
-  activePresetId: 'yyphone:pomodoro-active-preset-id',
-  currentTheme: 'yyphone:pomodoro-current-theme',
-  shares: 'yyphone:pomodoro-shares',
-  noiseTracks: 'yyphone:pomodoro-noise-tracks',
+  tasks: 'muguet:pomodoro-tasks',
+  records: 'muguet:pomodoro-records',
+  greenhouse: 'muguet:pomodoro-greenhouse',
+  rankList: 'muguet:pomodoro-rank-list',
+  themePresets: 'muguet:pomodoro-theme-presets',
+  activePresetId: 'muguet:pomodoro-active-preset-id',
+  currentTheme: 'muguet:pomodoro-current-theme',
+  shares: 'muguet:pomodoro-shares',
+  noiseTracks: 'muguet:pomodoro-noise-tracks',
 } as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -414,8 +414,8 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
       statusText: '',
     }));
     const stored = readStoredValue(POMODORO_STORAGE_KEYS.rankList, initialRankList, isRankList);
-    if (readStoredValue('yyphone:pomodoro-canned-cleared', false, (v): v is boolean => typeof v === 'boolean')) return stored;
-    writeStoredValue('yyphone:pomodoro-canned-cleared', true);
+    if (readStoredValue('muguet:pomodoro-canned-cleared', false, (v): v is boolean => typeof v === 'boolean')) return stored;
+    writeStoredValue('muguet:pomodoro-canned-cleared', true);
     return stored.map((item) => ({ ...item, todayMinutes: 0, statusText: '' }));
   });
   const [isRefreshingRank, setIsRefreshingRank] = useState(false);
@@ -723,12 +723,12 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
     };
     refresh();
     const interval = window.setInterval(refresh, 500);
-    window.addEventListener('yyphone:pomodoro-runtime', handleRuntimeEvent);
+    window.addEventListener('muguet:pomodoro-runtime', handleRuntimeEvent);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener('yyphone:pomodoro-runtime', handleRuntimeEvent);
+      window.removeEventListener('muguet:pomodoro-runtime', handleRuntimeEvent);
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
@@ -1061,7 +1061,7 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
       if (generated[0]?.dateStr !== todayDateStr()) throw new Error('已过零点，请重新生成今日排行。');
       setRankList(generated);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '生成角色专注排行失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '生成角色专注排行失败');
     } finally {
       setIsRefreshingRank(false);
     }
@@ -1151,7 +1151,7 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
       onSuccess(await compressImage(file));
     } catch (error) {
       console.error('Could not compress Pomodoro image.', error);
-      showYyError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
+      showMuguetError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
     }
   };
 
@@ -2525,7 +2525,7 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
                           if (Array.isArray(data.themePresets)) setThemePresets(data.themePresets);
                           setShowTopMenu(false);
                         } catch {
-                          showYyError('导入文件格式有误', '导入失败');
+                          showMuguetError('导入文件格式有误', '导入失败');
                         }
                       };
                       reader.readAsText(file);

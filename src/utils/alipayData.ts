@@ -55,9 +55,9 @@ export interface AlipayContact {
   forumHandle?: string;
 }
 
-export const ALIPAY_STORAGE_KEY = 'yyphone:alipay-data';
+export const ALIPAY_STORAGE_KEY = 'muguet:alipay-data';
 export const WECHAT_CONTACTS_STORAGE_KEY = 'pocketos:wechat-contacts';
-export const WECHAT_CHATS_STORAGE_KEY = 'yyphone:wechat-chats';
+export const WECHAT_CHATS_STORAGE_KEY = 'muguet:wechat-chats';
 
 const localDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -192,7 +192,7 @@ export const updateAlipayBalance = (input: string): number => {
   const balance = Number(value);
   if (!Number.isSafeInteger(Math.round(balance * 100))) throw new Error('金额过大，请重新输入。');
   writeAlipayData({ ...readAlipayData(), balance });
-  window.dispatchEvent(new Event('yyphone:finance-change'));
+  window.dispatchEvent(new Event('muguet:finance-change'));
   return balance;
 };
 
@@ -443,5 +443,5 @@ export const grantIntimatePay = (contact: AlipayContact, monthlyLimit: number, n
       },
     ],
   });
-  window.dispatchEvent(new Event('yyphone:finance-change'));
+  window.dispatchEvent(new Event('muguet:finance-change'));
 };

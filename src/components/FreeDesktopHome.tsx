@@ -12,15 +12,16 @@ import { DesktopPager, DesktopPageNavigation } from './DesktopPager';
 import { DesktopOverlay, DesktopWidgetEditor } from './DesktopWidgetEditor';
 import { FreeDesktopWidget, readDesktopCharacters } from './FreeDesktopWidgets';
 import { DesktopTemplateThumbnail } from './DesktopTemplateArt';
+import { WIDGET_LONG_PRESS_EVENT } from '../utils/useWidgetLongPress';
 
 const widgetIcons = { clock: Clock3, calendar: CalendarDays, photo: Image, text: Type, countdown: Heart, character: Users, music: Music, profile: IdCard };
 interface Props {
   value?: FreeDesktopLayout; onSave?: (value: FreeDesktopLayout) => boolean;
   page: DesktopPage; onPageChange: (page: DesktopPage) => void; profile: UserProfile; appIcons: AppIconOverrides;
-  onOpenApp: (id: AppId) => void; onProfile: () => void; onNotes: () => void; renderIcon: (name: string, className?: string) => ReactNode;
+  onOpenApp: (id: AppId) => void; onProfile: () => void;  renderIcon: (name: string, className?: string) => ReactNode;
 }
 interface Gesture { id: string | null; pointer: number; x: number; y: number; lastX: number; lastY: number; active: boolean; moved: boolean; scrolling: boolean; scrollTop: number }
-export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, appIcons, onOpenApp, onProfile, onNotes, renderIcon }: Props) {
+export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, appIcons, onOpenApp, onProfile, renderIcon }: Props) {
   const { layout, repairError } = useMemo(() => {
     const original = value ?? defaultFreeDesktopLayout();
     try { return { layout: completeFreeDesktopLayout(original), repairError: '' }; }
@@ -52,7 +53,7 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
     if (!node) return;
     const observer = new ResizeObserver(entries => setWidth(entries[0].contentRect.width));
     observer.observe(node);
-    setMusicPortal(root.current?.closest<HTMLElement>('[data-phone-canvas]') ?? undefined);
+    setMusicPortal(root.current?.closest<HTMLElement>('[data-phone-safe-surface]') ?? undefined);
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
@@ -111,13 +112,16 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
   };
   const activate = (current: Gesture) => {
     if (gesture.current !== current) return;
+    const item = layout.pages.flat().find(item => item.id === current.id);
+    if (!editing && item?.kind === 'widget') {
+      cancel(); window.dispatchEvent(new Event(WIDGET_LONG_PRESS_EVENT)); suppressClick.current = Date.now() + 700; setWidgetDraft(item); return;
+    }
     current.active = true; setEditing(true); suppressClick.current = Date.now() + 500;
     if (current.id) { root.current?.setPointerCapture(current.pointer); setDrag({ id: current.id, x: current.lastX, y: current.lastY }); }
   };
   const down = (event: PointerEvent<HTMLElement>) => {
     if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element) || !event.currentTarget.contains(event.target) || event.target.closest('[role="dialog"],input,textarea,select,[data-desktop-action],.desktop-page-navigation')) return;
     const item = event.target.closest<HTMLElement>('[data-free-item]'), id = item?.dataset.freeItem ?? null;
-    if (!editing && event.target.closest('.free-widget-live button,.free-widget-live [role="button"]')) return;
     if (editing) event.stopPropagation();
     cancelTimers();
     const current: Gesture = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, active: false, moved: false, scrolling: false, scrollTop: scroll.current?.scrollTop ?? 0 };
@@ -186,7 +190,7 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
   };
   return <main className={`free-desktop${editing ? ' is-editing' : ''}`} aria-label="自由桌面" ref={root} style={style}
     onPointerDown={down} onPointerMove={moving} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={() => { if (gesture.current?.active) cancel(); }}
-    onClickCapture={event => { if (event.detail !== 0 && Date.now() < suppressClick.current) { event.preventDefault(); event.stopPropagation(); } }}
+    onClickCapture={event => { if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return; if (event.detail !== 0 && Date.now() < suppressClick.current) { event.preventDefault(); event.stopPropagation(); } }}
     onContextMenu={event => { if (!(event.target instanceof Element) || !event.target.closest('input,textarea')) event.preventDefault(); }}>
     <header className="free-toolbar" data-desktop-action>
       {editing ? <><button type="button" onClick={() => setLibrary(true)}><Plus size={16}/>添加组件</button><button type="button" aria-label="恢复自由桌面默认布局" onClick={() => setReset(true)}><RotateCcw size={15}/></button><button type="button" className="free-done" onClick={() => { cancel(); setEditing(false); }}><Check size={15}/>完成</button></> :
@@ -201,7 +205,7 @@ export function FreeDesktopHome({ value, onSave, page, onPageChange, profile, ap
         aria-label={itemName(item.id)} style={{ gridColumn: `${item.x + 1} / span ${item.w}`, gridRow: `${item.y + 1} / span ${item.h}` }}>
         {item.kind === 'app' ? appButton(ALL_APPS.find(app => app.id === item.appId)!) : <>
           <div className="free-widget-body" data-widget-template={item.settings.template} inert={editing} style={{ opacity: (item.settings.opacity ?? 100) / 100, '--template-paper': item.settings.background, '--widget-radius': `${item.settings.radius}px`, backgroundColor: item.settings.background, backgroundImage: item.settings.backgroundImage ? `url(${JSON.stringify(item.settings.backgroundImage)})` : undefined, color: item.settings.color, borderRadius: item.settings.radius, fontSize: `calc(${item.settings.fontSize}px * var(--font-scale,1))` } as CSSProperties}>
-            <FreeDesktopWidget widget={item} profile={profile} characters={characters} onCalendar={() => onOpenApp('calendar')} onMusic={() => onOpenApp('music')} onProfile={onProfile} onNotes={onNotes} onInventory={() => onOpenApp('inventory')} musicPortal={musicPortal}/>
+            <FreeDesktopWidget widget={item} profile={profile} characters={characters} onCalendar={() => onOpenApp('calendar')} onMusic={() => onOpenApp('music')} onProfile={onProfile}   musicPortal={musicPortal}/>
           </div>
           {editing && <div className="free-widget-actions" data-desktop-action><button type="button" aria-label={`编辑组件：${itemName(item.id)}`} onClick={() => setWidgetDraft(item)}><Pencil size={13}/></button><button type="button" aria-label={`移动组件：${itemName(item.id)}`} onClick={() => setMoveId(item.id)}><Move size={13}/></button><button type="button" aria-label={`移除组件：${itemName(item.id)}`} disabled={!canRemoveDesktopWidget(layout, item.id)} title={canRemoveDesktopWidget(layout, item.id) ? '移除这一个组件' : '至少保留一个，可以移动或编辑'} onClick={() => setRemoveId(item.id)}><X size={13}/></button></div>}
         </>}

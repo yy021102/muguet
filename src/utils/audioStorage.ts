@@ -1,4 +1,4 @@
-const DATABASE_NAME = 'yyphone_audio_db';
+const DATABASE_NAME = 'muguet_audio_db';
 const STORE_NAME = 'files';
 
 const openDatabase = (): Promise<IDBDatabase> =>

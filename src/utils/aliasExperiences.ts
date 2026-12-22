@@ -4,7 +4,7 @@ import { readStoredValue } from './localStorage';
 import { guardMemoryArchive } from './memoryArchives';
 import { resolveChatHistoryCount } from './chatHistory';
 
-const CHATS = 'yyphone:wechat-chats';
+const CHATS = 'muguet:wechat-chats';
 type ThreadSnapshot = Pick<AliasThread, 'identity' | 'status' | 'requestText' | 'requestReply' | 'removedByCharacterAt'>;
 type Experience = { threadKey: string; userProfileId: string; messageIds: string[]; requestStamp?: string; messageVersion?: string; context?: ThreadSnapshot };
 const isExperience = (v: unknown): v is Experience => row(v) && typeof v.threadKey === 'string' && typeof v.userProfileId === 'string' && Array.isArray(v.messageIds) && v.messageIds.every(id => typeof id === 'string');

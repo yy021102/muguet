@@ -22,7 +22,7 @@ type Props = { userName: string; avatarUrl?: string; contacts: Contact[];
 const STORAGE_KEY = CHANNEL_PROFILE_KEY;
 const defaultStore = emptyChannelProfile;
 const validStore = isChannelProfile;
-const readBooks = (): Book[] => readStoredValue('yyphone:world-books', [] as Book[], (value): value is Book[] =>
+const readBooks = (): Book[] => readStoredValue('muguet:world-books', [] as Book[], (value): value is Book[] =>
   Array.isArray(value) && value.every(book => book && typeof book.id === 'string' && typeof book.name === 'string'));
 const pairKey = (leftId: string, rightId: string) => [leftId, rightId].sort().join('\u0000');
 
@@ -98,7 +98,7 @@ export function ChannelsProfile({ userName, avatarUrl, contacts, stats, onView, 
     const raw = event.target.value; if (!raw) change(undefined); else if (isChannelCount(Number(raw))) change(Number(raw));
   }} /></label>;
   return <fieldset disabled={dataBusy || importBusy} className="channels-profile min-h-full min-w-0 pb-6">
-    <div className="channel-profile-hero relative overflow-hidden px-5 pb-7 pt-[calc(env(safe-area-inset-top,0px)+28px)]">
+    <div className="channel-profile-hero relative overflow-hidden px-5 pb-7 pt-[calc(var(--safe-top,0px)+28px)]">
       <div className="absolute -right-10 -top-16 h-44 w-44 rounded-full border border-white/20"/><div className="absolute -right-4 -top-8 h-32 w-32 rounded-full border border-white/20"/>
       <div className="relative mt-5 flex items-center gap-4">
         <label className="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-white/60 bg-white/40 text-2xl font-bold text-[#789a88] shadow-sm">

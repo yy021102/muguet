@@ -17,8 +17,8 @@ const story: OfflineStory = { id: 's', title: '雨后', characterIds: ['a'], per
 beforeEach(async () => {
   values.clear(); await clearDbStorage();
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '温和', avatarUrl: '' }]);
-  writeStoredValue('yyphone:wechat-chats', []);
-  writeStoredValue('yyphone:api-presets', [{ id: 'main', name: '测试', endpoint: 'https://summary.invalid/v1', apiKey: 'fixture', model: 'model' }]);
+  writeStoredValue('muguet:wechat-chats', []);
+  writeStoredValue('muguet:api-presets', [{ id: 'main', name: '测试', endpoint: 'https://summary.invalid/v1', apiKey: 'fixture', model: 'model' }]);
 });
 afterEach(() => mock.restoreAll());
 
@@ -39,7 +39,7 @@ test('manual batches need no API; append, exact replacement and overlap protecti
   assert.throws(() => saveOfflineSummaryBatches(story, [{ messageIds: ['m1', 'm2'], summary: '重叠' }]), /重叠/);
   assert.equal(JSON.stringify(readOfflineMemories()), original);
   assert.throws(() => saveOfflineSummaryBatches(story, [{ messageIds: ['missing'], summary: '过期' }]), /范围已变化/);
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   assert.equal(chats.length, 1);
   assert.equal(chats[0].messages.length, 1);
   assert.match(chats[0].messages[0].aiContext, /改好的第一批[\s\S]*外部总结二/);

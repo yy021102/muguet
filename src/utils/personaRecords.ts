@@ -23,7 +23,7 @@ export async function switchPersonaRecords(collection: PersonaCollection, mode?:
   const changes: Record<string, unknown> = { [PERSONA_RECORDS_KEY]: spaces, [PERSONA_COLLECTION_KEY]: collection };
   if (mode === 'independent' && target !== from) {
     // Reuse editable character cards, never carry conversations, relationship state or memories.
-    for (const key of ['pocketos:wechat-contacts', 'yyphone:character-npcs']) {
+    for (const key of ['pocketos:wechat-contacts', 'muguet:character-npcs']) {
       changes[personaStorageKey(key, target)] = readStoredValue<unknown[]>(key, [], (value): value is unknown[] => Array.isArray(value));
     }
   }

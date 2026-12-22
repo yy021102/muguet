@@ -40,7 +40,7 @@ const readUserName = () => {
         if (name) return name;
       }
     }
-    const parsed: unknown = JSON.parse(readStorageString('yyphone:wechat-profile') ?? 'null');
+    const parsed: unknown = JSON.parse(readStorageString('muguet:wechat-profile') ?? 'null');
     if (isRecord(parsed) && typeof parsed.name === 'string' && parsed.name) return parsed.name;
   } catch {
     // ignore

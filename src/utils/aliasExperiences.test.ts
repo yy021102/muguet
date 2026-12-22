@@ -18,7 +18,7 @@ Object.defineProperty(globalThis, 'window', { configurable: true, value: { setTi
   getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => values.set(k, v), removeItem: (k: string) => values.delete(k), clear: () => values.clear(), key: (i: number) => [...values.keys()][i] ?? null, get length() { return values.size; },
 } } });
 const read = (key: string) => JSON.parse(readStorageString(key) || 'null');
-const history = () => read('yyphone:wechat-chats')[0].messages as Record<string, any>[];
+const history = () => read('muguet:wechat-chats')[0].messages as Record<string, any>[];
 const notes = () => history().filter(m => m.source === 'alias-experience');
 const scope = JSON.stringify(['char', 'one']);
 const at = '2026-10-28T01:00:00.000Z';
@@ -26,7 +26,7 @@ function thread(id = 'alias'): AliasThread {
   return { id, charId: 'char', userProfileId: 'player', archiveKey: scope, userAccountId: 'main', characterAccountId: 'disguise', requester: 'character', status: 'accepted', requestText: '你好 想认识一下', requestReply: '', identity: 'unknown', blocked: false, unread: 0, createdAt: at, updatedAt: at, revision: 0, contactMotive: '想知道她如何看待陌生人', messages: [] };
 }
 function appendMain(text = '主号这轮') {
-  const chats = read('yyphone:wechat-chats'); chats[0].messages.push({ id: crypto.randomUUID(), senderId: 'user', text, createdAt: new Date().toISOString() }); writeStoredValue('yyphone:wechat-chats', chats);
+  const chats = read('muguet:wechat-chats'); chats[0].messages.push({ id: crypto.randomUUID(), senderId: 'user', text, createdAt: new Date().toISOString() }); writeStoredValue('muguet:wechat-chats', chats);
 }
 const prompt = () => buildPrompt({ chatId: 'main', timeAwarenessEnabled: false }).map(m => m.content).join('\n');
 beforeEach(async () => {
@@ -34,7 +34,7 @@ beforeEach(async () => {
   await setStorageItemsAtomically({
     [SETTINGS_KEYS.personas]: { activeProfileId: 'player', profiles: [{ id: 'player', nickname: '小雨', avatarUrl: '' }, { id: 'other', nickname: '别人', avatarUrl: '' }] },
     'pocketos:wechat-contacts': [{ id: 'char', name: '林渡', persona: '谨慎嘴硬', avatarUrl: '', worldBooks: [] }],
-    'yyphone:wechat-chats': [{ id: 'main', type: 'direct', participantIds: ['char'], noteName: '', context: '', avatars: {}, blocked: false, currentChatHistoryCount: 20, activeArchiveId: 'one', updatedAt: at, messages: [{ id: 'before', senderId: 'char', text: '你今天怎么样', createdAt: at }] }],
+    'muguet:wechat-chats': [{ id: 'main', type: 'direct', participantIds: ['char'], noteName: '', context: '', avatars: {}, blocked: false, currentChatHistoryCount: 20, activeArchiveId: 'one', updatedAt: at, messages: [{ id: 'before', senderId: 'char', text: '你今天怎么样', createdAt: at }] }],
     [ALIAS_ACCOUNTS_KEY]: { ...emptyAliasState(), profiles: [{ id: 'disguise', owner: 'character', charId: 'char', userProfileId: 'player', name: '晚风', handle: 'night', avatarUrl: '', bio: '', createdAt: at }], threads: [thread()] },
   });
   mock.method(globalThis, 'fetch', () => { throw new Error('Continuity must not call an API'); });
@@ -58,12 +58,12 @@ test('alternating alias and main conversations only appends new experiences, inc
   assert(history().findIndex(m => m.id === first.id) < history().findIndex(m => m.text === '第一次回主号'));
   assert.equal(buildAliasMemoryContext(['char'], true), '');
   assert.equal(prompt().split('FIRST_ALIAS_ONLY').length - 1, 1); assert.equal(prompt().split('SECOND_ALIAS_ONLY').length - 1, 1);
-  assert.equal(read('yyphone:memory-items'), null); assert.equal(readDirectMessages('char').some(m => m.note), false);
+  assert.equal(read('muguet:memory-items'), null); assert.equal(readDirectMessages('char').some(m => m.note), false);
 });
 
 test('alias thoughts remain available to inspect but never enter either account prompt or follow-up context', async () => {
-  const chats = read('yyphone:wechat-chats'); chats[0].includeLatestThought = true;
-  chats[0].messages[0].thought = 'MAIN_ACCOUNT_THOUGHT'; writeStoredValue('yyphone:wechat-chats', chats);
+  const chats = read('muguet:wechat-chats'); chats[0].includeLatestThought = true;
+  chats[0].messages[0].thought = 'MAIN_ACCOUNT_THOUGHT'; writeStoredValue('muguet:wechat-chats', chats);
   updateAliasThread('alias', t => ({ ...t, messages: [
     { id: 'private-answer', from: 'character', text: '窗外下雨了', thought: 'ALIAS_PRIVATE_THOUGHT', createdAt: at, replyBatchId: 'batch' },
     { id: 'private-image', from: 'character', kind: 'image', text: '雨落在窗台的花盆上', thought: 'ALIAS_IMAGE_THOUGHT', createdAt: at, replyBatchId: 'batch' },

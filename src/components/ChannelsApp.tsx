@@ -202,7 +202,7 @@ export function ChannelsApp({ userName, avatarUrl, contacts: sourceContacts, onB
     } catch (cause) {
       if (payment?.previous) {
         writeAlipayData(payment.previous);
-        if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('yyphone:finance-change'));
+        if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('muguet:finance-change'));
       }
       throw cause;
     }

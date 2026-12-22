@@ -1,8 +1,8 @@
 import { removeCachedStorageItem } from './dbStorage';
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-export const READING_LIBRARY_KEY = 'yyphone:wechat-reading:library-v1';
-const contentKey = (id: string) => `yyphone:wechat-reading:book:${id}`;
+export const READING_LIBRARY_KEY = 'muguet:wechat-reading:library-v1';
+const contentKey = (id: string) => `muguet:wechat-reading:book:${id}`;
 export type ReadingFont = 'small' | 'normal' | 'large';
 export type ReadingTheme = 'paper' | 'night';
 export type ReadingStatus = 'reading' | 'paused' | 'finished';

@@ -1,11 +1,11 @@
-import type { AppId, DesktopActivityId } from '../types';
+import type { DesktopActivityId } from '../types';
 
 export type DesktopPage = 0 | 1 | 2 | 3;
 export type FreeDesktopPage = 0 | 1;
 export const DESKTOP_PAGES = [0, 1, 2, 3] as const;
-export const isDesktopActivity = (id: AppId | null | undefined): id is DesktopActivityId =>
-  id === 'text-adventure' || id === 'time-capsule' || id === 'divination' || id === 'little-sip' || id === 'kitchen' ||
-  id === 'roles' || id === 'channels' || id === 'moments' || id === 'wechat-reading' || id === 'games';
+export const isDesktopActivity = (id: string | null | undefined): id is DesktopActivityId =>
+  id === 'divination' ||
+  id === 'roles' || id === 'persona' || id === 'channels' || id === 'moments' || id === 'wechat-reading' || id === 'games';
 
 export function desktopPageAfterSwipe(page: DesktopPage, dx: number, dy: number, width?: number, duration?: number, pageCount = 4): DesktopPage {
   const threshold = width ? Math.max(48, Math.min(96, width * .22)) : 48;

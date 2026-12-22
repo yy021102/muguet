@@ -7,9 +7,9 @@ import { readStorageString } from './localStorage';
 import { activeMemoryArchive, guardMemoryArchive } from './memoryArchives';
 import { CHECK_PHONE_STORAGE_KEY } from './phoneData';
 
-const CHATS = 'yyphone:wechat-chats';
+const CHATS = 'muguet:wechat-chats';
 export const PHONE_PROXY_SOURCE = 'phone-proxy-send';
-export const PHONE_PROXY_EVENTS_KEY = 'yyphone:phone-proxy-events';
+export const PHONE_PROXY_EVENTS_KEY = 'muguet:phone-proxy-events';
 interface ProxyEvent { id: string; charId: string; chatId: string; archiveKey: string; targetName: string; detail: string; createdAt: string }
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const read = (key: string, fallback: unknown): unknown => JSON.parse(readStorageString(key) ?? JSON.stringify(fallback));

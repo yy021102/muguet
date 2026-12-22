@@ -14,8 +14,9 @@ import {
   WALLPAPERS,
 } from './data/mockData';
 import { readSetting, saveSetting, SETTINGS_KEYS } from './utils/settings';
-import { StatusBar } from './components/StatusBar';
 import { iconGlassStyle, isIconGlass } from './utils/iconGlass';
+import { LiquidGlassLighting } from './components/LiquidGlassLighting';
+import { LaunchScreen } from './components/LaunchScreen';
 import { DEFAULT_BACKGROUND_COLOR } from './utils/defaultWallpaper';
 import { setStorageItemsAtomically } from './utils/dbStorage';
 import { CoupleBellNotice } from './components/CoupleBellNotice';
@@ -28,7 +29,7 @@ import { isDesktopActivity, type DesktopPage } from './utils/desktopNavigation';
 import { isFreeDesktopLayout } from './utils/freeDesktop';
 import { AppLoading } from './components/EveryAppLoading';
 import { processPomodoroDeadline } from './utils/pomodoroRuntime';
-import { ErrorDialogHost, showYyError } from './components/ErrorDialog';
+import { ErrorDialogHost, showMuguetError } from './components/ErrorDialog';
 import { CALENDAR_APPEARANCE_KEY, MUSIC_APPEARANCE_KEY, captureHomeAppearance, isHomeAppearance, isDesktopAppearance } from './utils/homeAppearance';
 import { FONT_FAMILIES, FontSettings, readFontSettings } from './utils/fontSettings';
 import { isLockScreenAppearance } from './utils/lockAppearance';
@@ -36,10 +37,6 @@ import { ChatNotification, ChatRuntimeSettings, isKeepAlivePlaying, readChatRunt
 import {
   generateBlockedPeriodBacklog,
   processBlockedContactSchedules,
-  readBlockedInteractions,
-  respondToBlockedPaper,
-  storePaperInDrawer,
-  type BlockedInteraction,
 } from './utils/blockedContact';
 
 const WeChatApp = lazy(() => import('./apps/WeChatApp').then((module) => ({ default: module.WeChatApp })));
@@ -51,11 +48,11 @@ const PomodoroApp = lazy(() => import('./apps/PomodoroApp').then((module) => ({ 
 const OfflineModeApp = lazy(() => import('./apps/OfflineModeApp').then((module) => ({ default: module.OfflineModeApp })));
 const CoupleSpaceApp = lazy(() => import('./apps/CoupleSpaceApp').then((module) => ({ default: module.CoupleSpaceApp })));
 const SettingsApp = lazy(() => import('./apps/SettingsApp').then((module) => ({ default: module.SettingsApp })));
-const IconsApp = lazy(() => import('./apps/IconsApp').then(module => ({ default: module.IconsApp })));
+const TutorialApp = lazy(() => import('./apps/TutorialApp').then(module => ({ default: module.TutorialApp })));
 const ThemeCustomizerApp = lazy(() => import('./apps/ThemeCustomizerApp').then((module) => ({ default: module.ThemeCustomizerApp })));
 const WorldBookApp = lazy(() => import('./apps/WorldBookApp').then((module) => ({ default: module.WorldBookApp })));
 const MemoryApp = lazy(() => import('./apps/MemoryApp').then((module) => ({ default: module.MemoryApp })));
-const InventoryApp = lazy(() => import('./apps/InventoryApp').then((module) => ({ default: module.InventoryApp })));
+
 const CalendarApp = lazy(() => import('./components/CalendarPanel').then((module) => ({ default: module.CalendarPanel })));
 const Ao3App = lazy(() => import('./apps/Ao3App').then((module) => ({ default: module.Ao3App })));
 const AnthologyApp = lazy(() => import('./apps/AnthologyApp').then((module) => ({ default: module.AnthologyApp })));
@@ -134,87 +131,36 @@ const isUserProfile = (value: unknown): value is UserProfile => {
   );
 };
 
-function BlockedContactRuntime({ enabled }: { enabled: boolean }) {
-  const [interaction, setInteraction] = useState<BlockedInteraction | null>(null);
-  const [answer, setAnswer] = useState('');
-  const [busy, setBusy] = useState(false);
-
+function BlockedContactRuntime() {
   useEffect(() => {
-    const refresh = () => {
-      const pending = readBlockedInteractions().find((item) => item.type === 'paper' && item.status === 'pending');
-      setInteraction(pending ?? null);
-    };
     const process = () => {
       void import('./utils/aliasAi').then(module => module.processCharacterAliases()).catch(error => console.warn('Alias request scheduling failed.', error));
       void processBlockedContactSchedules().catch((error: unknown) => {
         console.error('Blocked-contact scheduling failed.', error);
-        showYyError(error instanceof Error ? error.message : '拉黑后的联系调度失败。');
+        showMuguetError(error instanceof Error ? error.message : '拉黑后的联系调度失败。');
       });
       void generateBlockedPeriodBacklog().catch((error: unknown) => {
         console.error('Blocked-period message generation failed.', error);
-        showYyError(error instanceof Error ? error.message : '拉黑期间消息生成失败。');
+        showMuguetError(error instanceof Error ? error.message : '拉黑期间消息生成失败。');
       });
     };
-    refresh();
     process();
     const timer = window.setInterval(process, 15_000);
     window.addEventListener('focus', process);
     window.addEventListener('pageshow', process);
     document.addEventListener('visibilitychange', process);
-    window.addEventListener('yyphone:blocked-interactions', refresh);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('focus', process);
       window.removeEventListener('pageshow', process);
       document.removeEventListener('visibilitychange', process);
-      window.removeEventListener('yyphone:blocked-interactions', refresh);
     };
   }, []);
-
-  const sendAnswer = async () => {
-    if (!interaction || busy) return;
-    setBusy(true);
-    try {
-      await respondToBlockedPaper(interaction.id, answer);
-      setAnswer('');
-    } catch (error) {
-      console.error('Could not reply to blocked-contact paper.', error);
-      showYyError(error instanceof Error ? error.message : '回复纸条失败，请重试。');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (!enabled || !interaction) return null;
-  return (
-    <div className="absolute inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-5">
-      <section role="dialog" aria-modal="true" aria-label="匿名小纸条" className="w-full max-w-sm rounded-3xl bg-[#fffdf8] p-5 shadow-2xl">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#2C4A5C]">收到一张匿名小纸条</h2>
-        </div>
-        <div className="max-h-56 space-y-2 overflow-y-auto rounded-2xl bg-amber-50/80 p-3 text-xs leading-relaxed text-slate-700">
-          {(interaction.thread ?? [{ role: 'character' as const, text: interaction.message, createdAt: interaction.createdAt }]).map((line, index) => (
-            <p key={`${line.createdAt}-${index}`} className={line.role === 'user' ? 'text-right text-teal-800' : ''}>
-              {line.text}
-            </p>
-          ))}
-        </div>
-        <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} maxLength={2000}
-          placeholder="写下你的回复…" className="mt-3 min-h-20 w-full resize-none rounded-xl border border-amber-100 bg-white p-3 text-xs outline-none" />
-        <div className="mt-3 flex gap-2">
-          <button type="button" disabled={busy} onClick={() => {
-            storePaperInDrawer(interaction.id);
-            setInteraction(null);
-          }} className="flex-1 rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-600">放进抽屉</button>
-          <button type="button" disabled={busy || !answer.trim()} onClick={() => void sendAnswer()}
-            className="flex-1 rounded-xl bg-teal-600 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{busy ? '发送中…' : '回复'}</button>
-        </div>
-      </section>
-    </div>
-  );
+  return null;
 }
 
 export default function App() {
+  const [launchVisible, setLaunchVisible] = useState(true);
   const [tabletLayout] = useState(() => typeof navigator !== 'undefined' && (
     (navigator.maxTouchPoints > 0 && /Android|iPad|Macintosh/i.test(navigator.userAgent)) ||
     typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
@@ -250,9 +196,6 @@ export default function App() {
   const isWeChatSurface = activeApp === 'wechat' || isActivityOpen;
   const [phoneExplorerOpened, setPhoneExplorerOpened] = useState(false);
   useEffect(() => { if (activeApp === 'phone_explorer') setPhoneExplorerOpened(true); }, [activeApp]);
-  const [showStatusBar, setShowStatusBar] = useState(() =>
-    readSetting(SETTINGS_KEYS.statusBarVisible, true, (value): value is boolean => typeof value === 'boolean')
-  );
   const [followSystemDark, setFollowSystemDark] = useState(() =>
     readSetting(SETTINGS_KEYS.followSystemDark, false, (value): value is boolean => typeof value === 'boolean')
   );
@@ -291,15 +234,15 @@ export default function App() {
     const source = fontSettings.file?.dataUrl || fontSettings.url;
     if (!source) return;
     let disposed = false;
-    const face = new FontFace('YYphoneCustom', `url(${JSON.stringify(source)})`);
+    const face = new FontFace('MuguetCustom', `url(${JSON.stringify(source)})`);
     void face.load().then((loaded) => {
       if (disposed) return;
       document.fonts.add(loaded);
-      document.documentElement.style.setProperty('--app-font-family', `"YYphoneCustom", ${fallback}`);
+      document.documentElement.style.setProperty('--app-font-family', `"MuguetCustom", ${fallback}`);
     }).catch((error: unknown) => {
       if (disposed) return;
       console.error('Could not load custom font.', error);
-      showYyError(fontSettings.file ? '字体文件加载失败，请重新导入。已暂用系统字体。' : '字体加载失败，请检查字体直链、文件格式和跨域权限。已暂用系统字体。');
+      showMuguetError(fontSettings.file ? '字体文件加载失败，请重新导入。已暂用系统字体。' : '字体加载失败，请检查字体直链、文件格式和跨域权限。已暂用系统字体。');
     });
     return () => {
       disposed = true;
@@ -350,7 +293,7 @@ export default function App() {
     const receive = (event: MessageEvent<unknown>) => {
       if (!event.data || typeof event.data !== 'object') return;
       const data = event.data as { type?: unknown; chatId?: unknown };
-      if (data.type === 'yyphone:open-chat' && typeof data.chatId === 'string') openNotifiedChat(data.chatId);
+      if (data.type === 'muguet:open-chat' && typeof data.chatId === 'string') openNotifiedChat(data.chatId);
     };
     navigator.serviceWorker?.addEventListener('message', receive);
     const chatId = new URL(location.href).searchParams.get('chat');
@@ -381,7 +324,7 @@ export default function App() {
         }
       } catch (error) {
         console.error('Could not show system chat notification.', error);
-        showYyError('系统通知发送失败，请检查浏览器通知权限。');
+        showMuguetError('系统通知发送失败，请检查浏览器通知权限。');
       }
     })();
   };
@@ -400,7 +343,7 @@ export default function App() {
     } catch (error) {
       console.error('Could not update chat runtime settings.', error);
       setKeepAliveStatus('保活启动失败，请点击恢复保活重试');
-      showYyError(error instanceof Error ? error.message : '后台与通知设置保存失败。');
+      showMuguetError(error instanceof Error ? error.message : '后台与通知设置保存失败。');
       return false;
     }
   };
@@ -573,25 +516,13 @@ export default function App() {
     }
   };
 
-  const handleToggleStatusBar = (): boolean => {
-    const nextValue = !showStatusBar;
-    try {
-      saveSetting(SETTINGS_KEYS.statusBarVisible, nextValue);
-      setShowStatusBar(nextValue);
-      return true;
-    } catch (error) {
-      console.error('Could not save status bar preference.', error);
-      return false;
-    }
-  };
-
   return (
     <div data-tablet-layout={tabletLayout ? 'true' : undefined} className="phone-viewport h-[100vh] w-full md:h-auto md:static md:w-full md:min-h-[100vh] md:bg-[#080D14] flex items-center justify-center p-0 md:p-3 overflow-hidden select-none">
-      {/* 
+      {/*
         Phone Canvas Container:
         - Exact height: 100dvh (dynamic viewport height) on mobile devices
         - Gradient background bleeds 100% to the absolute top and bottom (no black gaps)
-        - pt: env(safe-area-inset-top) keeps status bar & sub-page back buttons safely below notch/island
+        - The shared content surface keeps every app below the device safe area.
         - pb: env(safe-area-inset-bottom) keeps dock above iPhone Home indicator bar
       */}
       <div
@@ -607,28 +538,17 @@ export default function App() {
         data-desktop-icons={!activeApp && !isLocked && beautySettings.desktopAppearance?.iconOpacity !== undefined ? '' : undefined}
         data-home-style={!activeApp && !isLocked ? activeHomeStyle : undefined}
         data-home-page={!activeApp && !isLocked ? desktopPage : undefined}
-        className={`w-full md:w-[min(412px,calc(93vh*9/19.5))] h-full md:h-[min(850px,93vh)] md:rounded-[44px] overflow-hidden relative flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.14)] transition-all ${
-          activeApp || isLocked
-            ? 'p-0'
-            : 'pt-[max(env(safe-area-inset-top,0px),0px)] pb-0'
-        }`}
+        className="w-full md:w-[min(412px,calc(93vh*9/19.5))] h-full md:h-[min(850px,93vh)] md:rounded-[44px] overflow-hidden relative flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.14)] transition-all p-0"
         style={{ backgroundColor: DEFAULT_BACKGROUND_COLOR, ...iconGlassStyle(beautySettings.iconGlass) }}
       >
+        <LiquidGlassLighting/>
         <div className="muguet-wallpaper" aria-hidden="true" style={{
           backgroundColor: DEFAULT_BACKGROUND_COLOR,
           backgroundImage: beautySettings.wallpapers.homeScreen ? `url(${JSON.stringify(beautySettings.wallpapers.homeScreen)})` : undefined,
         }} />
         <EdgeSwipeBack enabled={!isLocked}/>
-        <div className="contents">
-        {/* Top Status Bar (Only on Desktop / Lockscreen or when enabled, with safe top breathing space) */}
-        {showStatusBar && !activeApp && !isLocked && (
-          <div className="relative z-40 pt-1 shrink-0">
-            <StatusBar
-              time={timeString}
-              onLockClick={isLocked || lockSettings.mode === 'none' ? undefined : handleLock}
-            />
-          </div>
-        )}
+        {launchVisible && <LaunchScreen onComplete={() => setLaunchVisible(false)}/>}
+        <div data-phone-safe-surface className="muguet-phone-content" inert={launchVisible} aria-hidden={launchVisible || undefined}>
 
         {/* Screen View Body (Strict flex-1 & min-h-0, overflow-hidden) */}
         <div style={{ '--desktop-text': beautySettings.desktopAppearance?.textColor, '--desktop-icons': beautySettings.desktopAppearance?.iconOpacity, '--desktop-panels': beautySettings.desktopAppearance?.panelOpacity, '--desktop-widgets': beautySettings.desktopAppearance?.widgetOpacity } as React.CSSProperties} className="flex-1 min-h-0 w-full relative overflow-hidden flex flex-col z-20">
@@ -670,8 +590,6 @@ export default function App() {
                   onSaveRuntimeSettings={handleRuntimeSettings}
                   keepAliveStatus={keepAliveStatus}
                   onBack={handleBackToHome}
-                  showStatusBar={showStatusBar}
-                  onToggleStatusBar={handleToggleStatusBar}
                   followSystemDark={followSystemDark}
                   onToggleFollowSystemDark={handleToggleFollowSystemDark}
                   onLockScreen={handleLock}
@@ -691,10 +609,11 @@ export default function App() {
                   customWallpapers={beautySettings.wallpapers}
                   onSaveCustomWallpapers={handleSaveCustomWallpapers}
                   onApplyPreset={handleSelectPresetSettings}
+                  onSaveSettings={handleSaveBeautySettings}
                   currentSettings={{ ...beautySettings, homeAppearance: captureHomeAppearance(userProfile) }}
                 />
               )}
-              {activeApp === 'icons' && <IconsApp settings={beautySettings} onSave={handleSaveBeautySettings} onBack={handleBackToHome}/> }
+              {activeApp === 'tutorial' && <TutorialApp onBack={handleBackToHome}/>}
               {activeApp === 'world_book' && (
                 <WorldBookApp onBack={handleBackToHome} />
               )}
@@ -703,9 +622,7 @@ export default function App() {
               )}
               {activeApp === 'calendar' && <CalendarApp onClose={handleBackToHome} />}
               {activeApp === 'music' && <MusicApp onBack={handleBackToHome}/>}
-              {activeApp === 'inventory' && (
-                <InventoryApp onBack={handleBackToHome} />
-              )}
+
               </Suspense>
             </div>
           ) : (
@@ -754,11 +671,11 @@ export default function App() {
             </Suspense>
           </div>
         </div>
-        <BlockedContactRuntime enabled={!isLocked} />
+        <BlockedContactRuntime />
         <CoupleBellNotice enabled={!isLocked} />
         <CoupleLetterRuntime />
         {notification && (
-          <div className="absolute left-3 right-3 top-[max(env(safe-area-inset-top,0px),12px)] z-[100] flex items-center gap-3 rounded-3xl border border-white bg-white/95 p-3 shadow-xl backdrop-blur-xl" role="status">
+          <div className="absolute left-3 right-3 top-[max(var(--safe-top,0px),12px)] z-[100] flex items-center gap-3 rounded-3xl border border-white bg-white/95 p-3 shadow-xl backdrop-blur-xl" role="status">
             <button type="button" onClick={() => openNotifiedChat(notification.chatId)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`查看${notification.name}的新消息`}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-100 text-teal-700">
                 {notification.avatar ? <img src={notification.avatar} alt="" className="h-full w-full object-cover" /> : notification.name.charAt(0)}
@@ -772,8 +689,8 @@ export default function App() {
           </div>
         )}
 
-        </div>
         <ErrorDialogHost />
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,12 @@
 import { setStorageItemsAtomically } from './dbStorage';
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-export const HALLOWEEN_SETTINGS_KEY = 'yyphone:halloween-settings';
-export const HALLOWEEN_SEEN_KEY = 'yyphone:halloween-seen';
-export const HALLOWEEN_BEST_KEY = 'yyphone:halloween-best';
-export const HALLOWEEN_REWARD_KEY = 'yyphone:halloween-reward';
-export const HALLOWEEN_CHANGE = 'yyphone:halloween-change';
-export const HALLOWEEN_OPEN = 'yyphone:halloween-open';
+export const HALLOWEEN_SETTINGS_KEY = 'muguet:halloween-settings';
+export const HALLOWEEN_SEEN_KEY = 'muguet:halloween-seen';
+export const HALLOWEEN_BEST_KEY = 'muguet:halloween-best';
+export const HALLOWEEN_REWARD_KEY = 'muguet:halloween-reward';
+export const HALLOWEEN_CHANGE = 'muguet:halloween-change';
+export const HALLOWEEN_OPEN = 'muguet:halloween-open';
 export const DEFAULT_HALLOWEEN_SETTINGS = { enabled: true };
 export const halloweenDate = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 export function isHalloweenSeason(now = new Date()): boolean {

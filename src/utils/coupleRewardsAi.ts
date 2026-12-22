@@ -11,7 +11,7 @@ import { assertCouponAvailable, buyCoupleCoupon, COUPLE_PRODUCTS, coupleBalance,
 
 type Row = Record<string, any>;
 const record = (v: unknown): v is Row => !!v && typeof v === 'object' && !Array.isArray(v);
-const chats = () => readStoredValue('yyphone:wechat-chats', [], (v): v is Row[] => Array.isArray(v)).filter(record);
+const chats = () => readStoredValue('muguet:wechat-chats', [], (v): v is Row[] => Array.isArray(v)).filter(record);
 const direct = (charId: string) => chats().find(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId);
 
 /** A single decision, paid and fulfilled only after rechecking the real wallet and timeline. */

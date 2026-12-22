@@ -3,8 +3,8 @@ import { afterEach, mock, test } from 'node:test';
 import { parseChatResponse } from './aiResponse';
 import { requestChatReply, validateChatThoughts } from './chatReply';
 import { voiceMessageText } from './chatVoice';
-import { adventureSessionKey, restoreAdventureSessions, type AdventureSession } from '../components/TextAdventureSimulator';
-import { builtinWorlds } from '../components/adventureWorldData';
+
+
 
 afterEach(() => mock.restoreAll());
 const speakers = { defaultSpeakerId: 'a', namesById: { a: ['林渡'], b: ['时予'] } };
@@ -60,15 +60,4 @@ test('twice missing thoughts fail explicitly without inventing a replacement tho
   mock.method(globalThis, 'fetch', async () => { calls++;return Response.json({ choices: [{ message: { content: '{"reply":["你好"],"thought":" "}' } }] }); });
   await assert.rejects(requestChatReply([{ role: 'user', content: '你好' }], { endpoint: 'https://test.invalid', apiKey: 'test' }, () => {}, speakers, { requireThought: true }), /纠正一次后仍无效/);
   assert.equal(calls, 2);
-});
-
-test('adventure legacy migration preserves solo and different companions as independent journeys', () => {
-  const entry = builtinWorlds()[0];
-  const solo: AdventureSession = { worldId: entry.world.id, companionId: '', turn: 7, scene: entry.world.scenes[0], stats: { courage: 2, insight: 3, fate: 1 }, items: ['信'], events: ['旧旅程'], summaries: [], companionAction: '' };
-  const a = { ...solo, companionId: 'a', turn: 2 }, b = { ...solo, companionId: 'b', turn: 4 };
-  const restored = restoreAdventureSessions({ [solo.worldId]: solo, a, b });
-  assert.equal(restored[adventureSessionKey(solo.worldId, '')].turn, 7);
-  assert.equal(restored[adventureSessionKey(solo.worldId, 'a')].turn, 2);
-  assert.equal(restored[adventureSessionKey(solo.worldId, 'b')].turn, 4);
-  assert.deepEqual(restoreAdventureSessions(restored), restored);
 });

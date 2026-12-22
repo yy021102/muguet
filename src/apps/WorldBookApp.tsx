@@ -34,7 +34,7 @@ interface WorldBook {
 
 type EntryDraft = Omit<WorldBookEntry, 'id'> & { id?: string };
 
-const STORAGE_KEY = 'yyphone:world-books';
+const STORAGE_KEY = 'muguet:world-books';
 const DEPTH_LABELS: Record<WorldBookEntry['depth'], string> = {
   front: '前置',
   middle: '中置',
@@ -292,7 +292,7 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
       ])
     );
     const content = JSON.stringify(
-      { format: 'yyphone-world-book', version: 1, name: selectedBook.name, entries },
+      { format: 'muguet-world-book', version: 1, name: selectedBook.name, entries },
       null,
       2
     );
@@ -325,8 +325,8 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
       if (!parsed || typeof parsed !== 'object') throw new Error('文件内容不是有效的世界书。');
 
       const root = parsed as Record<string, unknown>;
-      const isYyphone = root.format === 'yyphone-world-book' && root.version === 1;
-      if (root.format !== undefined && !isYyphone) {
+      const isMuguet = root.format === 'muguet-world-book' && root.version === 1;
+      if (root.format !== undefined && !isMuguet) {
         throw new Error('文件格式不正确或版本不受支持。');
       }
       const rawBookName =

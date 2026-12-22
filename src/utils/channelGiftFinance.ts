@@ -27,6 +27,6 @@ export const settleChannelGiftPayment = (payment: ChannelGiftPayment): { balance
     channelGiftSettlements: { ...account.channelGiftSettlements, [payment.eventId]: payment.direction },
   };
   writeAlipayData(next);
-  if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('yyphone:finance-change'));
+  if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('muguet:finance-change'));
   return { balance: next.balance, duplicate: false, previous: account };
 };

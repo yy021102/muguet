@@ -3,7 +3,7 @@ export const MINE_LEVELS = {
   normal: { label: '普通', columns: 9, rows: 9, count: 10 },
   hard: { label: '困难', columns: 9, rows: 12, count: 24 },
 } as const;
-export const MINESWEEPER_KEY = 'yyphone:minesweeper';
+export const MINESWEEPER_KEY = 'muguet:minesweeper';
 export interface MineGame {
   id: string; difficulty: MineDifficulty; mines: number[]; revealed: number[]; flags: number[];
   status: 'ready' | 'playing' | 'won' | 'lost'; startedAt?: number; endedAt?: number;

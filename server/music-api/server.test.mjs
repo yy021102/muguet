@@ -9,10 +9,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 async function runtimeDirectory(work) {
-  const directory = await mkdtemp(join(tmpdir(), 'yyphone-music-startup-'));
+  const directory = await mkdtemp(join(tmpdir(), 'muguet-music-startup-'));
   try { await work(directory); }
   finally {
-    for (const file of ['yyphone-music-device.json', 'xeapi_public_key']) await unlink(join(directory, file)).catch(() => {});
+    for (const file of ['muguet-music-device.json', 'xeapi_public_key']) await unlink(join(directory, file)).catch(() => {});
     await rmdir(directory);
   }
 }

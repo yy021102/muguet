@@ -3,7 +3,6 @@ import { readStorageString } from './localStorage';
 import { activeMemoryArchive, chatArchiveKey, invalidateMemoryArchive } from './memoryArchives';
 import { forkGroupJournalState, GROUP_JOURNAL_KEY, invalidateGroupJournal } from './groupJournal';
 import { ALIAS_ACCOUNTS_KEY, ALIAS_EVENT, readAliasState } from './aliasAccounts';
-import { PAPER_NOTES_KEY, readPaperNotes } from './paperNotes';
 import { restorePhoneInspectionHistory } from './phoneInspection';
 import { SETTINGS_KEYS } from './settings';
 
@@ -22,9 +21,9 @@ export const isChatContextPresetList = (value: unknown): value is ChatContextPre
   Array.isArray(value) && value.every(preset => record(preset) && typeof preset.id === 'string' &&
     typeof preset.name === 'string' && typeof preset.context === 'string' &&
     (preset.ownerId === undefined || typeof preset.ownerId === 'string'));
-const CHATS_KEY = 'yyphone:wechat-chats';
-const RECORD_KEYS = ['yyphone:memory-items', 'yyphone:memory-journal', 'yyphone:memory-growth'] as const;
-const CURSORS = [['yyphone:memory-settings', 'cursors'], ['yyphone:memory-journal-settings', 'journalCursors']] as const;
+const CHATS_KEY = 'muguet:wechat-chats';
+const RECORD_KEYS = ['muguet:memory-items', 'muguet:memory-journal', 'muguet:memory-growth'] as const;
+const CURSORS = [['muguet:memory-settings', 'cursors'], ['muguet:memory-journal-settings', 'journalCursors']] as const;
 const record = (value: unknown): value is Row => !!value && typeof value === 'object' && !Array.isArray(value);
 function stored(key: string, fallback: unknown): unknown {
   const raw = readStorageString(key);
@@ -81,10 +80,10 @@ function copyCharacterMemory(charId: string, fromId: string, toId: string, branc
     if (JSON.stringify(raw) !== JSON.stringify(cursors)) changes[key] = { ...settings, [field]: cursors };
   }
   if (clonedMemoryIds.size) {
-    const embeddings = object('yyphone:memory-embeddings');
+    const embeddings = object('muguet:memory-embeddings');
     const copied = { ...embeddings };
     for (const [oldId, newId] of clonedMemoryIds) if (embeddings[oldId]) copied[newId] = structuredClone(embeddings[oldId]);
-    changes['yyphone:memory-embeddings'] = copied;
+    changes['muguet:memory-embeddings'] = copied;
   }
   if (branch) {
     const aliases = readAliasState();
@@ -99,8 +98,6 @@ function copyCharacterMemory(charId: string, fromId: string, toId: string, branc
       }
       changes[ALIAS_ACCOUNTS_KEY] = { ...aliases, checks, threads: [...aliases.threads, ...source.map(thread => ({ ...structuredClone(thread), id: crypto.randomUUID(), experienceKey: thread.experienceKey || thread.id, archiveKey: toScope, unread: 0 }))] };
     }
-    const papers = readPaperNotes(), sourcePapers = papers.memories.filter(note => note.charId === charId && note.archiveKey === fromScope);
-    if (sourcePapers.length) changes[PAPER_NOTES_KEY] = { ...papers, memories: [...papers.memories, ...sourcePapers.map(note => ({ ...structuredClone(note), id: `paper-branch-${crypto.randomUUID()}`, archiveKey: toScope }))] };
   }
   return changes;
 }

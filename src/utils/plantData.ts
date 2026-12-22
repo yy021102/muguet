@@ -52,7 +52,7 @@ export const readPotDrops = (pot: Record<string, unknown>): number => {
 const localDateKey = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-const SEEN_KEY = 'yyphone:pomodoro-plant-seen';
+const SEEN_KEY = 'muguet:pomodoro-plant-seen';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);

@@ -4,9 +4,9 @@ import { WORLD_BOOKS_STORAGE_KEY } from './worldBookPrompt';
 import { removeContextNote, upsertContextNote } from './chatNotes';
 import { FONT_FAMILIES, isFontFile, type FontSettings } from './fontSettings';
 
-export const OFFLINE_STORIES_KEY = 'yyphone:offline-stories';
-export const OFFLINE_PRESETS_KEY = 'yyphone:offline-presets';
-export const OFFLINE_MEMORIES_KEY = 'yyphone:offline-memories';
+export const OFFLINE_STORIES_KEY = 'muguet:offline-stories';
+export const OFFLINE_PRESETS_KEY = 'muguet:offline-presets';
+export const OFFLINE_MEMORIES_KEY = 'muguet:offline-memories';
 
 export interface OfflinePresetEntry {
   id: string;
@@ -314,7 +314,7 @@ export const readSelectedWorldBookText = (bookIds: string[]) => {
 };
 
 // ==================== 外观 ====================
-export const OFFLINE_STYLE_KEY = 'yyphone:offline-style';
+export const OFFLINE_STYLE_KEY = 'muguet:offline-style';
 
 export interface OfflineStyle {
   fontSize?: number;

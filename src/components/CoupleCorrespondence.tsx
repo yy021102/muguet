@@ -17,7 +17,7 @@ export function CoupleCorrespondence({ charId, message, onGift }: { charId: stri
   const completed = !!use?.fulfilledAt;
   let letter: Message | undefined = isEnvelope ? message : undefined;
   if (!letter && use?.fulfillmentMessageId && isLetter) {
-    const chats = readStoredValue('yyphone:wechat-chats', [], (v): v is Array<{ id: string; messages: Message[] }> => Array.isArray(v));
+    const chats = readStoredValue('muguet:wechat-chats', [], (v): v is Array<{ id: string; messages: Message[] }> => Array.isArray(v));
     letter = chats.find(c => c.id === use.chatId)?.messages.find(m => m.id === use.fulfillmentMessageId);
   }
   const compose = isLetter && !letter && use?.owner === 'char' && !completed;
@@ -38,7 +38,7 @@ export function CoupleCorrespondence({ charId, message, onGift }: { charId: stri
     {isLetter ? <button type="button" className={`couple-letter-envelope ${!letter ? 'is-pending' : ''}`} onClick={click} aria-label={letter ? '打开情书' : compose ? '为对方写情书' : '收取情书'}>
       <span className="couple-envelope-stamp"><Mail size={14} strokeWidth={1} /></span><span className="couple-envelope-fold" /><span className="couple-envelope-seal"><Heart size={15} fill="currentColor" /></span>
       <span className="couple-envelope-caption">{letter ? '有一封信，只写给你' : compose ? '等一封你亲手写的信' : '等一封写给你的信'}</span><small>{letter ? '轻启信封' : compose ? '写封情书' : '收取情书'}</small>
-    </button> : <button type="button" className="yy-couple-coupon-card" onClick={click} disabled={completed || !use} aria-label={completed ? '礼物券已完成' : '去淘宝兑现礼物券'}><span><Gift size={19} strokeWidth={1.4} />礼物券</span><p>{completed ? '礼物已送达，心意已收下' : use?.owner === 'user' ? '去淘宝，挑一份对方送你的心意' : '去淘宝，为对方挑一份心意'}</p><small>{completed ? '礼物券 · 已完成' : '礼物券 · 待送达'}</small></button>}
+    </button> : <button type="button" className="muguet-couple-coupon-card" onClick={click} disabled={completed || !use} aria-label={completed ? '礼物券已完成' : '去淘宝兑现礼物券'}><span><Gift size={19} strokeWidth={1.4} />礼物券</span><p>{completed ? '礼物已送达，心意已收下' : use?.owner === 'user' ? '去淘宝，挑一份对方送你的心意' : '去淘宝，为对方挑一份心意'}</p><small>{completed ? '礼物券 · 已完成' : '礼物券 · 待送达'}</small></button>}
     {open && createPortal(<div className="couple-letter-overlay" role="dialog" aria-modal="true" aria-label={letter ? '情书' : compose ? '写情书' : '收取情书'} ref={dialog} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()} onKeyDown={e => {
       e.stopPropagation(); if (e.key === 'Escape' && !busy) setOpen(false);
       if (e.key === 'Tab') { const items = dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,textarea'); const first = items?.[0], last = items?.[items.length-1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }

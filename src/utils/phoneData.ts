@@ -25,8 +25,8 @@ export interface PhoneHealth {
   screenTimeMinutes: number;
 }
 
-export const CHECK_PHONE_STORAGE_KEY = 'yyphone:check-phone-data';
-const CHATS_STORAGE_KEY = 'yyphone:wechat-chats';
+export const CHECK_PHONE_STORAGE_KEY = 'muguet:check-phone-data';
+const CHATS_STORAGE_KEY = 'muguet:wechat-chats';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);

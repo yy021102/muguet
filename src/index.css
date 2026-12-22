@@ -29,12 +29,16 @@
   --safe-right: env(safe-area-inset-right, 0px);
 }
 
+/* Apply the physical top inset once, before any desktop, app or overlay. */
+[data-phone-canvas] { --phone-safe-top: max(env(safe-area-inset-top, 0px), 20px); }
+.muguet-phone-content { --safe-top: 0px; display:flex; flex:1; flex-direction:column; position:relative; contain:layout; min-height:0; width:100%; margin-top:var(--phone-safe-top); }
+
 /* Only WeChat follows the system appearance. */
 @media (prefers-color-scheme: dark) {
   :root[data-follow-system-dark="true"] .wechat-app {
     color-scheme: dark;
-    --yy-default-user-bubble-color: rgba(45, 65, 82, 0.9);
-    --yy-default-character-bubble-color: rgba(34, 44, 56, 0.9);
+    --muguet-default-user-bubble-color: rgba(45, 65, 82, 0.9);
+    --muguet-default-character-bubble-color: rgba(34, 44, 56, 0.9);
     background-color: #111820;
     color: #dce7ef;
 
@@ -50,7 +54,7 @@
     [class~="bg-[#F3F7FA]"], [class~="bg-[#F3F6FA]"], [class~="bg-[#F3F6F8]"],
     [class~="bg-[#EAEFF5]"], [class~="bg-[#E4EEF6]"], [class~="bg-[#E5EDF2]"],
     [class~="bg-[#E6EEF6]"], [class~="bg-[#ECF3F9]"], [class~="bg-[#f7faff]"],
-    .yy-chat-composer {
+    .muguet-chat-composer {
       background-color: #1c2631;
     }
 
@@ -184,11 +188,11 @@ body {
 
 /* On Android, follow the available viewport as system bars/fullscreen change. */
 @supports (height: 100dvh) {
-  html[data-yyphone-android],
-  html[data-yyphone-android] body,
-  html[data-yyphone-android] #root { height: 100dvh; }
+  html[data-muguet-android],
+  html[data-muguet-android] body,
+  html[data-muguet-android] #root { height: 100dvh; }
   @media (max-width: 767px) {
-    html[data-yyphone-android] .phone-viewport { height: 100dvh; min-height: 0; }
+    html[data-muguet-android] .phone-viewport { height: 100dvh; min-height: 0; }
   }
 }
 
@@ -242,13 +246,13 @@ body {
 .wechat-app.wechat-favorites-open > .glass-nav :is(h1, button) { color: inherit; }
 .wechat-app.wechat-favorites-open > .glass-nav h1 { font-size: calc(17px * var(--font-scale)); font-weight: 600; }
 
-.yy-chat-surface .yy-chat-message-row { gap: 12px; }
-.yy-chat-history { background-image: var(--yy-chat-wallpaper, none); background-size: cover; background-position: center; background-attachment: scroll; overscroll-behavior-y: contain; }
-.yy-chat-system-tag { display: inline-block; max-width: 100%; padding: 2px 6px; border-radius: 4px; background: var(--yy-chat-system-background, rgb(237 237 237 / .86)); color: var(--yy-chat-system-color, #999); line-height: 1.5; overflow-wrap: anywhere; }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-system-tag { background: rgb(17 17 17 / .9); color: #888; }
-.yy-chat-surface .yy-chat-message-content { max-width: calc(100% - var(--yy-chat-avatar-size, 40px) - var(--yy-chat-avatar-size, 40px) - 24px); }
-.yy-chat-surface .yy-chat-message-bubble { color: #111; overflow-wrap: anywhere; }
-.yy-chat-surface .yy-chat-message-bubble:has(.yy-regex-message) {
+.muguet-chat-surface .muguet-chat-message-row { gap: 12px; }
+.muguet-chat-history { background-image: var(--muguet-chat-wallpaper, none); background-size: cover; background-position: center; background-attachment: scroll; overscroll-behavior-y: contain; }
+.muguet-chat-system-tag { display: inline-block; max-width: 100%; padding: 2px 6px; border-radius: 4px; background: var(--muguet-chat-system-background, rgb(237 237 237 / .86)); color: var(--muguet-chat-system-color, #999); line-height: 1.5; overflow-wrap: anywhere; }
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-system-tag { background: rgb(17 17 17 / .9); color: #888; }
+.muguet-chat-surface .muguet-chat-message-content { max-width: calc(100% - var(--muguet-chat-avatar-size, 40px) - var(--muguet-chat-avatar-size, 40px) - 24px); }
+.muguet-chat-surface .muguet-chat-message-bubble { color: #111; overflow-wrap: anywhere; }
+.muguet-chat-surface .muguet-chat-message-bubble:has(.muguet-regex-message) {
   background: transparent !important;
   padding: 0 !important;
   border: 0 !important;
@@ -256,10 +260,10 @@ body {
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
-.yy-chat-surface .yy-chat-message-bubble:has(.yy-regex-message)::before,
-.yy-chat-surface .yy-chat-message-bubble:has(.yy-regex-message)::after { display: none !important; }
-.yy-chat-surface .yy-chat-message-bubble.is-plain { position: relative; white-space: pre-wrap; }
-.yy-chat-surface .yy-chat-message-bubble.is-plain::before {
+.muguet-chat-surface .muguet-chat-message-bubble:has(.muguet-regex-message)::before,
+.muguet-chat-surface .muguet-chat-message-bubble:has(.muguet-regex-message)::after { display: none !important; }
+.muguet-chat-surface .muguet-chat-message-bubble.is-plain { position: relative; white-space: pre-wrap; }
+.muguet-chat-surface .muguet-chat-message-bubble.is-plain::before {
   content: '';
   position: absolute;
   top: 14px;
@@ -270,16 +274,16 @@ body {
   background: inherit;
   transform: rotate(45deg);
 }
-.yy-chat-surface .yy-chat-message-bubble.is-user::before { left: auto; right: -5px; }
-.yy-chat-surface .yy-chat-message-bubble:is(.is-payment, .is-media) { padding: 0; }
-.yy-chat-surface .yy-chat-message-bubble.is-payment { width: 244px; max-width: 100%; }
-.yy-chat-surface .yy-chat-voice-message { color: inherit; font-size: inherit; }
-.yy-chat-surface .yy-chat-voice-duration { font-size: calc(12px * var(--font-scale)); }
-.yy-chat-quote { align-self: flex-start; width: max-content; max-width: 100%; margin-top: 5px; padding: 6px 10px; border: 1px solid rgba(225,225,225,.7); border-radius: 4px; background: rgba(245,245,245,.88); color: #888; font-size: calc(12px * var(--font-scale, 1)); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yy-chat-quote.is-user { align-self: flex-end; }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-quote { background: #282828; color: #aaa; border-color: #353535; }
+.muguet-chat-surface .muguet-chat-message-bubble.is-user::before { left: auto; right: -5px; }
+.muguet-chat-surface .muguet-chat-message-bubble:is(.is-payment, .is-media) { padding: 0; }
+.muguet-chat-surface .muguet-chat-message-bubble.is-payment { width: 244px; max-width: 100%; }
+.muguet-chat-surface .muguet-chat-voice-message { color: inherit; font-size: inherit; }
+.muguet-chat-surface .muguet-chat-voice-duration { font-size: calc(12px * var(--font-scale)); }
+.muguet-chat-quote { align-self: flex-start; width: max-content; max-width: 100%; margin-top: 5px; padding: 6px 10px; border: 1px solid rgba(225,225,225,.7); border-radius: 4px; background: rgba(245,245,245,.88); color: #888; font-size: calc(12px * var(--font-scale, 1)); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.muguet-chat-quote.is-user { align-self: flex-end; }
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-quote { background: #282828; color: #aaa; border-color: #353535; }
 
-.yy-chat-payment-card {
+.muguet-chat-payment-card {
   --payment-color: #fa9d3b;
   display: block;
   position: relative;
@@ -289,8 +293,8 @@ body {
   color: #fff;
   text-align: left;
 }
-.yy-chat-payment-card.is-settled { --payment-color: #f5c795; }
-.yy-chat-payment-card::before {
+.muguet-chat-payment-card.is-settled { --payment-color: #f5c795; }
+.muguet-chat-payment-card::before {
   content: '';
   position: absolute;
   top: 16px;
@@ -301,16 +305,16 @@ body {
   background: var(--payment-color);
   transform: rotate(45deg);
 }
-.is-user > .yy-chat-payment-card::before { left: auto; right: -5px; }
-.yy-chat-payment-main { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 76px; }
-.yy-chat-payment-icon { width: 40px; height: 44px; flex-shrink: 0; }
-.yy-chat-payment-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.yy-chat-payment-title { font-size: calc(16px * var(--font-scale)); line-height: 1.4; overflow-wrap: anywhere; }
-.yy-chat-payment-title.is-amount { font-size: calc(19px * var(--font-scale)); }
-.yy-chat-payment-status { font-size: calc(12px * var(--font-scale)); opacity: .9; }
-.yy-chat-payment-footer { display: block; border-top: 1px solid #ffffff26; padding: 4px 10px; font-size: calc(10px * var(--font-scale)); color: #fff; opacity: .85; }
+.is-user > .muguet-chat-payment-card::before { left: auto; right: -5px; }
+.muguet-chat-payment-main { display: flex; align-items: center; gap: 10px; padding: 12px; min-height: 76px; }
+.muguet-chat-payment-icon { width: 40px; height: 44px; flex-shrink: 0; }
+.muguet-chat-payment-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.muguet-chat-payment-title { font-size: calc(16px * var(--font-scale)); line-height: 1.4; overflow-wrap: anywhere; }
+.muguet-chat-payment-title.is-amount { font-size: calc(19px * var(--font-scale)); }
+.muguet-chat-payment-status { font-size: calc(12px * var(--font-scale)); opacity: .9; }
+.muguet-chat-payment-footer { display: block; border-top: 1px solid #ffffff26; padding: 4px 10px; font-size: calc(10px * var(--font-scale)); color: #fff; opacity: .85; }
 
-.wechat-app .yy-chat-composer {
+.wechat-app .muguet-chat-composer {
   background-color: #f7f7f7;
   border-color: #dcdcdc;
   padding: 8px;
@@ -318,20 +322,20 @@ body {
   align-items: center;
   color: #191919;
 }
-.yy-chat-composer .yy-chat-attachments { order: 0; }
+.muguet-chat-composer .muguet-chat-attachments { order: 0; }
 /* 聊天底部留白属于操作栏本身，随其背景、渐变和透明度一起美化。 */
-.wechat-app.wechat-chat-open :is(.yy-chat-composer, .yy-chat-bottom-bar) {
+.wechat-app.wechat-chat-open :is(.muguet-chat-composer, .muguet-chat-bottom-bar) {
   padding-bottom: calc(var(--wechat-composer-bottom-padding, 8px) + var(--wechat-chat-safe-bottom, min(env(safe-area-inset-bottom, 0px), 12px)));
 }
-.yy-chat-composer textarea { order: 1; }
-.yy-chat-composer .yy-chat-emoji { order: 2; }
-.yy-chat-composer :is(.yy-chat-generate, .yy-chat-send) { order: 3; color: inherit; background: transparent; }
-.yy-chat-composer :is(.yy-chat-attachments, .yy-chat-emoji) { width: 28px; height: 28px; border: 1.7px solid currentColor; background: transparent; color: inherit; }
-.yy-chat-composer :is(.yy-chat-attachments, .yy-chat-emoji) svg { width: 24px; height: 24px; color: inherit; }
-.yy-chat-composer .yy-chat-attachments { width: 24px; height: 24px; }
-.yy-chat-composer .yy-chat-attachments svg { width: 20px; height: 20px; }
-.yy-chat-composer .yy-chat-emoji { border: 0; }
-.yy-chat-composer .yy-chat-emoji svg { width: 29px; height: 29px; stroke-width: 1.7; }
+.muguet-chat-composer textarea { order: 1; }
+.muguet-chat-composer .muguet-chat-emoji { order: 2; }
+.muguet-chat-composer :is(.muguet-chat-generate, .muguet-chat-send) { order: 3; color: inherit; background: transparent; }
+.muguet-chat-composer :is(.muguet-chat-attachments, .muguet-chat-emoji) { width: 28px; height: 28px; border: 1.7px solid currentColor; background: transparent; color: inherit; }
+.muguet-chat-composer :is(.muguet-chat-attachments, .muguet-chat-emoji) svg { width: 24px; height: 24px; color: inherit; }
+.muguet-chat-composer .muguet-chat-attachments { width: 24px; height: 24px; }
+.muguet-chat-composer .muguet-chat-attachments svg { width: 20px; height: 20px; }
+.muguet-chat-composer .muguet-chat-emoji { border: 0; }
+.muguet-chat-composer .muguet-chat-emoji svg { width: 29px; height: 29px; stroke-width: 1.7; }
 
 /* Channels: a small, illustrated community inside the phone. */
 .channel-post-media.has-both { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
@@ -348,7 +352,7 @@ body {
 .couple-page :is(button,input,textarea):focus-visible { outline: 2px solid #c9b6d2; outline-offset: 3px; }
 .couple-page-scroll { min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 18px 16px calc(env(safe-area-inset-bottom,0px) + 24px); scrollbar-width: none; }
 .couple-page-toolbar { display: flex; gap: 8px; }
-.couple-page .yy-header-action { width: auto; min-width: 36px; flex-shrink: 0; }
+.couple-page .muguet-header-action { width: auto; min-width: 36px; flex-shrink: 0; }
 .couple-page-toolbar button { display: flex; width: 34px; height: 34px; justify-content: center; align-items: center; border: 1px solid #fff; border-radius: 50%; background: var(--cp-paper); color: #a48ea9; }
 .couple-mini-avatar { display: inline-flex; width: 29px; height: 29px; flex: 0 0 29px; justify-content: center; align-items: center; border: 1px solid #ffffffc9; border-radius: 11px; background: linear-gradient(135deg,#eedce9,#dfeaf6); color: #a28da9; font-size: 12px; overflow: hidden; }
 .couple-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -457,7 +461,7 @@ body {
 .channels-app button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .channels-app button:disabled { opacity: .5; cursor: wait; }
 .channels-app :is(button,input,textarea,summary):focus-visible { outline: 2px solid #98bdae; outline-offset: 3px; }
-.channel-header { z-index: 20; display: flex; flex-shrink: 0; align-items: center; gap: 9px; padding: calc(env(safe-area-inset-top,0px) + 11px) 15px 11px; border-bottom: 1px solid #ffffffa8; background: #ffffffb8; backdrop-filter: blur(22px); }
+.channel-header { z-index: 20; display: flex; flex-shrink: 0; align-items: center; gap: 9px; padding: calc(var(--safe-top,0px) + 11px) 15px 11px; border-bottom: 1px solid #ffffffa8; background: #ffffffb8; backdrop-filter: blur(22px); }
 .channel-icon-button { display: inline-flex; width: 35px; height: 35px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: var(--ch-soft); color: var(--ch-accent); }
 .channel-icon-button.is-primary { background: #587f73; color: #fff; box-shadow: 0 4px 12px #567e7325; }
 .channel-header-title { min-width: 0; flex: 1; padding-left: 2px; }
@@ -578,7 +582,7 @@ body {
 .channel-loading svg { flex-shrink: 0; }
 .channel-skeleton { height: 245px; border: 1px solid #fff; border-radius: 24px; background: linear-gradient(110deg,#ffffff72,#eaf1eb,#ffffff72); background-size: 220% 100%; animation: channel-skeleton 2s ease infinite; }
 @keyframes channel-skeleton { to { background-position: -220% 0; } }
-.channel-toast { position: absolute; z-index: 80; top: calc(env(safe-area-inset-top,0px) + 78px); left: 50%; display: flex; max-width: 86%; width: max-content; align-items: center; gap: 6px; transform: translateX(-50%); padding: 10px 15px; border-radius: 99px; background: #5c746be8; color: #fff; box-shadow: 0 6px 18px #36534620; pointer-events: none; font-size: calc(11px * var(--font-scale)); }
+.channel-toast { position: absolute; z-index: 80; top: calc(var(--safe-top,0px) + 78px); left: 50%; display: flex; max-width: 86%; width: max-content; align-items: center; gap: 6px; transform: translateX(-50%); padding: 10px 15px; border-radius: 99px; background: #5c746be8; color: #fff; box-shadow: 0 6px 18px #36534620; pointer-events: none; font-size: calc(11px * var(--font-scale)); }
 .channel-nav { position: relative; z-index: 25; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); flex-shrink: 0; padding: 5px 12px max(4px, min(env(safe-area-inset-bottom,0px), 12px)); border-top: 1px solid #ffffffc7; background: #ffffffd9; backdrop-filter: blur(22px); }
 .channel-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #a8b9af; font-size: calc(9px * var(--font-scale)); }
 .channel-nav button > span { position: relative; display: flex; width: 45px; height: 29px; align-items: center; justify-content: center; border-radius: 13px; }
@@ -633,7 +637,7 @@ body {
 .channel-author-posts > button > div { min-width: 0; flex: 1; }
 .channel-author-posts strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ch-ink); font-size: calc(12px * var(--font-scale)); font-weight: 500; }
 .channel-author-posts small { display: block; margin-top: 5px; color: var(--ch-muted); font-size: calc(9px * var(--font-scale)); }
-.channel-profile-exit { position: absolute; z-index: 20; top: calc(env(safe-area-inset-top,0px) + 17px); right: 16px; display: flex; width: 33px; height: 33px; align-items: center; justify-content: center; border: 1px solid #fff9; border-radius: 50%; background: #ffffff65; color: #8ca298; }
+.channel-profile-exit { position: absolute; z-index: 20; top: calc(var(--safe-top,0px) + 17px); right: 16px; display: flex; width: 33px; height: 33px; align-items: center; justify-content: center; border: 1px solid #fff9; border-radius: 50%; background: #ffffff65; color: #8ca298; }
 .channel-profile-hero { color: #698879; background: radial-gradient(circle at 100% 0,#e4e6f2,transparent 60%),linear-gradient(130deg,#e3eee6,#f7eee7 70%,#f0e1eb); }
 .channel-profile-stats { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 17px 5px; border: 1px solid #fff; border-radius: 20px; background: var(--ch-surface); box-shadow: 0 8px 30px -22px #668c7175; }
 .channel-profile-stats button { min-width: 0; border-right: 1px solid var(--ch-line); }
@@ -848,7 +852,7 @@ body {
 
 /* Safe area padding helpers for notch & gesture bar */
 .pt-safe {
-  padding-top: max(env(safe-area-inset-top, 0px), 16px);
+  padding-top: max(var(--safe-top,0px), 16px);
 }
 
 .pb-safe {
@@ -875,8 +879,8 @@ body {
 /* WeChat's system dark appearance temporarily replaces its light customization. */
 @media (prefers-color-scheme: dark) {
   :root[data-follow-system-dark="true"] .wechat-app {
-    --yy-default-user-bubble-color: #20b565;
-    --yy-default-character-bubble-color: #2c2c2c;
+    --muguet-default-user-bubble-color: #20b565;
+    --muguet-default-character-bubble-color: #2c2c2c;
     background: #111 !important;
     color: #ededed;
   }
@@ -922,8 +926,8 @@ body {
     background-color: #292929 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-banner,
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-list-pinned {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-banner,
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-list-pinned {
     background-color: #222 !important;
   }
 
@@ -956,12 +960,12 @@ body {
     color: #20b565 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-surface,
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-surface > div[style*="background-image"] {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-surface,
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-surface > div[style*="background-image"] {
     background: #111 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-message-bubble:not(.is-special) {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-message-bubble:not(.is-special) {
     background: #2c2c2c !important;
     color: #f2f2f2 !important;
     border: 0 !important;
@@ -970,42 +974,42 @@ body {
     -webkit-backdrop-filter: none !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-message-bubble.is-user:not(.is-special) {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-message-bubble.is-user:not(.is-special) {
     background: #20b565 !important;
     color: #111 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-composer {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-composer {
     background: #202020 !important;
     border-color: #303030 !important;
     color: #ededed;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-composer textarea,
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-composer textarea,
   :root[data-follow-system-dark="true"] .wechat-app input,
   :root[data-follow-system-dark="true"] .wechat-app textarea {
     color: #eee;
     caret-color: #20b565;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-composer textarea {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-composer textarea {
     background: #2c2c2c !important;
     border-color: #383838 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-composer :is(.yy-chat-attachments, .yy-chat-emoji, .yy-chat-generate, .yy-chat-send) {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-composer :is(.muguet-chat-attachments, .muguet-chat-emoji, .muguet-chat-generate, .muguet-chat-send) {
     background: #292929 !important;
     color: #d2d2d2 !important;
     border-color: #555 !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app :is(.yy-chat-attachment-panel, .yy-chat-emoji-panel) {
+  :root[data-follow-system-dark="true"] .wechat-app :is(.muguet-chat-attachment-panel, .muguet-chat-emoji-panel) {
     background: #202020 !important;
     border-color: #303030 !important;
     box-shadow: none !important;
   }
 
-  :root[data-follow-system-dark="true"] .wechat-app .yy-chat-attachment-icon {
+  :root[data-follow-system-dark="true"] .wechat-app .muguet-chat-attachment-icon {
     background: #2d2d2d !important;
     color: #d0d0d0 !important;
     box-shadow: none !important;
@@ -1030,28 +1034,28 @@ body {
 .channel-message .channel-dm-media small { display:block; margin-top:9px; opacity:.85; font-size:10px; }
 
 /* Keep conversation-setting notes legible on every dark-mode setting panel. */
-.wechat-app[data-wechat-theme="dark"] .yy-chat-settings[role="dialog"] {
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-settings[role="dialog"] {
   background: #1b2028 !important;
   color: #e8eef7;
 }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-settings[role="dialog"] :is(section, details) {
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-settings[role="dialog"] :is(section, details) {
   background: #242b35 !important;
   border-color: #3b4655 !important;
 }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-settings[role="dialog"] :is(
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-settings[role="dialog"] :is(
   [class~="text-slate-400"], [class~="text-slate-500"], [class~="text-slate-600"],
   [class~="text-gray-400"], [class~="text-gray-500"], [class~="text-gray-600"]
 ) {
   color: #b8c4d2 !important;
 }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-settings[role="dialog"] :is(
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-settings[role="dialog"] :is(
   input:not([type="checkbox"]):not([type="range"]):not([type="file"]), textarea, select
 ) {
   background-color: #151b23 !important;
   border-color: #465469 !important;
   color: #e0e8f2 !important;
 }
-.wechat-app[data-wechat-theme="dark"] .yy-chat-settings[role="dialog"] :is(input, textarea)::placeholder {
+.wechat-app[data-wechat-theme="dark"] .muguet-chat-settings[role="dialog"] :is(input, textarea)::placeholder {
   color: #96a5b8 !important;
   opacity: 1;
 }

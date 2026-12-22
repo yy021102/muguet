@@ -2,6 +2,9 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import './liquidGlass.css';
+import './components/desktopDecorations.css';
+import './components/musicGlassWidget.css';
+import './components/firstPageHome.css';
 import { initializeDbStorage } from './utils/dbStorage';
 import { installAndroidStatusBar } from './utils/androidStatusBar';
 

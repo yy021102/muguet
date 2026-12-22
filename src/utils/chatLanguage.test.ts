@@ -29,7 +29,7 @@ const storage = {
 };
 Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: storage, setTimeout, clearTimeout, dispatchEvent: () => true } });
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
-const key = 'yyphone:wechat-chats';
+const key = 'muguet:wechat-chats';
 const api = { endpoint: 'https://language.invalid/v1', apiKey: 'fixture' };
 const translation = { language: 'en' as const, text: '我会陪你练习', sourceText: 'I will practice with you' };
 const message: PromptChatMessage = {
@@ -59,12 +59,12 @@ afterEach(() => mock.restoreAll());
 test('translation renders as an ordinary themed character bubble without visible helper text or independent appearance overrides', () => {
   const source = readFileSync(resolve('src', 'apps', 'WeChatApp.tsx'), 'utf8');
   const translationBubble = source.slice(source.indexOf('{translation && translationOpen &&'), source.indexOf('{message.replyTo &&'));
-  assert.match(translationBubble, /yy-chat-message-bubble yy-chat-translation is-plain is-character/);
+  assert.match(translationBubble, /muguet-chat-message-bubble muguet-chat-translation is-plain is-character/);
   assert.match(translationBubble, /fontSize: `calc\(\$\{activeChat.fontSize\}px/);
   assert.match(translationBubble, /\{translation.text\}/);
   assert.doesNotMatch(translationBubble, /轻点|点击收起|<p|translation-toggle/);
   const css = readFileSync(resolve('src', 'index.css'), 'utf8');
-  assert.doesNotMatch(css, /\.yy-chat-translation(?:-text|-toggle)?\s*\{/);
+  assert.doesNotMatch(css, /\.muguet-chat-translation(?:-text|-toggle)?\s*\{/);
 });
 
 test('editing and deleting share the long-press menu; single taps never expose message actions or a pat button', () => {

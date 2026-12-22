@@ -28,7 +28,7 @@ function playerProfile(fallback: string, preferRealName = false) {
 }
 function pairingExperiences(charId: string) {
   const archive = activeMemoryArchive(charId);
-  const chat = rows('yyphone:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === charId);
+  const chat = rows('muguet:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === charId);
   const messages = (Array.isArray(chat?.messages) ? chat.messages.filter(row) : [])
     .filter(m => !m.hidden && !m.recalled && (m.senderId === 'user' || m.senderId === charId) &&
       !['thought', 'thinking', 'context-note', 'system', 'recalled'].includes(String(m.kind)))
@@ -75,7 +75,7 @@ export async function generateAo3Discovery(options: Ao3DiscoveryOptions, userNam
   const storyBookEntries = new Set(storyWorldBooks);
   const commentWorldBooks = !character ? ao3WorldBooks(commentCharacterIds).filter(entry => !storyBookEntries.has(entry)) : [];
   const experiences = character && options.topic === 'couple' && options.includeExperiences ? pairingExperiences(character.id) : undefined;
-  const relationshipSupplement = character ? rows('yyphone:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === character.id)?.context : undefined;
+  const relationshipSupplement = character ? rows('muguet:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === character.id)?.context : undefined;
   const archive = character ? activeMemoryArchive(character.id) : undefined;
   const existing = readAo3State().works;
   const knownPenName = options.authorType === 'character' ? readAo3PenName(character!.id) ||

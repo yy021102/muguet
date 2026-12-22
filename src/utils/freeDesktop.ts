@@ -10,6 +10,10 @@ export const WIDGET_NAMES: Record<DesktopWidgetType, string> = {
   countdown: '纪念日／倒数日', character: '角色头像／双人合照', music: '音乐播放器', profile: '个人资料卡',
 };
 export const DESKTOP_WIDGET_TEMPLATES = [
+  { id: 'lace', widgetType: 'photo', name: '花边玻璃相框', description: '细花边、蝴蝶结，装下一张喜欢的照片', w: 4, h: 2 },
+  { id: 'triptych', widgetType: 'photo', name: '三格小相册', description: '三张照片和一句话，拼成日常收藏', w: 4, h: 2 },
+  { id: 'petal', widgetType: 'text', name: '花瓣心情笺', description: '把喜欢的句子放进一朵柔软的小花', w: 2, h: 2 },
+  { id: 'locket', widgetType: 'photo', name: '双人心动挂坠', description: '两张圆相片，收藏两份小小的喜欢', w: 2, h: 2 },
   { id: 'heart', widgetType: 'photo', name: '心动相框', description: '一张照片，收藏一小格心动', w: 2, h: 2 },
   { id: 'bow', widgetType: 'photo', name: '蝴蝶结拍立得', description: '系一枚蝴蝶结，写一句喜欢的话', w: 2, h: 2 },
   { id: 'ticket', widgetType: 'character', name: '双人纪念票', description: '两张头像，两个人的小小纪念', w: 4, h: 2 },
@@ -30,6 +34,7 @@ export interface DesktopWidgetSettings {
   vinylColor?: string; vinylOpacity?: number;
   opacity?: number;
   subtitle?: string; location?: string; batteryLevel?: number;
+  imageFit?: 'cover' | 'contain'; imagePosition?: number;
 }
 interface Cell { x: number; y: number; w: number; h: number }
 export interface DesktopAppItem extends Cell { id: string; kind: 'app'; appId: AppId }
@@ -72,6 +77,8 @@ function isWidgetSettings(value: unknown): value is DesktopWidgetSettings {
     (value.subtitle === undefined || (typeof value.subtitle === 'string' && value.subtitle.length <= 120)) &&
     (value.location === undefined || (typeof value.location === 'string' && value.location.length <= 80)) &&
     (value.batteryLevel === undefined || integer(value.batteryLevel, 0, 100)) &&
+    (value.imageFit === undefined || value.imageFit === 'cover' || value.imageFit === 'contain') &&
+    (value.imagePosition === undefined || integer(value.imagePosition, 0, 100)) &&
     color(value.background) && color(value.color) && integer(value.radius, 0, 48) &&
     integer(value.fontSize, 10, 64) && (value.date === '' || dateKey(value.date)) &&
     (value.includePlayer === undefined || typeof value.includePlayer === 'boolean') &&
@@ -161,6 +168,10 @@ export function newDesktopTemplate(templateId: DesktopWidgetTemplate, id: string
   const template = DESKTOP_WIDGET_TEMPLATES.find(template => template.id === templateId)!;
   const widget = newDesktopWidget(template.widgetType, id);
   const additions: Partial<Record<DesktopWidgetTemplate, Partial<DesktopWidgetSettings>>> = {
+    lace: { title: '把喜欢，轻轻收藏。', text: 'a little piece of my world', background: '#f2e9ec', color: '#7c6371', fontSize: 12, subtitle: 'MUGUET · LITTLE JOYS' },
+    triptych: { title: '生活的三帧温柔', text: 'ordinary days, lovely moments', background: '#e8eeea', color: '#587267', fontSize: 12, subtitle: 'MY LITTLE GALLERY' },
+    petal: { title: '写给今天', text: '慢一点也没关系，\n喜欢的日子正在靠近。', background: '#eee4eb', color: '#876f83', fontSize: 12, subtitle: 'a note to myself' },
+    locket: { title: '你和我的小宇宙', text: 'always close to you', background: '#e9e8f0', color: '#776f8a', fontSize: 12, subtitle: 'TWO LITTLE STARS' },
     portrait: { title: '晴天来信', subtitle: '@把日子写成诗', text: '喜欢的事，要慢慢收藏。', location: '心动常驻地', background: '#fffafc', includePlayer: true },
     whisper: { title: '把一点喜欢，放在这里。', text: '另一半，是你留给我的悄悄话。', background: '#f1edf2', radius: 48, includePlayer: true },
     capsule: { title: '今天也要喜欢自己', text: '慢慢来，刚刚好', background: '#f1edf2', radius: 48 },
@@ -173,6 +184,11 @@ export function newDesktopTemplate(templateId: DesktopWidgetTemplate, id: string
     background: template.id === 'cloud' ? '#f0f5fa' : '#fff8f4', color: '#887184',
     includePlayer: template.id === 'ticket', personNames: ['', ''], ...additions[template.id] } };
 }
+
+export const DECORATIVE_TEMPLATE_IDS = ['lace', 'triptych', 'petal', 'locket'] as const;
+export const isDecorativeTemplate = (template?: DesktopWidgetTemplate) => DECORATIVE_TEMPLATE_IDS.some(id => id === template);
+export const decorationImageLimit = (template?: DesktopWidgetTemplate) => template === 'triptych' ? 3 : template === 'locket' ? 2 : isDecorativeTemplate(template) ? 1 : 12;
+export const isDesktopWidgetItem = (value: unknown): value is DesktopWidgetItem => isItem(value) && value.kind === 'widget';
 export function defaultFreeDesktopLayout(): FreeDesktopLayout {
   const profile = newDesktopWidget('profile', 'widget:default-profile');
   const music = { ...newDesktopWidget('music', 'widget:default-music'), y: 2 };

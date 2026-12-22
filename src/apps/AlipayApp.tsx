@@ -25,7 +25,7 @@ import {
   Image,
 } from 'lucide-react';
 import { AppHeader } from '../components/AppHeader';
-import { showYyError, useErrorDialog } from '../components/ErrorDialog';
+import { showMuguetError, useErrorDialog } from '../components/ErrorDialog';
 import {
   AlipayContact,
   AlipayData,
@@ -52,7 +52,7 @@ interface AlipayAppearance {
   incomeIcon: string;
 }
 
-const ALIPAY_APPEARANCE_KEY = 'yyphone:alipay-appearance';
+const ALIPAY_APPEARANCE_KEY = 'muguet:alipay-appearance';
 const DEFAULT_ALIPAY_APPEARANCE: AlipayAppearance = {
   wallpaperUrl: '',
   expenseIcon: '↗️',
@@ -173,8 +173,8 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
       setBalance(latest.balance);
       setIntimateCards(latest.intimateCards.filter((card) => contacts.some((contact) => contact.id === card.charId)));
     };
-    window.addEventListener('yyphone:finance-change', refresh);
-    return () => window.removeEventListener('yyphone:finance-change', refresh);
+    window.addEventListener('muguet:finance-change', refresh);
+    return () => window.removeEventListener('muguet:finance-change', refresh);
   }, [contacts]);
 
   // ==================== 4. 计算逻辑 ====================
@@ -899,7 +899,7 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
                         try {
                           setWallpaperDraft(await compressWallpaper(file));
                         } catch (error) {
-                          showYyError(error instanceof Error ? error.message : '壁纸处理失败。', '壁纸处理失败');
+                          showMuguetError(error instanceof Error ? error.message : '壁纸处理失败。', '壁纸处理失败');
                         } finally {
                           event.target.value = '';
                         }
@@ -1030,7 +1030,7 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
                         }
                         setShowMenuModal(false);
                       } catch {
-                        showYyError('导入文件格式有误', '导入失败');
+                        showMuguetError('导入文件格式有误', '导入失败');
                       }
                     };
                     reader.readAsText(file);

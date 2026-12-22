@@ -3,8 +3,8 @@ import { readStorageString, readStoredValue } from './localStorage';
 import { defaultImageSize, isImageGenerationSettings, type ImageGenerationSettings } from './imageGeneration';
 import { SETTINGS_KEYS } from './settings';
 
-export const IMAGE_PRESETS_KEY = 'yyphone:image-generation-presets';
-export const ACTIVE_IMAGE_PRESET_KEY = 'yyphone:active-image-generation-preset';
+export const IMAGE_PRESETS_KEY = 'muguet:image-generation-presets';
+export const ACTIVE_IMAGE_PRESET_KEY = 'muguet:active-image-generation-preset';
 export interface ImageGenerationPreset { id: string; name: string; settings: ImageGenerationSettings }
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const valid = (v: unknown): v is ImageGenerationPreset[] => Array.isArray(v) && v.every(p => record(p) && typeof p.id === 'string' && typeof p.name === 'string' && isImageGenerationSettings(p.settings)) && new Set(v.map(p => p.id)).size === v.length;

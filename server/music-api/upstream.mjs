@@ -17,7 +17,7 @@ console.log = function (...args) {
 // Normal SDK startup: acquire the client encryption configuration and a guest
 // session. Never change transport, IP or identity in response to a challenge.
 export async function initializeMusicRuntime(api, { directory = tmpdir() } = {}) {
-  const deviceFile = join(directory, 'yyphone-music-device.json');
+  const deviceFile = join(directory, 'muguet-music-device.json');
   const keyFile = join(directory, 'xeapi_public_key');
   let previous = {};
   try { previous = JSON.parse(await readFile(deviceFile, 'utf8')); } catch { /* First launch. */ }

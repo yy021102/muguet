@@ -1,8 +1,8 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { isPeriodTracking, type PeriodTracking } from './periodTracking';
 
-export const CALENDAR_STORAGE_KEY = 'yyphone:calendar-data';
-export const CALENDAR_EXPORT_FORMAT = 'yyphone-calendar';
+export const CALENDAR_STORAGE_KEY = 'muguet:calendar-data';
+export const CALENDAR_EXPORT_FORMAT = 'muguet-calendar';
 
 export type CalendarEntryKind = 'schedule' | 'todo' | 'birthday' | 'period';
 

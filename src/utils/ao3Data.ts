@@ -1,7 +1,7 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-export const AO3_KEY = 'yyphone:ao3';
-export const AO3_DRAFT_KEY = 'yyphone:ao3-draft';
+export const AO3_KEY = 'muguet:ao3';
+export const AO3_DRAFT_KEY = 'muguet:ao3-draft';
 export const AO3_RATINGS = ['General Audiences', 'Teen And Up Audiences', 'Mature', 'Explicit', 'Not Rated'] as const;
 export const AO3_CATEGORIES = ['Gen', 'F/M', 'M/M', 'F/F', 'Multi', 'Other'] as const;
 export type Ao3Rating = typeof AO3_RATINGS[number];

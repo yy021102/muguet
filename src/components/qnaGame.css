@@ -260,10 +260,10 @@
 .qna-add-question { width: 100%; min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px dashed #b6c3a9; border-radius: 12px; color: var(--qn-sage); font-size: calc(12px * var(--font-scale, 1)); }
 .qna-editor-footer { padding-top: 6px; }
 
-.wechat-app[data-wechat-qna="true"] > .yy-wechat-header { background: #f7f8f2; border-color: #e2e7da; box-shadow: none; color: #3e5149; backdrop-filter: none; }
-.wechat-app[data-wechat-qna="true"] > .yy-wechat-header :is(h1, button) { color: inherit; }
-.wechat-app[data-wechat-qna="true"] > .yy-wechat-header h1 { font-weight: 500; letter-spacing: .12em; }
-.wechat-app[data-wechat-qna="true"] > .yy-wechat-header .yy-header-back svg { stroke-width: 1.6; }
+.wechat-app[data-wechat-qna="true"] > .muguet-wechat-header { background: #f7f8f2; border-color: #e2e7da; box-shadow: none; color: #3e5149; backdrop-filter: none; }
+.wechat-app[data-wechat-qna="true"] > .muguet-wechat-header :is(h1, button) { color: inherit; }
+.wechat-app[data-wechat-qna="true"] > .muguet-wechat-header h1 { font-weight: 500; letter-spacing: .12em; }
+.wechat-app[data-wechat-qna="true"] > .muguet-wechat-header .muguet-header-back svg { stroke-width: 1.6; }
 
 .wechat-app[data-wechat-theme="dark"] .qna-app {
   --qn-paper: #252e29;
@@ -295,7 +295,7 @@
 .wechat-app[data-wechat-theme="dark"] .qna-result-answer-copy p { border-left-color: #6c7d60; }
 .wechat-app[data-wechat-theme="dark"] .qna-result-answer[data-user="true"] .qna-result-answer-copy p { border-left-color: #9a7568; }
 /* The shared dark header uses important background and border rules. */
-:root .wechat-app[data-wechat-theme="dark"][data-wechat-qna="true"] > .yy-wechat-header { background: #1e2521 !important; border-color: #414b40 !important; color: #e0e7dc; }
+:root .wechat-app[data-wechat-theme="dark"][data-wechat-qna="true"] > .muguet-wechat-header { background: #1e2521 !important; border-color: #414b40 !important; color: #e0e7dc; }
 
 @keyframes qna-reveal { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes qna-spin { to { transform: rotate(360deg); } }

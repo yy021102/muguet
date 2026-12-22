@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: yyphone-music
+    name: muguet-music
     runtime: docker
     plan: free
     region: singapore
@@ -11,4 +11,4 @@ services:
     autoDeployTrigger: off
     envVars:
       - key: ALLOWED_ORIGINS
-        value: https://yyphone.pages.dev,https://yy021102.github.io
+        value: https://yy021102.github.io

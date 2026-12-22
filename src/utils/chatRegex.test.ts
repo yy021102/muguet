@@ -50,7 +50,7 @@ test('single rule export includes its prompt and test input, excluding unrelated
   const second = rule({ id: 'two', name: '其他卡片', prompt: '不应打包的提示词', testText: '另一个样例' });
   const source = settings([first, second]);
   const bundle = JSON.parse(JSON.stringify(exportChatRegex(source, 'one')));
-  assert.equal(bundle.format, 'yyphone-chat-regex');
+  assert.equal(bundle.format, 'muguet-chat-regex');
   assert.deepEqual(validateChatRegex(bundle.settings), settings([first]));
   assert.doesNotMatch(JSON.stringify(bundle), /不应打包|另一个样例/);
   assert.deepEqual(exportChatRegex(source).settings, source);

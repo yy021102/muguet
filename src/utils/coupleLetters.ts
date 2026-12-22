@@ -20,7 +20,7 @@ export function generateCoupleLetter(charId: string, useId: string): Promise<str
     const spaceRevision = space.dataRevision || '';
     if (!use || use.owner !== 'user' || use.productId !== 'letter') throw new Error('这张情书券需要由你亲手写信。');
     if (use.fulfilledAt) return use.fulfillmentMessageId!;
-    const chats = readStoredValue('yyphone:wechat-chats', [], (v): v is Record<string, any>[] => Array.isArray(v));
+    const chats = readStoredValue('muguet:wechat-chats', [], (v): v is Record<string, any>[] => Array.isArray(v));
     const chat = chats.find(c => c.id === use.chatId);
     if (!chat || chat.blocked || (chat.activeArchiveId ?? '') !== use.archiveId) throw new Error('请在用券的聊天存档中收取情书。');
     const character = readOfflineContacts().find(c => c.id === charId);

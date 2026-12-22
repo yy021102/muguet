@@ -15,7 +15,7 @@ const values = new Map<string, string>();
 const storage = { getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => values.set(k, v), removeItem: (k: string) => values.delete(k), clear: () => values.clear(), key: (i: number) => [...values.keys()][i] ?? null, get length() { return values.size; } };
 Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: storage, setTimeout, clearTimeout } });
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
-const key = 'yyphone:wechat-chats';
+const key = 'muguet:wechat-chats';
 const photo = (id = 'photo') => ({ id, senderId: 'user', kind: 'image', text: '拍摄的照片', imageUrl: 'data:image/jpeg;base64,AQID', createdAt: '2026-11-01T10:00:00Z' });
 const chat = (id = 'chat'): PromptConversation => ({ id, activeArchiveId: 'one', archiveRevision: 1, type: 'direct', participantIds: ['a'], noteName: '', context: '', messages: [photo()] });
 const api = { endpoint: 'https://vision.invalid/v1', apiKey: 'test', model: 'vision' };

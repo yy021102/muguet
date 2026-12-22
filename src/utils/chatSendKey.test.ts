@@ -21,10 +21,10 @@ test('Enter sends once, while Shift+Enter, IME confirmation, repeat keys and pre
 test('the new option defaults off and old notification/call/keepalive settings survive migration independently', () => {
   assert.equal(readChatRuntimeSettings().autoReplyOnEnter, false);
   const legacy = { keepAlive: true, banners: true, systemNotifications: false, allowIncomingCalls: true };
-  writeStoredValue('yyphone:chat-runtime', legacy);
+  writeStoredValue('muguet:chat-runtime', legacy);
   assert.deepEqual(readChatRuntimeSettings(), { ...legacy, autoReplyOnEnter: false });
-  writeStoredValue('yyphone:chat-runtime', { ...legacy, autoReplyOnEnter: true });
+  writeStoredValue('muguet:chat-runtime', { ...legacy, autoReplyOnEnter: true });
   assert.deepEqual(readChatRuntimeSettings(), { ...legacy, autoReplyOnEnter: true });
-  writeStoredValue('yyphone:chat-runtime', DEFAULT_CHAT_RUNTIME);
+  writeStoredValue('muguet:chat-runtime', DEFAULT_CHAT_RUNTIME);
   assert.deepEqual(readChatRuntimeSettings(), DEFAULT_CHAT_RUNTIME);
 });

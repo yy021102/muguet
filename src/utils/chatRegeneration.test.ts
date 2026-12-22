@@ -21,15 +21,15 @@ interface TestMessage {
 }
 const messages = (): TestMessage[] => [{ id: 'older', senderId: 'a', text: 'OLDER_KEPT', thought: 'OLDER_THOUGHT', createdAt: '2026-11-01T09:00:00Z' }, user, pending, text];
 const chat = (items: any[] = messages()) => ({ id: 'chat', type: 'direct', participantIds: ['a'], noteName: '', context: '', includeLatestThought: true, messages: items });
-beforeEach(async () => { await clearDbStorage(); writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '', worldBooks: [] }]); writeStoredValue('yyphone:wechat-chats', [chat()]); writeAlipayData({ ...emptyAlipayData(), balance: 10 }); });
+beforeEach(async () => { await clearDbStorage(); writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '', worldBooks: [] }]); writeStoredValue('muguet:wechat-chats', [chat()]); writeAlipayData({ ...emptyAlipayData(), balance: 10 }); });
 afterEach(() => mock.restoreAll());
 
 test('an unsettled transfer is replaced with the whole prior batch and is absent from prompt, hidden thought and current history', () => {
-  const before = readStorageString('yyphone:wechat-chats');
+  const before = readStorageString('muguet:wechat-chats');
   assert.deepEqual([...regeneratedReplyIds(messages())], ['old-transfer', 'old-text']);
   const body = JSON.stringify(buildPrompt({ chatId: 'chat', regenerate: true, structuredHistory: true }));
   assert(!body.includes('ABANDONED_')); assert(!body.includes('998.01')); assert(body.includes('OLDER_KEPT')); assert(body.includes(user.text));
-  assert.equal(readStorageString('yyphone:wechat-chats'), before);
+  assert.equal(readStorageString('muguet:wechat-chats'), before);
   assert.equal(canGenerateChatPayment(false, true), true);
   assert(!chatPaymentGenerationInstructions(false, true).includes('不得再次'));
 });
@@ -40,7 +40,7 @@ test('received, returned and legacy payments survive reroll, while the abandoned
     const protectedIds = settledReplyPaymentIds(items); assert(protectedIds.has(pending.id));
     assert.deepEqual([...regeneratedReplyIds(items)], [text.id]);
     const view = regenerationMessages(items); assert.equal(view.length, 2); assert.equal(view[1].thought, undefined);
-    writeStoredValue('yyphone:wechat-chats', [chat(items)]);
+    writeStoredValue('muguet:wechat-chats', [chat(items)]);
     const body = JSON.stringify(buildPrompt({ chatId: 'chat', regenerate: true }));
     assert(body.includes('998.01')); assert(!body.includes(text.text)); assert(!body.includes(pending.thought));
     assert.equal(canGenerateChatPayment(false, true, protectedIds.size), false);
@@ -91,13 +91,13 @@ test('in-flight payment status, amount, removal and group claims changes invalid
 });
 
 test('failed or canceled model calls do not remove pending cards or modify finances', async () => {
-  const before = readStorageString('yyphone:wechat-chats'), finance = readStorageString('yyphone:alipay-data');
+  const before = readStorageString('muguet:wechat-chats'), finance = readStorageString('muguet:alipay-data');
   const prompt = withChatResponseFormat(buildPrompt({ chatId: 'chat', regenerate: true }), chatPaymentGenerationInstructions(false, true));
   const api = { endpoint: 'https://regeneration.invalid/v1', apiKey: 'test', model: 'test' };
   mock.method(globalThis, 'fetch', async () => new Response('offline', { status: 503 }));
   await assert.rejects(requestChatReply(prompt, api, () => {}), /503/);
-  assert.equal(readStorageString('yyphone:wechat-chats'), before); assert.equal(readStorageString('yyphone:alipay-data'), finance);
+  assert.equal(readStorageString('muguet:wechat-chats'), before); assert.equal(readStorageString('muguet:alipay-data'), finance);
   const controller = new AbortController(); controller.abort();
   await assert.rejects(requestChatReply(prompt, api, () => {}, undefined, { signal: controller.signal }), { name: 'AbortError' });
-  assert.equal(readStorageString('yyphone:wechat-chats'), before);
+  assert.equal(readStorageString('muguet:wechat-chats'), before);
 });

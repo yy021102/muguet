@@ -22,7 +22,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { AppHeader } from '../components/AppHeader';
-import { showYyError } from '../components/ErrorDialog';
+import { showMuguetError } from '../components/ErrorDialog';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
 import { requestConfiguredAiText } from '../utils/aiApi';
 import { parseAiJson, parseForumPost } from '../utils/aiResponse';
@@ -183,18 +183,18 @@ const randomHashId = () => Math.random().toString(36).slice(2, 9).toUpperCase();
 const randomNo = () => Math.floor(800000 + Math.random() * 190000);
 
 const FORUM_STORAGE_KEYS = {
-  boards: 'yyphone:forum-boards',
-  posts: 'yyphone:forum-posts',
-  playerProfiles: 'yyphone:forum-player-profiles',
-  playerAccounts: 'yyphone:forum-player-accounts',
-  activePlayerAccounts: 'yyphone:forum-active-player-accounts',
-  themePresets: 'yyphone:forum-theme-presets',
-  activePresetId: 'yyphone:forum-active-preset-id',
-  currentTheme: 'yyphone:forum-current-theme',
-  worldBookIds: 'yyphone:forum-world-book-ids',
-  breakLimitWords: 'yyphone:forum-break-limit-words',
-  chats: 'yyphone:wechat-chats',
-  forwards: 'yyphone:forum-forwards',
+  boards: 'muguet:forum-boards',
+  posts: 'muguet:forum-posts',
+  playerProfiles: 'muguet:forum-player-profiles',
+  playerAccounts: 'muguet:forum-player-accounts',
+  activePlayerAccounts: 'muguet:forum-active-player-accounts',
+  themePresets: 'muguet:forum-theme-presets',
+  activePresetId: 'muguet:forum-active-preset-id',
+  currentTheme: 'muguet:forum-current-theme',
+  worldBookIds: 'muguet:forum-world-book-ids',
+  breakLimitWords: 'muguet:forum-break-limit-words',
+  chats: 'muguet:wechat-chats',
+  forwards: 'muguet:forum-forwards',
 } as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -403,7 +403,7 @@ const loadCharacterNpcs = (contacts: AlipayContact[]): CharacterNpc[] => {
   };
 
   try {
-    const raw = readStorageString('yyphone:character-npcs');
+    const raw = readStorageString('muguet:character-npcs');
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -677,7 +677,7 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
       onSuccess(await compressImage(file));
     } catch (error) {
       console.error('Could not compress forum image.', error);
-      showYyError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
+      showMuguetError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
     }
   };
 
@@ -756,7 +756,7 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
 
   const handleDeleteBoard = (boardId: string) => {
     if (boards.length <= 1) {
-      showYyError('至少需要保留一个论坛板块哦~', '小提示');
+      showMuguetError('至少需要保留一个论坛板块哦~', '小提示');
       return;
     }
     const nextBoards = boards.filter((b) => b.id !== boardId);
@@ -2650,7 +2650,7 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
                           if (isForumThemePreset(data.currentTheme)) setCurrentTheme(data.currentTheme);
                           setShowTopMenu(false);
                         } catch {
-                          showYyError('导入格式有误', '导入失败');
+                          showMuguetError('导入格式有误', '导入失败');
                         }
                       };
                       reader.readAsText(file);

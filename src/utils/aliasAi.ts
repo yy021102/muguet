@@ -14,7 +14,7 @@ const object = (text: string) => {
   if (!row(result)) throw new Error('角色返回格式无效，请重试。'); return result;
 };
 function identityReferences(charId: string) {
-  const chat = aliasRows('yyphone:wechat-chats').find(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId);
+  const chat = aliasRows('muguet:wechat-chats').find(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId);
   const messages = Array.isArray(chat?.messages) ? chat.messages.filter(m => row(m) && m.senderId === 'user' && m.kind !== 'context-note').slice(-30).map(m => String(m.text || '')) : [];
   const memories = readMemories().filter(m => m.charId === charId).sort((a,b) => Number(b.pinned) - Number(a.pinned) || b.importance - a.importance).slice(0,10).map(m => m.content);
   return { messages, memories };
@@ -47,7 +47,7 @@ function guessesUnknownIdentity(reply: string[], name: string): boolean {
 function mainBackground(charId: string, scanMessages?: readonly string[]): string {
   const char = aliasCharacter(charId); if (!char) throw new Error('角色已经不在通讯录中。');
   const user = currentAliasUser();
-  const chat = aliasRows('yyphone:wechat-chats').find(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId);
+  const chat = aliasRows('muguet:wechat-chats').find(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId);
   const history = Array.isArray(chat?.messages) ? chat.messages.filter(m => row(m) && (m.senderId === 'user' || m.senderId === charId) && m.kind !== 'context-note').slice(-30).map(m => `[${m.createdAt}] ${m.senderId === 'user' ? user.name : char.name}：${String(m.text || '').slice(0, 600)}`).join('\n') : '';
   const memories = readMemories().filter(m => m.charId === charId).sort((a,b) => Number(b.pinned) - Number(a.pinned) || b.importance - a.importance).slice(0, 10).map(m => m.content).join('\n');
   return [
@@ -218,7 +218,7 @@ export async function processCharacterAliases() {
   const scheduleKey = JSON.stringify(['schedule', currentAliasUser().id]);
   const initial = readAliasState();
   if (!initial.autoEnabled || Date.now() - (initial.checks[scheduleKey] || 0) < 60 * 60000 || typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-  const chat = aliasRows('yyphone:wechat-chats').filter(c => c.type === 'direct' && c.participantIds?.length === 1 && Array.isArray(c.messages) && c.messages.length && aliasCharacter(c.participantIds[0])).sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).find(c => {
+  const chat = aliasRows('muguet:wechat-chats').filter(c => c.type === 'direct' && c.participantIds?.length === 1 && Array.isArray(c.messages) && c.messages.length && aliasCharacter(c.participantIds[0])).sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).find(c => {
     const state = readAliasState(), charId = c.participantIds[0], key = JSON.stringify([charId, activeMemoryArchive(charId), currentAliasUser().id]);
     return Date.now() - (state.checks[key] || 0) >= 24 * 60 * 60000 && !visibleAliasThreads(state).some(t => t.charId === charId && t.characterAccountId !== 'main' && t.status !== 'rejected');
   });

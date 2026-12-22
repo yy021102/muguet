@@ -2,8 +2,8 @@ import { readStorageString, readStoredValue, writeStoredValue } from './localSto
 import { setStorageItemsAtomically } from './dbStorage';
 import { readAnthologyUser } from './anthologyUser';
 
-export const ANTHOLOGY_KEY = 'yyphone:anthology';
-export const ANTHOLOGY_DRAFT_KEY = 'yyphone:anthology-draft';
+export const ANTHOLOGY_KEY = 'muguet:anthology';
+export const ANTHOLOGY_DRAFT_KEY = 'muguet:anthology-draft';
 export const ANTHOLOGY_GENRES = [
   { id: 'lyrical', label: '抒情散文', hint: '从景物与日常细节生发情绪，情感有来处，避免空泛的美。' },
   { id: 'narrative', label: '叙事散文', hint: '写人、记事、日常见闻，以具体细节和白描见意味，不虚构作者的重要人生经历。' },

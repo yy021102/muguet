@@ -18,7 +18,7 @@ const user: RecallMessage = { id: 'user-message', senderId: 'user', kind: 'text'
 const char: RecallMessage = { id: 'char-message', senderId: 'a', kind: 'text', text: 'CHAR_PRIVATE_SENTINEL', createdAt: '2026-11-12T12:01:00Z' };
 function seed(messages: RecallMessage[], type = 'direct') {
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '甲', persona: '自然', worldBooks: [] }, { id: 'b', name: '乙', persona: '', worldBooks: [] }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat', type, participantIds: type === 'direct' ? ['a'] : ['a', 'b'], noteName: '', context: '', blocked: false, avatars: {}, messages }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat', type, participantIds: type === 'direct' ? ['a'] : ['a', 'b'], noteName: '', context: '', blocked: false, avatars: {}, messages }]);
 }
 test('withdrawal makes one persisted seen decision per member, retains a private snapshot and clears public payloads', () => {
   const message = { ...user, imageUrl: 'data:image/png;base64,SECRET', thought: 'PRIVATE_THOUGHT', replyTo: { id: 'q', text: 'QUOTE' } };
@@ -103,7 +103,7 @@ test('diary history-only context retains recalled messages once in history witho
 });
 
 test('actual icity requests keep recalls in dated background, never in the current user task', async () => {
-  writeStoredValue('yyphone:api-presets', [{ id:'test',name:'test',endpoint:'https://test.invalid/v1',apiKey:'test',model:'test' }]);
+  writeStoredValue('muguet:api-presets', [{ id:'test',name:'test',endpoint:'https://test.invalid/v1',apiKey:'test',model:'test' }]);
   const requests: Array<{messages:Array<{role:string;content:string}>}> = [];
   mock.method(globalThis,'fetch',async(_url:unknown,init?:RequestInit) => {
     requests.push(JSON.parse(String(init?.body)));
@@ -137,10 +137,10 @@ test('proactive time gap ignores recent system notes; disabling time awareness o
 test('proactive contact inherits role schedules and only authorized user calendar entries', () => {
   seed([char]); const now = new Date(), date = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const calendar = { entries: [{id:'plan',kind:'schedule',date,title:'USER_CALENDAR_SENTINEL'}], visibleCharacterIds:['a'], scheduleCharacterIds:['a'], schedules:[{id:'a-plan',charId:'a',date,text:'OWN_SCHEDULE_SENTINEL'},{id:'b-plan',charId:'b',date,text:'OTHER_SCHEDULE_SECRET'}] };
-  writeStoredValue('yyphone:calendar-data',calendar);
+  writeStoredValue('muguet:calendar-data',calendar);
   const prompt = JSON.stringify(buildPrompt({chatId:'chat',proactive:true}));
   assert.match(prompt,/USER_CALENDAR_SENTINEL/);assert.match(prompt,/OWN_SCHEDULE_SENTINEL/);assert.doesNotMatch(prompt,/OTHER_SCHEDULE_SECRET/);
-  writeStoredValue('yyphone:calendar-data',{...calendar,visibleCharacterIds:[]});
+  writeStoredValue('muguet:calendar-data',{...calendar,visibleCharacterIds:[]});
   const privateCalendar = JSON.stringify(buildPrompt({chatId:'chat',proactive:true}));
   assert.doesNotMatch(privateCalendar,/USER_CALENDAR_SENTINEL/);assert.match(privateCalendar,/OWN_SCHEDULE_SENTINEL/);
 });

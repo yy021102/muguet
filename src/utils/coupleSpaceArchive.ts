@@ -6,7 +6,7 @@ import { readStorageString } from './localStorage';
 import { CHARACTER_CONTEXT_STORAGE_KEY, type CharacterContextEvent } from './characterContext';
 import { activeMemoryArchive, guardMemoryArchive } from './memoryArchives';
 
-const CHATS = 'yyphone:wechat-chats', CONTACTS = 'pocketos:wechat-contacts';
+const CHATS = 'muguet:wechat-chats', CONTACTS = 'pocketos:wechat-contacts';
 type Row = Record<string, any>;
 const row = (v: unknown): v is Row => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): v is string => typeof v === 'string';
@@ -20,7 +20,7 @@ const image = (v: unknown): v is string => text(v) && (!v || /^(https?:\/\/|data
 const emptyWallet = (): CoupleWallet => ({ awards: [], purchases: [], uses: [] });
 
 export interface CoupleSpaceBackup {
-  type: 'yyphone.couple-space'; version: 1; exportedAt: string;
+  type: 'muguet.couple-space'; version: 1; exportedAt: string;
   character: { id: string; name: string }; space: CharacterCoupleSpace; wallet: CoupleWallet;
 }
 export interface ParsedCoupleSpaceBackup { sourceCharId: string; sourceName: string; space: CharacterCoupleSpace; wallet?: CoupleWallet }
@@ -77,20 +77,20 @@ function requireCharacter(charId: string) {
   if (!character) throw new Error('角色已不存在，未改动空间数据。');
   return character;
 }
-function notify() { window.dispatchEvent(new Event(COUPLE_REWARDS_EVENT)); window.dispatchEvent(new Event('yyphone:blocked-interactions')); }
+function notify() { window.dispatchEvent(new Event(COUPLE_REWARDS_EVENT)); window.dispatchEvent(new Event('muguet:blocked-interactions')); }
 const bumpChats = (chats: Row[], charId: string, revision: string) => chats.map(c => c.type === 'direct' && c.participantIds?.length === 1 && c.participantIds[0] === charId ? { ...c, coupleCouponRevision: revision } : c);
 
 export async function exportCoupleSpace(charId: string): Promise<CoupleSpaceBackup> {
   await settleCouplePoints();
   return withCoupleDataWrite(async () => {
     const character = requireCharacter(charId), space = storedObject(COUPLE_SPACES_STORAGE_KEY)[charId] || createEmptyCoupleSpace(charId);
-    return { type: 'yyphone.couple-space', version: 1, exportedAt: new Date().toISOString(), character: { id: charId, name: character.name }, space: parseSpace(space, charId), wallet: parseWallet(readCoupleWallets()[charId] || emptyWallet()) };
+    return { type: 'muguet.couple-space', version: 1, exportedAt: new Date().toISOString(), character: { id: charId, name: character.name }, space: parseSpace(space, charId), wallet: parseWallet(readCoupleWallets()[charId] || emptyWallet()) };
   });
 }
 export function parseCoupleSpaceBackup(contents: string, targetCharId: string): ParsedCoupleSpaceBackup {
   let raw: unknown; try { raw = JSON.parse(contents); } catch { throw new Error('文件不是有效的 JSON 备份。'); }
   if (!row(raw)) throw new Error('找不到情侣空间数据。');
-  if (raw.type === 'yyphone.couple-space') {
+  if (raw.type === 'muguet.couple-space') {
     if (raw.version !== 1 || !row(raw.character) || !strings(raw.character, ['id', 'name']) || !row(raw.space) || raw.space.charId !== raw.character.id) throw new Error('不支持这份备份的格式或版本。');
     if (raw.character.id !== targetCharId) throw new Error(`这份备份属于「${raw.character.name}」，请先切换到对应角色再导入。`);
     return { sourceCharId: raw.character.id, sourceName: raw.character.name, space: parseSpace(raw.space, targetCharId), wallet: parseWallet(raw.wallet) };

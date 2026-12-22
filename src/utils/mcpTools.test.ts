@@ -459,7 +459,7 @@ test('relay preserves MCP sessions and distinguishes relay authentication failur
     return json({ id: r.id, result: r.method === 'initialize' ? { protocolVersion: '2025-06-18' } : { tools: [] } }, { 'Mcp-Session-Id': 'relay-session' });
   });
   assert.deepEqual(await listMcpTools(tool, relay), []); assert.deepEqual(methods, ['initialize', 'notifications/initialized', 'tools/list', 'DELETE']);
-  mock.restoreAll(); mock.method(globalThis, 'fetch', async () => new Response('', { status: 401, headers: { 'X-YYphone-Relay-Error': '1' } }));
+  mock.restoreAll(); mock.method(globalThis, 'fetch', async () => new Response('', { status: 401, headers: { 'X-Muguet-Relay-Error': '1' } }));
   await assert.rejects(listMcpTools(tool, relay), /中转认证失败/);
   mock.restoreAll(); mock.method(globalThis, 'fetch', async () => new Response('', { status: 401 }));
   await assert.rejects(listMcpTools(tool, relay), /MCP认证失败/);

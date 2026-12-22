@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getAllCachedStorageItems, initializeDbStorage } from '../utils/dbStorage';
 import { readStoredValue, writeStoredValue } from '../utils/localStorage';
 import { downloadGithubBackup, listGithubBackups, uploadGithubBackup, type GithubBackupConfig } from '../utils/githubBackup';
-const CONFIG_KEY = 'yyphone:github-backup-config';
+const CONFIG_KEY = 'muguet:github-backup-config';
 export function GithubBackup({ onRestore }: { onRestore: (file: File) => Promise<void> }) {
   const [config, setConfig] = useState(() => readStoredValue<GithubBackupConfig>(CONFIG_KEY, { owner: '', repo: '', branch: 'main' }, (v): v is GithubBackupConfig => !!v && typeof v === 'object' && ['owner', 'repo', 'branch'].every(k => typeof (v as Record<string, unknown>)[k] === 'string')));
   const [token, setToken] = useState(''), [password, setPassword] = useState(''), [files, setFiles] = useState<string[]>([]), [selected, setSelected] = useState('');
@@ -21,7 +21,7 @@ export function GithubBackup({ onRestore }: { onRestore: (file: File) => Promise
       <label className="block text-[11px]">备份密码<input className={field} type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></label>
       <div className="flex gap-2"><button className={field} onClick={() => void run(refresh)}>连接并刷新</button><button className={field} onClick={() => void run(async () => {
         if (!window.confirm('上传整机加密备份到此私人仓库？同一天已有备份会被更新，请确认今天使用的是同一个备份密码。')) return;
-        await initializeDbStorage(); const name = await uploadGithubBackup(config, token, { format: 'yyphone-backup', version: 1, exportedAt: new Date().toISOString(), data: getAllCachedStorageItems() }, password);
+        await initializeDbStorage(); const name = await uploadGithubBackup(config, token, { format: 'muguet-backup', version: 1, exportedAt: new Date().toISOString(), data: getAllCachedStorageItems() }, password);
         setMessage(`已备份：${name}`); setFiles(old => [...new Set([name, ...old])].sort().reverse()); setSelected(name);
       })}>备份到 GitHub</button></div>
       {files.length > 0 && <><select aria-label="云端备份文件" className={field} value={selected} onChange={e => setSelected(e.target.value)}>{files.map(name => <option key={name}>{name}</option>)}</select><button className={field} onClick={() => void run(async () => {

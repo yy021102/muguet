@@ -1,10 +1,10 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { upsertContextNote } from './chatNotes';
 
-export const POMODORO_RUNTIME_KEY = 'yyphone:pomodoro-active-timer';
-export const POMODORO_TASKS_KEY = 'yyphone:pomodoro-tasks';
-export const POMODORO_RECORDS_KEY = 'yyphone:pomodoro-records';
-export const POMODORO_GREENHOUSE_KEY = 'yyphone:pomodoro-greenhouse';
+export const POMODORO_RUNTIME_KEY = 'muguet:pomodoro-active-timer';
+export const POMODORO_TASKS_KEY = 'muguet:pomodoro-tasks';
+export const POMODORO_RECORDS_KEY = 'muguet:pomodoro-records';
+export const POMODORO_GREENHOUSE_KEY = 'muguet:pomodoro-greenhouse';
 
 export interface PomodoroTimerSnapshot {
   phase: 'focus' | 'rest';
@@ -90,7 +90,7 @@ const localDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const announceRuntimeChange = (snapshot: PomodoroTimerSnapshot, completedFocus: boolean) => {
-  window.dispatchEvent(new CustomEvent('yyphone:pomodoro-runtime', {
+  window.dispatchEvent(new CustomEvent('muguet:pomodoro-runtime', {
     detail: { snapshot, completedFocus },
   }));
 };

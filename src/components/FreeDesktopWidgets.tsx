@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Camera, Heart, Image as ImageIcon, Mail, MapPin, Package } from 'lucide-react';
+import { ArrowUpRight, Camera, Heart, Image as ImageIcon, MapPin } from 'lucide-react';
 import type { UserProfile } from '../types';
 import { GLASS_DISC_APPEARANCE, type DesktopWidgetItem } from '../utils/freeDesktop';
 import { CalendarWidget } from './CalendarWidget';
@@ -7,6 +7,8 @@ import { ListenTogetherWidget } from './ListenTogetherWidget';
 import { readStoredValue } from '../utils/localStorage';
 import { frameGradient } from '../utils/avatarFrame';
 import { BatteryRing, TemplateBow, TemplateCloud, TemplateHeart } from './DesktopTemplateArt';
+import { isDecorativeTemplate } from '../utils/freeDesktop';
+import { DecorativeWidget } from './DecorativeWidget';
 
 export interface DesktopCharacter { id: string; name: string; avatarUrl: string }
 export function readDesktopCharacters(): DesktopCharacter[] {
@@ -20,9 +22,9 @@ export function desktopDateDistance(date: string, now: Date): number | null {
   if (!date) return null;
   return Math.round((new Date(`${date}T00:00:00Z`).getTime() - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
 }
-export function FreeDesktopWidget({ widget, profile, characters, onCalendar, onMusic, onProfile, onNotes, onInventory, musicPortal }: {
+export function FreeDesktopWidget({ widget, profile, characters, onCalendar, onMusic, onProfile, musicPortal }: {
   widget: DesktopWidgetItem; profile: UserProfile; characters: DesktopCharacter[];
-  onCalendar: () => void; onMusic?: () => void; onProfile: () => void; onNotes: () => void; onInventory: () => void; musicPortal?: HTMLElement;
+  onCalendar: () => void; onMusic?: () => void; onProfile: () => void;   musicPortal?: HTMLElement;
 }) {
   const { settings, widgetType } = widget;
   const [now, setNow] = useState(() => new Date()), [photoIndex, setPhotoIndex] = useState(0);
@@ -33,28 +35,29 @@ export function FreeDesktopWidget({ widget, profile, characters, onCalendar, onM
   }, [widgetType]);
   useEffect(() => {
     setPhotoIndex(0);
-    if (widgetType !== 'photo' || settings.images.length < 2) return;
+    if (isDecorativeTemplate(settings.template) || widgetType !== 'photo' || settings.images.length < 2) return;
     const timer = window.setInterval(() => setPhotoIndex(index => (index + 1) % settings.images.length), settings.interval * 1000);
     return () => window.clearInterval(timer);
-  }, [widgetType, settings.images, settings.interval]);
+  }, [widgetType, settings.images, settings.interval, settings.template]);
   const avatar = (url: string, name: string) => <span className="free-person-avatar">{url ? <img src={url} alt={name} draggable={false}/> : name.slice(0, 1)}</span>;
   const photo = settings.images.length ? settings.images[photoIndex % settings.images.length] : undefined;
-  if (widgetType === 'calendar') return <div className="free-widget-live"><CalendarWidget onOpen={onCalendar} backgroundImage={settings.backgroundImage}/></div>;
+  if (isDecorativeTemplate(settings.template)) return <DecorativeWidget settings={settings}/>;
+  if (widgetType === 'calendar') return <div className="free-widget-live"><CalendarWidget onOpen={onCalendar} backgroundImage={settings.backgroundImage} longPressEditing={false}/></div>;
   if (widgetType === 'music') return <div className="free-widget-live"><ListenTogetherWidget onOpen={onMusic} modalContainer={musicPortal} backgroundImage={settings.backgroundImage}
-    variant={settings.template === 'vinyl' || settings.template === 'disc' ? settings.template : undefined} artwork={settings.images[0]} title={settings.title} note={settings.text}
+    variant={settings.template === 'vinyl' || settings.template === 'disc' ? settings.template : 'glass'} artwork={settings.images[0]} title={settings.title} note={settings.text} longPressEditing={false}
     vinylColor={settings.vinylColor ?? (settings.template === 'disc' ? GLASS_DISC_APPEARANCE.color : undefined)}
     vinylOpacity={settings.vinylOpacity ?? (settings.template === 'disc' ? GLASS_DISC_APPEARANCE.opacity : undefined)}/></div>;
   if (widgetType === 'profile') return <div className="free-profile-widget">
     {!settings.backgroundImage && profile.coverImageUrl && <img className="free-profile-cover" src={profile.coverImageUrl} alt="" draggable={false}/>}
-    <button type="button" className="free-profile-content" onClick={onProfile} aria-label="编辑个人资料">
-      <span className="free-profile-heading"><small>YYphone</small><ArrowUpRight size={14}/></span>
+    <button type="button" className="free-profile-content" onClick={event => { if (event.detail === 0) onProfile(); }} aria-label="编辑个人资料">
+      <span className="free-profile-heading"><small>Muguet</small><ArrowUpRight size={14}/></span>
       <span className="free-profile-identity"><span className="free-profile-avatar" style={profile.avatarFrame?.enabled ? { background: frameGradient(profile.avatarFrame), padding: profile.avatarFrame.width } : undefined}>
         {avatar(profile.avatarUrl ?? '', profile.name)}
       </span><span className="free-profile-copy"><strong>{profile.name}</strong><small>@{profile.handle.replace(/^@/, '')}</small></span></span>
       {profile.signature && <span className="free-profile-signature">{profile.signature}</span>}
     </button>
     <div className="free-profile-footer"><span className="free-profile-meta">{profile.location && <span><MapPin size={11}/>{profile.location}</span>}{profile.mood && <span><Heart size={11}/>{profile.mood}</span>}</span>
-      <span className="free-profile-actions"><button type="button" aria-label="小纸条" onClick={onNotes}><Mail size={13}/><span>纸条</span></button><button type="button" aria-label="物品" onClick={onInventory}><Package size={13}/><span>物品</span></button></span>
+
     </div>
   </div>;
   if (widgetType === 'clock' && settings.template === 'capsule') return <div className="free-capsule-widget"

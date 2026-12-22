@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { CharacterNpc, readCharacterNpcs } from './characterNpcs';
 
-export const MOMENTS_STORAGE_KEY = 'yyphone:wechat-moments';
-export const MOMENTS_COVER_STORAGE_KEY = 'yyphone:wechat-moments-cover';
+export const MOMENTS_STORAGE_KEY = 'muguet:wechat-moments';
+export const MOMENTS_COVER_STORAGE_KEY = 'muguet:wechat-moments-cover';
 export const MOMENT_USER_ID = 'user';
-const CHATS_STORAGE_KEY = 'yyphone:wechat-chats';
+const CHATS_STORAGE_KEY = 'muguet:wechat-chats';
 
 export type MomentAuthorType = 'user' | 'char' | 'npc';
 

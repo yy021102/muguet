@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { showYyError } from './ErrorDialog';
+import { showMuguetError } from './ErrorDialog';
 import { JournalRegenerator } from './JournalRegenerator';
 import { JournalSummaryText } from './JournalSummaryText';
 import { JOURNAL_LEVEL_LABEL, readJournalSettings } from '../utils/journalData';
@@ -28,7 +28,7 @@ export const GroupJournalPanel = ({ chatId }: { chatId: string }) => {
       action();
       refresh((value) => value + 1);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '群聊流水账操作失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '群聊流水账操作失败');
     }
   };
   const run = async (compressOnly = false) => {
@@ -41,7 +41,7 @@ export const GroupJournalPanel = ({ chatId }: { chatId: string }) => {
         ? `新增 ${result.created} 篇，压缩合并 ${result.merged} 次`
         : compressOnly ? '还不需要压缩合并' : '没有足够的新消息可整理（至少 10 条）');
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '整理群聊流水账失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '整理群聊流水账失败');
     } finally {
       setBusy(false);
       refresh((value) => value + 1);
@@ -82,7 +82,7 @@ export const GroupJournalPanel = ({ chatId }: { chatId: string }) => {
         const created = await regenerateGroupJournal(chatId, range);
         setMessage(`已重新生成 ${created} 篇，可在下方编辑`);
       } catch (error) {
-        showYyError(error instanceof Error ? error.message : String(error), '重新生成群聊流水账失败');
+        showMuguetError(error instanceof Error ? error.message : String(error), '重新生成群聊流水账失败');
       } finally { setBusy(false); refresh((value) => value + 1); }
     }} />
     {message && <p role="status" className="text-[10px] text-sky-600">{message}</p>}

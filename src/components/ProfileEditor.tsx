@@ -129,12 +129,12 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
           />
         </label>
         <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-          个性签名
+          资料卡文字
           <textarea
             value={draft.signature}
             onChange={(event) => updateField('signature', event.target.value)}
-            maxLength={200}
-            rows={2}
+            maxLength={800}
+            rows={5}
             className="mt-1 w-full resize-y bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none"
           />
         </label>

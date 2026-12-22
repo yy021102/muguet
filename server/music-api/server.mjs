@@ -29,7 +29,7 @@ export function createMusicHandler(api, { allowedOrigins = [], allowNoOrigin = f
     }
     const send = (status, body) => { if (!res.writableEnded) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); } };
     const pathname = new URL(req.url, 'http://localhost').pathname;
-    if (pathname === '/health' && req.method === 'GET') return send(200, { code: 200, service: 'yyphone-music' });
+    if (pathname === '/health' && req.method === 'GET') return send(200, { code: 200, service: 'muguet-music' });
     if (!allowed) return send(403, { code: 403, message: '来源未获允许，请配置 ALLOWED_ORIGINS。' });
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     if (!routes[pathname]) return send(404, { code: 404 });

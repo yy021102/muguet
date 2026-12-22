@@ -1,11 +1,10 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
-import { forgetPaperMemories } from './paperNotes';
 
-const CHATS_KEY = 'yyphone:wechat-chats';
-const RECORD_KEYS = ['yyphone:memory-items', 'yyphone:memory-journal', 'yyphone:memory-growth'];
+const CHATS_KEY = 'muguet:wechat-chats';
+const RECORD_KEYS = ['muguet:memory-items', 'muguet:memory-journal', 'muguet:memory-growth'];
 const CURSOR_SETTINGS = [
-  ['yyphone:memory-settings', 'cursors'],
-  ['yyphone:memory-journal-settings', 'journalCursors'],
+  ['muguet:memory-settings', 'cursors'],
+  ['muguet:memory-journal-settings', 'journalCursors'],
 ] as const;
 
 interface ArchiveChat {
@@ -130,16 +129,15 @@ export const guardMemoryArchive = (charId: string) => {
 
 export const deleteMemoryArchive = (charId: string, archiveId: string) => {
   const scope = chatArchiveKey(charId, archiveId);
-  forgetPaperMemories({ archiveKey: scope });
-  const aliases = readStoredValue('yyphone:alias-accounts', null, (value): value is Record<string, unknown> | null => value === null || isRecord(value));
+  const aliases = readStoredValue('muguet:alias-accounts', null, (value): value is Record<string, unknown> | null => value === null || isRecord(value));
   if (aliases && Array.isArray(aliases.threads) && aliases.threads.every(isRecord) && isRecord(aliases.checks)) {
     const threads = aliases.threads.filter(thread => thread.charId !== charId || thread.archiveKey !== scope);
     const checks = Object.fromEntries(Object.entries(aliases.checks).filter(([key]) => {
       try { const tuple = JSON.parse(key); return !Array.isArray(tuple) || tuple[0] !== charId || tuple[1] !== scope; } catch { return true; }
     }));
     if (threads.length !== aliases.threads.length || Object.keys(checks).length !== Object.keys(aliases.checks).length) {
-      writeStoredValue('yyphone:alias-accounts', { ...aliases, threads, checks });
-      if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('yyphone:alias-accounts'));
+      writeStoredValue('muguet:alias-accounts', { ...aliases, threads, checks });
+      if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('muguet:alias-accounts'));
     }
   }
   const removedIds = new Set<string>();
@@ -159,14 +157,13 @@ export const deleteMemoryArchive = (charId: string, archiveId: string) => {
     delete cursors[scope];
     writeStoredValue(key, { ...settings, [field]: cursors });
   }
-  const embeddings = readStoredValue('yyphone:memory-embeddings', {}, isRecord);
+  const embeddings = readStoredValue('muguet:memory-embeddings', {}, isRecord);
   for (const id of removedIds) delete embeddings[id];
-  writeStoredValue('yyphone:memory-embeddings', embeddings);
+  writeStoredValue('muguet:memory-embeddings', embeddings);
   invalidateMemoryArchive(charId);
 };
 
 export const deleteCharacterMemoryArchives = (charId: string) => {
-  forgetPaperMemories({ charId });
   prepareMemoryArchiveSwitch();
   const scopes = new Set<string>([activeMemoryArchive(charId)]);
   for (const key of RECORD_KEYS) {

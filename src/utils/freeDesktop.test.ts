@@ -12,10 +12,10 @@ const assertComplete = (layout: FreeDesktopLayout) => {
   assert.ok(isFreeDesktopLayout(layout));
   assert.deepEqual(appIds(layout), ALL_APPS.map(app => app.id).sort());
 };
-test('default free desktop has two collision-free pages, eight main apps, six second-page apps and the requested shared dock', () => {
+test('default free desktop has two collision-free pages and preserves the remaining apps and shared dock', () => {
   const layout = defaultFreeDesktopLayout();
   assertComplete(layout);
-  assert.deepEqual(layout.dock, ['settings', 'customizer', 'memory', 'wechat']);
+  assert.deepEqual(layout.dock, ['settings', 'customizer', 'world_book', 'tutorial']);
   assert.equal(layout.pages[0].filter(item => item.kind === 'widget').length, 3);
 });
 test('all eight widget types can be added repeatedly, resized and removed without deleting apps or changing the source layout', () => {
@@ -33,25 +33,25 @@ test('all eight widget types can be added repeatedly, resized and removed withou
 });
 test('same-page and cross-page app swaps preserve every app exactly once', () => {
   let layout = defaultFreeDesktopLayout();
-  layout = moveDesktopItem(layout, 'app:world_book', { zone: 'page', page: 0, x: 1, y: 4 });
+  layout = moveDesktopItem(layout, 'app:wechat', { zone: 'page', page: 0, x: 1, y: 4 });
   assertComplete(layout);
-  assert.ok(layout.pages[0].some(item => item.id === 'app:phone_explorer' && item.x === 0 && item.y === 4));
-  layout = moveDesktopItem(layout, 'app:world_book', { zone: 'page', page: 1, x: 0, y: 0 });
+  assert.ok(layout.pages[0].some(item => item.id === 'app:offline_mode' && item.x === 0 && item.y === 4));
+  layout = moveDesktopItem(layout, 'app:wechat', { zone: 'page', page: 1, x: 0, y: 0 });
   assertComplete(layout);
-  assert.ok(layout.pages[0].some(item => item.id === 'app:text-adventure'));
-  assert.ok(layout.pages[1].some(item => item.id === 'app:world_book'));
+  assert.ok(layout.pages[0].some(item => item.id === 'app:phone_explorer'));
+  assert.ok(layout.pages[1].some(item => item.id === 'app:wechat'));
 });
 test('a full dock swaps the displaced app back into the source cell; dock ordering and dragging out preserve app identities', () => {
-  let layout = moveDesktopItem(defaultFreeDesktopLayout(), 'app:world_book', { zone: 'dock', index: 3 });
+  let layout = moveDesktopItem(defaultFreeDesktopLayout(), 'app:wechat', { zone: 'dock', index: 3 });
   assertComplete(layout);
-  assert.equal(layout.dock[3], 'world_book');
-  assert.ok(layout.pages[0].some(item => item.id === 'app:wechat' && item.kind === 'app' && item.appId === 'wechat' && item.x === 0 && item.y === 4));
-  layout = moveDesktopItem(layout, 'app:world_book', { zone: 'dock', index: 0 });
-  assert.equal(layout.dock[0], 'world_book');
-  layout = moveDesktopItem(layout, 'app:world_book', { zone: 'page', page: 1, x: 3, y: 3 });
+  assert.equal(layout.dock[3], 'wechat');
+  assert.ok(layout.pages[0].some(item => item.id === 'app:tutorial' && item.kind === 'app' && item.appId === 'tutorial' && item.x === 0 && item.y === 4));
+  layout = moveDesktopItem(layout, 'app:wechat', { zone: 'dock', index: 0 });
+  assert.equal(layout.dock[0], 'wechat');
+  layout = moveDesktopItem(layout, 'app:wechat', { zone: 'page', page: 1, x: 3, y: 3 });
   assert.equal(layout.dock.length, 3);
   assertComplete(layout);
-  layout = moveDesktopItem(layout, 'app:world_book', { zone: 'dock', index: 3 });
+  layout = moveDesktopItem(layout, 'app:wechat', { zone: 'dock', index: 3 });
   assertComplete(layout);
 });
 test('widgets reflow neighbors without collisions and cannot enter the dock', () => {
@@ -67,7 +67,7 @@ test('import validation rejects collisions, duplicate apps, invalid geometry/set
   const roundTrip: unknown = JSON.parse(JSON.stringify(layout));
   assert.ok(isFreeDesktopLayout(roundTrip));
   const duplicate = structuredClone(layout);
-  duplicate.dock[0] = 'wechat';
+  duplicate.dock[0] = 'customizer';
   assert.equal(isFreeDesktopLayout(duplicate), false);
   const collision = structuredClone(layout);
   collision.pages[1][1].x = 0;
@@ -78,7 +78,7 @@ test('import validation rejects collisions, duplicate apps, invalid geometry/set
     assert.equal(isFreeDesktopLayout(invalid), false);
   }
   const incomplete = structuredClone(layout);
-  incomplete.pages[1] = incomplete.pages[1].filter(item => item.id !== 'app:kitchen');
+  incomplete.pages[1] = incomplete.pages[1].filter(item => item.id !== 'app:phone_explorer');
   assert.ok(isFreeDesktopLayout(incomplete));
   assertComplete(completeFreeDesktopLayout(incomplete));
 });

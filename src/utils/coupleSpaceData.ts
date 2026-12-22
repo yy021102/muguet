@@ -8,8 +8,8 @@ import { readStorageString, readStoredValue, writeStorageString, writeStoredValu
 import { readSetting, SETTINGS_KEYS } from './settings';
 import { readDirectMessages } from './journalData';
 
-export const COUPLE_SPACES_STORAGE_KEY = 'yyphone:couple-spaces';
-const CHATS_STORAGE_KEY = 'yyphone:wechat-chats';
+export const COUPLE_SPACES_STORAGE_KEY = 'muguet:couple-spaces';
+const CHATS_STORAGE_KEY = 'muguet:wechat-chats';
 const CONTACTS_STORAGE_KEY = 'pocketos:wechat-contacts';
 
 export type CoupleInviteStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';

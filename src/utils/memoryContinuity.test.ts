@@ -24,8 +24,8 @@ const response = (memories: unknown[]) => Response.json({ choices: [{ message: {
 beforeEach(async () => {
   await clearDbStorage();
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '尊重对方，有自己的想法' }]);
-  writeStoredValue('yyphone:api-presets', [{ id: 'api', name: 'api', endpoint: 'https://memory.invalid/v1', apiKey: 'test', model: 'test' }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', messages: [
+  writeStoredValue('muguet:api-presets', [{ id: 'api', name: 'api', endpoint: 'https://memory.invalid/v1', apiKey: 'test', model: 'test' }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', messages: [
     { id: 'new-coffee', senderId: 'user', text: '最近喝咖啡会不舒服，我暂时不喝咖啡了', createdAt: '2026-10-31T10:00:00Z' },
   ] }]);
 });
@@ -68,8 +68,8 @@ test('one extraction finds an older relevant entry, updates its text and retains
   const old = item('coffee', '玩家喜欢每天喝咖啡');
   writeMemories([old, ...Array.from({ length: 75 }, (_, i) => item(`other-${i}`, `一起讨论项目编号${i}`, { updatedAt: '2026-10-30T10:00:00Z' }))]);
   writeEmbeddings({ coffee: { m: 'old-model', v: [1, 0] } });
-  writeStoredValue('yyphone:memory-journal', [{ id: 'journal', charId: 'a', content: '旧的流水账照常保留' }]);
-  const journal = readStorageString('yyphone:memory-journal');let calls = 0;
+  writeStoredValue('muguet:memory-journal', [{ id: 'journal', charId: 'a', content: '旧的流水账照常保留' }]);
+  const journal = readStorageString('muguet:memory-journal');let calls = 0;
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     calls++;const payload = JSON.parse(String(init?.body));
     assert.match(payload.messages.at(-1).content, /id:coffee；可更新/);
@@ -83,7 +83,7 @@ test('one extraction finds an older relevant entry, updates its text and retains
   const latest = readMemories().find(m => m.id === 'coffee')!;
   assert.match(latest.content, /暂时不喝/);assert.equal(latest.createdAt, old.createdAt);
   assert.deepEqual(latest.revisions, [{ content: old.content, updatedAt: old.updatedAt }]);
-  assert.equal(readEmbeddings().coffee, undefined);assert.equal(readStorageString('yyphone:memory-journal'), journal);
+  assert.equal(readEmbeddings().coffee, undefined);assert.equal(readStorageString('muguet:memory-journal'), journal);
   const prompt = await buildMemoryInjection(['a'], 'direct', '咖啡', () => '林渡', { localOnly: true });assert.match(prompt.text, /暂时不喝/);
 });
 
@@ -129,12 +129,12 @@ test('a successful replacement vector represents the updated text; late old embe
 test('archive changes while embedding cancel updates, and exported/imported entries preserve their update history', async () => {
   const old = item('coffee', '玩家喜欢咖啡');writeMemories([old]);
   mock.method(globalThis, 'fetch', async () => {
-    writeStoredValue('yyphone:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'two', messages: [] }]);
+    writeStoredValue('muguet:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'two', messages: [] }]);
     return Response.json({ data: [{ index: 0, embedding: [1, 0] }] });
   });
   await assert.rejects(addMemoryCandidates('a', [update(old, '新情况')], 'chat', { ...DEFAULT_MEMORY_SETTINGS, embedding: { endpoint: 'https://embed.invalid', apiKey: 'test', model: 'same' } }), /存档已切换/);
   assert.deepEqual(readMemories(), []);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', messages: [] }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', messages: [] }]);
   assert.equal(readMemories()[0].content, old.content);mock.restoreAll();
   await addMemoryCandidates('a', [update(old, '玩家以前喜欢咖啡，现在暂时不喝')], 'chat', DEFAULT_MEMORY_SETTINGS);
   const exported = exportMemories('a');writeMemories([]);importMemories(exported, 'a', ['a']);

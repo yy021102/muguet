@@ -4,7 +4,7 @@ export interface Game2048State {
   status: 'playing' | 'won' | 'over' | 'ended'; startedAt: string; endedAt?: string;
 }
 export interface Saved2048 { version: 1; game: Game2048State; best: number }
-export const GAME_2048_KEY = 'yyphone:game-2048';
+export const GAME_2048_KEY = 'muguet:game-2048';
 export function isGame2048(value: unknown): value is Game2048State {
   const game = value as Game2048State;
   return !!game && typeof game.id === 'string' && !!game.id && Array.isArray(game.board) && game.board.length === 16 &&

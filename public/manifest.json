@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "muguet",
-  "short_name": "muguet",
-  "description": "muguet",
+  "name": "铃兰机 · Muguet",
+  "short_name": "铃兰机",
+  "description": "铃兰机，你的随身小世界。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

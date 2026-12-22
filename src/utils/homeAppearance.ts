@@ -2,9 +2,9 @@ import { HomeAppearance, UserProfile, WidgetAppearance } from '../types';
 import { readWidgetAppearance } from './widgetAppearance';
 import { sameAppearance } from './appearanceName';
 
-export const CALENDAR_APPEARANCE_KEY = 'yyphone:calendar-appearance';
-export const MUSIC_APPEARANCE_KEY = 'yyphone:music-appearance';
-export const MUSIC_PLAYER_APPEARANCE_KEY = 'yyphone:music-player-appearance';
+export const CALENDAR_APPEARANCE_KEY = 'muguet:calendar-appearance';
+export const MUSIC_APPEARANCE_KEY = 'muguet:music-appearance';
+export const MUSIC_PLAYER_APPEARANCE_KEY = 'muguet:music-player-appearance';
 
 export const captureHomeAppearance = (profile: UserProfile): HomeAppearance => ({
   calendar: readWidgetAppearance(CALENDAR_APPEARANCE_KEY),

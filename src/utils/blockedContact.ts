@@ -3,8 +3,8 @@ import { processCouplePeaceBells } from './coupleRewardsAi';
 import { readChatRuntimeSettings } from './chatRuntime';
 import { readStorageString, writeStoredValue } from './localStorage';
 
-export const BLOCKED_CONTACTS_KEY = 'yyphone:blocked-contacts';
-const CHATS_KEY = 'yyphone:wechat-chats';
+export const BLOCKED_CONTACTS_KEY = 'muguet:blocked-contacts';
+const CHATS_KEY = 'muguet:wechat-chats';
 const CONTACTS_KEY = 'pocketos:wechat-contacts';
 
 export interface BlockedInteraction {
@@ -12,12 +12,10 @@ export interface BlockedInteraction {
   chatId: string;
   charId: string;
   charName: string;
-  type: 'friend-request' | 'paper';
+  type: 'friend-request';
   createdAt: string;
-  status: 'pending' | 'drawer' | 'replied' | 'accepted' | 'rejected';
+  status: 'pending' | 'accepted' | 'rejected';
   message: string;
-  thread?: Array<{ role: 'user' | 'character'; text: string; createdAt: string }>;
-  answer?: string;
 }
 
 interface BlockChat extends Record<string, unknown> {
@@ -31,7 +29,7 @@ interface BlockChat extends Record<string, unknown> {
   blockedNextAt?: string;
   blockedDelayMinutes?: number;
   blockedTiming?: 'after' | 'within';
-  blockedActivity?: 'friend' | 'paper' | 'both';
+  blockedActivity?: 'friend';
   blockedActivityCount?: number;
   blockedBacklogGeneratedAt?: string;
   blockedBacklogRetryAt?: string;
@@ -61,9 +59,9 @@ const readInteractions = (): BlockedInteraction[] => {
   if (!Array.isArray(value) || !value.every((item) =>
     isRecord(item) && typeof item.id === 'string' && typeof item.chatId === 'string' &&
     typeof item.charId === 'string' && typeof item.charName === 'string' &&
-    (item.type === 'friend-request' || item.type === 'paper') &&
+    item.type === 'friend-request' &&
     typeof item.createdAt === 'string' &&
-    ['pending', 'drawer', 'replied', 'accepted', 'rejected'].includes(String(item.status)) &&
+    ['pending', 'accepted', 'rejected'].includes(String(item.status)) &&
     typeof item.message === 'string')) {
     throw new Error('拉黑互动数据格式无效，未覆盖已有内容。');
   }
@@ -123,25 +121,15 @@ const generateBlockedActivity = async (chat: BlockChat) => {
   const charId = chat.participantIds[0];
   const { name, persona } = readContact(charId);
   const context = recentContext(chat);
-  const activity = chat.blockedActivity ?? 'both';
-  const priorCount = chat.blockedActivityCount ?? 0;
   const hasPendingFriend = readInteractions().some((item) =>
     item.chatId === chat.id && item.type === 'friend-request' && item.status === 'pending');
-  const hasPendingPaper = readInteractions().some((item) =>
-    item.chatId === chat.id && item.type === 'paper' && item.status === 'pending');
-  if (hasPendingPaper) return null;
-  const type: BlockedInteraction['type'] = activity === 'both'
-    ? (!priorCount || priorCount % 2 === 0) && !hasPendingFriend ? 'friend-request' : 'paper'
-    : activity === 'friend' ? 'friend-request' : 'paper';
-
-  if (type === 'friend-request' && hasPendingFriend) return null;
+  if (hasPendingFriend) return null;
+  const type: BlockedInteraction['type'] = 'friend-request';
   const system = [
     `你正在扮演角色「${name}」，人设如下：${persona || '按最近相处表现保持一致。'}`,
     '玩家已经拉黑了你。尊重边界，不威胁、不骚扰、不要求玩家立即解除拉黑；表达符合角色个性的遗憾、歉意或想说的话。',
     `近期可见聊天记录：\n${context || '（没有可用的近期聊天记录）'}`,
-    type === 'friend-request'
-      ? `写一条微信好友申请附言，简短具体，像角色本人想对玩家说的话。只返回 JSON：{"message":"申请附言"}`
-      : `写一张匿名小纸条，最多 180 字，像角色本人会写的内容。内容应适合玩家回复，提出至多一个自然的问题，不透露身份。只返回 JSON：{"message":"纸条内容"}`,
+    `写一条微信好友申请附言，简短具体，像角色本人想对玩家说的话。只返回 JSON：{"message":"申请附言"}`,
   ].join('\n\n');
   const result = await requestObject(system, '根据以上信息写出这次联系内容。');
   const content = typeof result.message === 'string' ? result.message.trim().slice(0, 1200) : '';
@@ -178,9 +166,6 @@ export const processBlockedContactSchedules = async () => {
         createdAt: new Date().toISOString(),
         status: 'pending',
         message: generated.content || '角色暂时没有新的申请内容。',
-        ...(generated.type === 'paper'
-          ? { thread: [{ role: 'character' as const, text: generated.content, createdAt: new Date().toISOString() }] }
-          : {}),
       };
       writeInteractions([...readInteractions(), interaction]);
       writeChats(freshChats.map((item) => item.id === latest.id ? {
@@ -188,7 +173,7 @@ export const processBlockedContactSchedules = async () => {
         blockedActivityCount: (item.blockedActivityCount ?? 0) + 1,
         blockedNextAt: nextDueDate(delay, item.blockedTiming ?? 'after'),
       } : item));
-      window.dispatchEvent(new Event('yyphone:blocked-interactions'));
+      window.dispatchEvent(new Event('muguet:blocked-interactions'));
     } catch (error) {
       console.error('Could not generate a blocked-contact interaction.', error);
       const freshChats = readChats();
@@ -200,52 +185,9 @@ export const processBlockedContactSchedules = async () => {
   }
 };
 
-export const storePaperInDrawer = (id: string) => {
-  const interactions = readInteractions();
-  const target = interactions.find((item) => item.id === id && item.type === 'paper' && item.status === 'pending');
-  if (!target) return;
-  writeInteractions(interactions.map((item) => item.id === id ? { ...item, status: 'drawer' } : item));
-  const chats = readChats();
-  writeChats(chats.map((chat) => chat.id === target.chatId && chat.blocked ? {
-    ...chat, blockedNextAt: nextDueDate(chat.blockedDelayMinutes ?? 60, chat.blockedTiming ?? 'after'),
-  } : chat));
-  window.dispatchEvent(new Event('yyphone:blocked-interactions'));
-};
 
-export const respondToBlockedPaper = async (id: string, answer: string) => {
-  const normalized = answer.trim();
-  if (!normalized || normalized.length > 2000) throw new Error('回复不能为空或超过 2000 字。');
-  const interactions = readInteractions();
-  const target = interactions.find((item) => item.id === id && item.type === 'paper' && item.status === 'pending');
-  if (!target) throw new Error('这张小纸条已处理或不存在。');
-  const chat = readChats().find((item) => item.id === target.chatId);
-  const { persona } = readContact(target.charId);
-  const system = [
-    `你是角色「${target.charName}」，人设：${persona || '依据已知互动自然回应。'}`,
-    '你正通过匿名小纸条和拉黑你的玩家进行私密对话。保持匿名，尊重玩家边界，不逼迫解除拉黑，不自报身份。',
-    `最近聊天背景：\n${chat ? recentContext(chat) : ''}`,
-    `对话记录：\n${(target.thread ?? []).map((line) => `${line.role === 'user' ? '玩家' : '匿名角色'}：${line.text}`).join('\n')}`,
-    `玩家刚刚回复：${normalized}`,
-    '用角色口吻自然接话，允许继续提出一个问题以便对话继续。只返回 JSON：{"reply":"回复内容"}',
-  ].join('\n\n');
-  const result = await requestObject(system, normalized);
-  const reply = typeof result.reply === 'string' ? result.reply.trim().slice(0, 2000) : '';
-  if (!reply) throw new Error('角色没有生成有效的纸条回复，请重试。');
-  const latest = readInteractions();
-  const latestTarget = latest.find((item) => item.id === id && item.status === 'pending');
-  if (!latestTarget) throw new Error('小纸条状态已改变，回复未保存。');
-  writeInteractions(latest.map((item) => item.id === id ? {
-    ...item,
-    message: normalized,
-    thread: [
-      ...(item.thread ?? []),
-      { role: 'user' as const, text: normalized, createdAt: new Date().toISOString() },
-      { role: 'character' as const, text: reply, createdAt: new Date().toISOString() },
-    ],
-  } : item));
-  window.dispatchEvent(new Event('yyphone:blocked-interactions'));
-  return reply;
-};
+
+
 
 export const updateBlockedInteraction = (id: string, status: 'accepted' | 'rejected') => {
   const interactions = readInteractions();
@@ -262,7 +204,7 @@ export const updateBlockedInteraction = (id: string, status: 'accepted' | 'rejec
       blockedNextAt: undefined,
     } : chat));
   }
-  window.dispatchEvent(new Event('yyphone:blocked-interactions'));
+  window.dispatchEvent(new Event('muguet:blocked-interactions'));
 };
 
 export const generateBlockedPeriodBacklog = async () => {
@@ -307,7 +249,7 @@ export const generateBlockedPeriodBacklog = async () => {
         blockedBacklogGeneratedAt: stamp,
         blockedBacklogRetryAt: undefined,
       } : item));
-      window.dispatchEvent(new Event('yyphone:blocked-interactions'));
+      window.dispatchEvent(new Event('muguet:blocked-interactions'));
     } catch (error) {
       console.error('Could not generate blocked-period chat messages.', error);
       const freshChats = readChats();

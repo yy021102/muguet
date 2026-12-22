@@ -32,9 +32,9 @@ export interface QnaRecord {
   results: Record<string, QnaCharacterResult>;
 }
 
-export const QNA_BANKS_KEY = 'yyphone:qna-banks';
-export const QNA_RECORDS_KEY = 'yyphone:qna-records';
-export const QNA_EXPORT_FORMAT = 'yyphone-qna-bank';
+export const QNA_BANKS_KEY = 'muguet:qna-banks';
+export const QNA_RECORDS_KEY = 'muguet:qna-records';
+export const QNA_EXPORT_FORMAT = 'muguet-qna-bank';
 export const QNA_MAX_OPTIONS = 6;
 export const QNA_MAX_QUESTIONS = 40;
 export const QNA_CATEGORIES = ['相性问答', '默契问答', '恋爱', '日常', '深聊', '趣味'];

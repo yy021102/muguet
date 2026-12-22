@@ -178,9 +178,9 @@
 .tarot-history-open > svg { flex-shrink: 0; color: var(--tr-muted); }
 .tarot-delete { display: grid; place-items: center; width: 32px; height: 38px; flex-shrink: 0; color: #dca7ab; }
 .tarot-spinner { animation: tarot-spin 1s linear infinite; }
-:root .wechat-app[data-wechat-divination="true"] > .yy-wechat-header { background: #17151e !important; border-color: #4a4050 !important; box-shadow: none; color: #f0e8da; backdrop-filter: none; }
-:root .wechat-app[data-wechat-divination="true"] > .yy-wechat-header :is(h1, button) { color: #f0e8da !important; }
-.wechat-app[data-wechat-divination="true"] > .yy-wechat-header h1 { font-weight: 500; letter-spacing: .1em; }
+:root .wechat-app[data-wechat-divination="true"] > .muguet-wechat-header { background: #17151e !important; border-color: #4a4050 !important; box-shadow: none; color: #f0e8da; backdrop-filter: none; }
+:root .wechat-app[data-wechat-divination="true"] > .muguet-wechat-header :is(h1, button) { color: #f0e8da !important; }
+.wechat-app[data-wechat-divination="true"] > .muguet-wechat-header h1 { font-weight: 500; letter-spacing: .1em; }
 @keyframes tarot-reveal { from { opacity: .2; transform: rotateY(80deg); } to { opacity: 1; transform: rotateY(0); } }
 @keyframes tarot-spin { to { transform: rotate(360deg); } }
 @container tarot (max-width: 350px) {

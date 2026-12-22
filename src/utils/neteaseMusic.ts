@@ -1,13 +1,13 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-const CONFIG_KEY = 'yyphone:netease-music';
+const CONFIG_KEY = 'muguet:netease-music';
 const removedPublicService = (address: string) => address.trim().replace(/\/+$/, '').toLowerCase() === 'https://zm.wwoyun.cn';
 export function defaultMusicService(): string {
   const address = import.meta.env?.VITE_NETEASE_API_URL?.trim() || '';
   return address && !removedPublicService(address) ? musicServiceUrl(address) : '';
 }
-const SESSION_KEY = 'yyphone:netease-session';
-export const NETEASE_SESSION_EVENT = 'yyphone:netease-session-change';
+const SESSION_KEY = 'muguet:netease-session';
+export const NETEASE_SESSION_EVENT = 'muguet:netease-session-change';
 export interface NeteaseProfile { userId: number; nickname: string; avatarUrl: string }
 export interface NeteaseSong { id: number; name: string; artists: string; cover: string; duration: number }
 export interface NeteasePlaylist { id: number; name: string; cover: string; count: number }

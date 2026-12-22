@@ -6,7 +6,7 @@ import { isWorldBookEntryActive, parseWorldBookActivation, parseWorldBookKeyword
 import { getWorldBookEntriesForContacts, withGlobalWorldBooks } from './worldBookPrompt';
 import { buildPrompt } from './buildPrompt';
 import { buildCharacterExport, parsePortableWorldBooks, remapImportedWorldBooks } from './characterExport';
-import { formatAdventureWorldBooks } from './adventureWorldBooks';
+
 import { requestConfiguredAiText } from './aiApi';
 
 const values = new Map<string, string>(), events = new EventTarget();
@@ -16,15 +16,15 @@ Object.defineProperty(globalThis, 'window', { configurable: true, value: { setTi
 const read = (key: string) => JSON.parse(readStorageString(key) || 'null');
 const now = '2026-10-29T10:00:00Z';
 const transcript = (texts: string[]) => texts.map((text, i) => ({ id: `m-${i}`, senderId: 'user', text, createdAt: now }));
-function setMessages(texts: string[]) { const chats = read('yyphone:wechat-chats'); chats[0].messages = transcript(texts); writeStoredValue('yyphone:wechat-chats', chats); }
+function setMessages(texts: string[]) { const chats = read('muguet:wechat-chats'); chats[0].messages = transcript(texts); writeStoredValue('muguet:wechat-chats', chats); }
 const prompt = (options = {}) => buildPrompt({ chatId: 'main', timeAwarenessEnabled: false, ...options }).map(message => message.content).join('\n');
 beforeEach(async () => {
   await clearDbStorage();
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', persona: '谨慎', avatarUrl: '', worldBooks: [{ bookId: 'b' }] }],
-    'yyphone:wechat-chats': [{ id: 'main', type: 'direct', participantIds: ['a'], blocked: false, avatars: {}, noteName: '', context: '', updatedAt: now, currentChatHistoryCount: 20, messages: transcript(['今天怎么样']) },
+    'muguet:wechat-chats': [{ id: 'main', type: 'direct', participantIds: ['a'], blocked: false, avatars: {}, noteName: '', context: '', updatedAt: now, currentChatHistoryCount: 20, messages: transcript(['今天怎么样']) },
       { id: 'other', type: 'direct', participantIds: ['other'], messages: transcript(['樱花 咖啡']), updatedAt: now }],
-    'yyphone:world-books': [
+    'muguet:world-books': [
       { id: 'b', name: '角色世界', entries: [
         { id: 'legacy', title: '旧条目', content: 'LEGACY_ALWAYS', depth: 'front' },
         { id: 'green', title: '花园', content: 'GREEN_GARDEN', depth: 'front', activation: 'keyword', keywords: ['樱花', 'Rain'], scanDepth: 2 },
@@ -55,32 +55,22 @@ test('main prompts honor global/bound modes and scope, scan live input and never
   setMessages(['看看樱花', '好呀']); assert(prompt().includes('GREEN_GARDEN'));
   setMessages(['看看樱花', '说别的', '天气怎么样']); assert(!prompt().includes('GREEN_GARDEN'));
   assert(prompt({ currentInput: '喝咖啡吧' }).includes('GLOBAL_COFFEE'));
-  const chats = read('yyphone:wechat-chats'); chats[0].messages[0].thought = '樱花 咖啡';
+  const chats = read('muguet:wechat-chats'); chats[0].messages[0].thought = '樱花 咖啡';
   chats[0].messages.push({ id: 'silent', senderId: 'narrator', kind: 'context-note', source: 'phone-inspection', text: '樱花 咖啡', aiContext: '樱花 咖啡', createdAt: now });
   chats[0].archives = [{ id: 'old', messages: transcript(['樱花 咖啡']) }];
-  writeStoredValue('yyphone:wechat-chats', chats);
+  writeStoredValue('muguet:wechat-chats', chats);
   assert(!prompt().includes('GREEN_GARDEN')); assert(!prompt().includes('GLOBAL_COFFEE'));
 });
 
 test('regeneration does not trigger lore from the assistant reply being replaced', () => {
-  const chats = read('yyphone:wechat-chats'); chats[0].messages.push({ id: 'old-reply', senderId: 'a', text: '去看樱花', createdAt: now, replyBatchId: 'old-batch' }); writeStoredValue('yyphone:wechat-chats', chats);
+  const chats = read('muguet:wechat-chats'); chats[0].messages.push({ id: 'old-reply', senderId: 'a', text: '去看樱花', createdAt: now, replyBatchId: 'old-batch' }); writeStoredValue('muguet:wechat-chats', chats);
   assert(prompt().includes('GREEN_GARDEN')); assert(!prompt({ regenerate: true }).includes('GREEN_GARDEN'));
 });
 
-test('auxiliary, selected-book and adventure paths apply the same filter rather than bypassing green entries', () => {
-  assert(!getWorldBookEntriesForContacts(['a']).join('').includes('GREEN_GARDEN'));
-  setMessages(['樱花']); assert(getWorldBookEntriesForContacts(['a']).join('').includes('GREEN_GARDEN'));
-  assert(!getWorldBookEntriesForContacts(['a'], undefined, ['其他话题']).join('').includes('GREEN_GARDEN'));
-  assert(getWorldBookEntriesForContacts([], ['b'], ['RAIN']).join('').includes('GREEN_GARDEN'));
-  const books = read('yyphone:world-books');
-  assert(!formatAdventureWorldBooks(['b'], books, []).includes('GREEN_GARDEN'));
-  assert(formatAdventureWorldBooks(['b'], books, ['樱花']).includes('GREEN_GARDEN'));
-  assert(!withGlobalWorldBooks('咖啡只出现在任务规则里').includes('GLOBAL_COFFEE'));
-  assert(withGlobalWorldBooks('任务', ['咖啡']).includes('GLOBAL_COFFEE'));
-});
+
 
 test('native character bundles and ST fields retain keyword behavior, scan ranges and legacy defaults', () => {
-  const books = parsePortableWorldBooks(read('yyphone:world-books'));
+  const books = parsePortableWorldBooks(read('muguet:world-books'));
   const character = { id: 'a', name: '林渡', avatarUrl: '', persona: '', group: '', starred: false, worldBooks: [{ bookId: 'b' }] };
   const exported = buildCharacterExport(character, ['b'], books);
   const restored = remapImportedWorldBooks(parsePortableWorldBooks(JSON.parse(JSON.stringify(exported)).worldBooks));
@@ -103,9 +93,9 @@ test('global lore in generic API calls scans user input and recent history rathe
 });
 
 test('player-authored narration is distinct from spoken dialogue and remains recognized when AI narration is disabled', () => {
-  const chats = read('yyphone:wechat-chats'); chats[0].narratorEnabled = false;
+  const chats = read('muguet:wechat-chats'); chats[0].narratorEnabled = false;
   chats[0].messages.push({ id: 'old-scene', senderId: 'narrator', source: 'user-narration', text: '傍晚的灯亮了', createdAt: now });
-  chats[0].messages.push({ id: 'scene', senderId: 'narrator', source: 'user-narration', text: '窗外开始飘起樱花', createdAt: now }); writeStoredValue('yyphone:wechat-chats', chats);
+  chats[0].messages.push({ id: 'scene', senderId: 'narrator', source: 'user-narration', text: '窗外开始飘起樱花', createdAt: now }); writeStoredValue('muguet:wechat-chats', chats);
   const messages = buildPrompt({ chatId: 'main', timeAwarenessEnabled: false });
   const narration = messages.find(message => message.content.includes('玩家提供的旁白'))!;
   assert(narration); assert(narration.content.includes('不是玩家发出的聊天台词'));

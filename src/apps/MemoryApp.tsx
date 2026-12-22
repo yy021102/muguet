@@ -3,7 +3,7 @@ import { Archive, ArrowUpRight, BookOpen, BrainCircuit, ChevronDown, Download, F
 import { AppHeader } from '../components/AppHeader';
 import { MemoryTheater } from '../components/MemoryTheater';
 import { readMemoryUserName } from '../utils/memoryIdentity';
-import { showYyError } from '../components/ErrorDialog';
+import { showMuguetError } from '../components/ErrorDialog';
 import { readOfflineContacts, OfflineContact } from '../utils/offlineData';
 import {
   addMemoryCandidates,
@@ -109,7 +109,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
       setSettings(next);
     } catch (error) {
       console.error('Could not save memory settings.', error);
-      showYyError(error instanceof Error ? error.message : '记忆设置保存失败，请重试。');
+      showMuguetError(error instanceof Error ? error.message : '记忆设置保存失败，请重试。');
     }
   };
 
@@ -120,7 +120,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
       return true;
     } catch (error) {
       console.error('Could not save archive memories.', error);
-      showYyError(error instanceof Error ? error.message : '记忆保存失败，请重试。');
+      showMuguetError(error instanceof Error ? error.message : '记忆保存失败，请重试。');
       return false;
     }
   };
@@ -273,7 +273,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
         await commitCandidates(ownerId, result.candidates, result.newCursor);
       }
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '整理记忆失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '整理记忆失败');
     } finally {
       setBusy('');
     }
@@ -302,7 +302,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
       flash(`导入 ${items.length} 条${skipped ? `，跳过 ${skipped} 条（重复或格式不对）` : ''}`);
       void embedInBackground(items);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '导入记忆失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '导入记忆失败');
     }
   };
 
@@ -313,7 +313,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
       const [vector] = await embedTexts(['你好，这是一条测试'], settings.embedding);
       flash(`连接成功，向量维度 ${vector?.length ?? 0}`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '向量化接口测试失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '向量化接口测试失败');
     } finally {
       setBusy('');
     }
@@ -415,7 +415,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
       const count = await embedMissingMemories(readMemories(), settings.embedding, (done, total) => setBusy(`embed ${done}/${total}`));
       flash(count === 0 ? '所有记忆都已向量化' : `已向量化 ${count} 条`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '向量化失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '向量化失败');
     } finally {
       setBusy('');
       refreshEmbedded();
@@ -428,7 +428,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
     try {
       setTestResults(await rankMemories([ownerId], testQuery, settings, { ignoreThreshold: true, limit: 8 }));
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '检索测试失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '检索测试失败');
     } finally {
       setBusy('');
     }
@@ -779,7 +779,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
                     await commitCandidates(review.charId, chosen, review.cursor);
                     setReview(null);
                   } catch (error) {
-                    showYyError(error instanceof Error ? error.message : String(error), '写入记忆失败');
+                    showMuguetError(error instanceof Error ? error.message : String(error), '写入记忆失败');
                   } finally {
                     setBusy('');
                   }
@@ -797,7 +797,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
                     setSettings(readMemorySettings());
                     setReview(null);
                   } catch (error) {
-                    showYyError(error instanceof Error ? error.message : String(error), '更新整理进度失败');
+                    showMuguetError(error instanceof Error ? error.message : String(error), '更新整理进度失败');
                   }
                 }}
               >

@@ -75,7 +75,7 @@ export function WeChatAppearanceWorkshop({ appearance, userName, userAvatar, cha
       compileChatAppearance(draft);
       const exported = exportChatAppearance(draft, part, selected[part]);
       const url = URL.createObjectURL(new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = appearanceFilename(`yyphone-chat-${part === 'all' ? 'appearance' : part}`, exported.name); a.click();
+      const a = document.createElement('a'); a.href = url; a.download = appearanceFilename(`muguet-chat-${part === 'all' ? 'appearance' : part}`, exported.name); a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (cause) { setError(cause instanceof Error ? cause.message : '导出失败。'); }
   };

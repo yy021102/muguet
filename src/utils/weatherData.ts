@@ -1,7 +1,7 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-export const WEATHER_SETTINGS_KEY = 'yyphone:weather-settings';
-export const WEATHER_CACHE_KEY = 'yyphone:weather-cache';
+export const WEATHER_SETTINGS_KEY = 'muguet:weather-settings';
+export const WEATHER_CACHE_KEY = 'muguet:weather-cache';
 export type WeatherLocation = { name: string; region: string; latitude: number; longitude: number; source: 'city' | 'device' };
 export type WeatherSettings = { enabled: boolean; location: WeatherLocation | null };
 export type WeatherDay = { date: string; code: number; min: number; max: number; rain: number | null };

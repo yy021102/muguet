@@ -9,9 +9,10 @@ interface ImagePickerProps {
   round?: boolean;
   maxSize: number;
   onChange: (value: string) => void;
+  onBusyChange?: (busy: boolean) => void;
 }
 
-export const WidgetImagePicker: React.FC<ImagePickerProps> = ({ label, value, square, round, maxSize, onChange }) => {
+export const WidgetImagePicker: React.FC<ImagePickerProps> = ({ label, value, square, round, maxSize, onChange, onBusyChange }) => {
   const [urlDraft, setUrlDraft] = useState('');
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -28,12 +29,13 @@ export const WidgetImagePicker: React.FC<ImagePickerProps> = ({ label, value, sq
 
   const applyFile = async (file?: File) => {
     if (!file) return;
+    onBusyChange?.(true);
     try {
       onChange(await imageFileToDataUrl(file, { maxSize, square }));
       setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : '图片无法处理。');
-    }
+    } finally { onBusyChange?.(false); }
   };
 
   return (
@@ -60,7 +62,7 @@ export const WidgetImagePicker: React.FC<ImagePickerProps> = ({ label, value, sq
         <input
           value={urlDraft}
           onChange={(event) => setUrlDraft(event.target.value)}
-          onKeyDown={(event) => { if (event.key === 'Enter') applyUrl(); }}
+          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyUrl(); } }}
           placeholder="粘贴图片链接 https://..."
           aria-label={`${label}链接`}
           className="min-w-0 flex-1 rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs outline-none focus:border-sky-400"

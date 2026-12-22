@@ -144,7 +144,7 @@ export interface TarotRecord {
   interpretations: TarotInterpretation[];
 }
 export type TarotInterpretInput = { record: TarotRecord; reader: TarotReader; signal: AbortSignal };
-export const TAROT_RECORDS_KEY = 'yyphone:tarot-records';
+export const TAROT_RECORDS_KEY = 'muguet:tarot-records';
 
 export function tarotCard(id: string): TarotCard {
   const card = TAROT_DECK.find(item => item.id === id);

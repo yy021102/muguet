@@ -127,7 +127,7 @@ export const CallScreen: React.FC<CallScreenProps> = ({
       {peerAvatar && <img src={peerAvatar} alt="" className={`pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-2xl ${video ? 'opacity-70' : 'opacity-25'}`} />}
       {video && <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/45" />}
 
-      <header className="relative z-10 flex items-center justify-between px-4 pb-2 pt-[max(env(safe-area-inset-top,0px),16px)]">
+      <header className="relative z-10 flex items-center justify-between px-4 pb-2 pt-[max(var(--safe-top,0px),16px)]">
         <div>
           <h2 className="text-sm font-bold">{video ? '视频通话' : '语音通话'}</h2>
           <p className={`text-[10px] ${video ? 'text-white/70' : 'text-slate-400'}`}>

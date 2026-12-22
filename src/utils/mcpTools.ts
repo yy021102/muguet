@@ -8,7 +8,7 @@ export { defaultMcpTriggerRules, parseMcpKeywords, type McpTriggerRule } from '.
 import { BUILTIN_HOT_ENDPOINT, BUILTIN_WIKI_ENDPOINT, executeBuiltinTool } from './builtinTools';
 export { executeBuiltinTool } from './builtinTools';
 
-export const MCP_KEY = 'yyphone:mcp-settings';
+export const MCP_KEY = 'muguet:mcp-settings';
 export type SearchProvider = 'tavily' | 'bocha' | 'exa' | 'hot' | 'rest' | 'mcp' | 'builtin-hot' | 'wiki' | 'reader' | 'summary';
 export type McpRemoteTool = { name: string; description: string; inputSchema: Record<string, unknown>; enabled?: boolean; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } };
 export type ToolRelay = { endpoint: string; token: string };
@@ -126,7 +126,7 @@ async function fetchToolService(endpoint: string, init: RequestInit, relay?: Too
   const response = await fetch(url.href, { method: 'POST', credentials: 'omit', signal: init.signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${relay.token.trim()}` },
     body: JSON.stringify({ url: endpoint, method: init.method || 'GET', headers: Object.fromEntries(new Headers(init.headers)), ...(typeof init.body === 'string' ? { body: init.body } : {}) }) });
-  if (response.headers.get('X-YYphone-Relay-Error')) {
+  if (response.headers.get('X-Muguet-Relay-Error')) {
     await response.body?.cancel();
     throw new Error(response.status === 401 ? '中转认证失败，请检查中转口令。' : response.status === 403 ? '中转拒绝此来源或目标地址，请检查中转配置。' : '中转无法连接目标服务，请检查服务地址和中转部署。');
   }
@@ -200,7 +200,7 @@ async function mcpSession<T>(tool: SearchTool, action: (rpc: (method: string, pa
     return envelope.result;
   };
   try {
-    const initialized = await rpc('initialize', { protocolVersion: protocol, capabilities: {}, clientInfo: { name: 'YYppphh', version: '1.0.0' } });
+    const initialized = await rpc('initialize', { protocolVersion: protocol, capabilities: {}, clientInfo: { name: 'Muguet', version: '1.0.0' } });
     if (!record(initialized) || typeof initialized.protocolVersion !== 'string') throw new Error('MCP 初始化失败。');
     protocol = initialized.protocolVersion; headers.set('MCP-Protocol-Version', protocol);
     await rpc('notifications/initialized');

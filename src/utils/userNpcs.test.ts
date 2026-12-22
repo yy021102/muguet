@@ -17,8 +17,8 @@ beforeEach(async () => {
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': people,
     'pocketos:personas': { profiles, activeProfileId: 'one' },
-    'yyphone:wechat-chats': [{ id: 'chat', type: 'direct', participantIds: ['a'], noteName: '', context: '', avatars: {}, messages: [] }],
-    'yyphone:character-npcs': [
+    'muguet:wechat-chats': [{ id: 'chat', type: 'direct', participantIds: ['a'], noteName: '', context: '', avatars: {}, messages: [] }],
+    'muguet:character-npcs': [
       { id: 'user-only', name: '阿岚', avatarUrl: '', persona: '是我的姐姐，开花店', linkedCharIds: [], linkedUserIds: ['one'] },
       { id: 'shared', name: '阿远', avatarUrl: '', persona: '青梅竹马', linkedCharIds: ['a'], linkedUserIds: ['one'] },
       { id: 'other-user', name: '另一身份的朋友', avatarUrl: '', persona: '只属于另一个人设', linkedCharIds: [], linkedUserIds: ['two'] },
@@ -53,12 +53,12 @@ test('normal chat includes only the active user identity NPCs and treats them as
 });
 
 test('deleting a character preserves user-bound NPCs and their existing group membership', async () => {
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat', type: 'direct', participantIds: ['a'], messages: [] },
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat', type: 'direct', participantIds: ['a'], messages: [] },
     { id: 'group', type: 'group', participantIds: ['a', 'npc:shared', 'npc:user-only'], messages: [] }]);
   await deleteWeChatContact('a');
   const npcs = readCharacterNpcs();
   assert.equal(npcs.length, 3);
   assert.deepEqual(npcs.find(npc => npc.id === 'shared')?.linkedCharIds, []);
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   assert.deepEqual(chats.find((chat: { id: string }) => chat.id === 'group').participantIds, ['npc:shared', 'npc:user-only']);
 });

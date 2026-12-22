@@ -19,7 +19,7 @@ const messages = [{ role: 'system' as const, content: '聊天' }, { role: 'user'
 const response = (text = '{"reply":["你好"]}') => Response.json({ choices: [{ message: { content: text } }] });
 beforeEach(async () => {
   await clearDbStorage();
-  writeStoredValue('yyphone:api-presets', [{ id: 'main', name: '主 API', ...connection, temperature: 0 }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'main', name: '主 API', ...connection, temperature: 0 }]);
 });
 afterEach(() => mock.restoreAll());
 
@@ -35,9 +35,9 @@ test('journal summaries follow the API token cap while keeping the visible chara
     return response('小雨和林渡约定周末一起做饭。');
   });
   assert.equal(await summarizeJournal('整理聊天', '他们约定周末做饭'), '小雨和林渡约定周末一起做饭。');
-  writeStoredValue('yyphone:api-presets', [{ id: 'main', name: '主 API', ...connection, maxTokens: 12000 }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'main', name: '主 API', ...connection, maxTokens: 12000 }]);
   assert.equal(await summarizeJournal('整理聊天', '他们约定周末做饭'), '小雨和林渡约定周末一起做饭。');
-  writeStoredValue('yyphone:api-presets', [{ id: 'main', name: '主 API', ...connection, maxTokens: 700 }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'main', name: '主 API', ...connection, maxTokens: 700 }]);
   await assert.rejects(summarizeJournal('整理聊天', '他们约定周末做饭'), /最大输出 Token/);
   assert.equal(calls, 3); // Reaching the cap must not silently retry paid requests.
 });

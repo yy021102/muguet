@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookmarkPlus,
   Check,
   ChevronDown,
+  ChevronRight,
   Download,
   Image as ImageIcon,
   LayoutGrid,
   Palette,
+  Shapes,
   Type,
   Upload,
 } from 'lucide-react';
@@ -29,6 +31,7 @@ import { isHomeAppearance, isDesktopAppearance, portableHomeBeauty, homeBeautyPr
 import { appearanceFilename } from '../utils/appearanceName';
 import { DEFAULT_LOCK_APPEARANCE, isLockScreenAppearance } from '../utils/lockAppearance';
 import { isFreeDesktopLayout } from '../utils/freeDesktop';
+const IconsApp = lazy(() => import('./IconsApp').then(module => ({ default: module.IconsApp })));
 
 interface ThemeCustomizerAppProps {
   fontSettings: FontSettings;
@@ -42,6 +45,7 @@ interface ThemeCustomizerAppProps {
   onSaveCustomWallpapers: (wallpapers: CustomWallpapers) => boolean;
   onApplyPreset: (settings: BeautySettings) => boolean;
   currentSettings: BeautySettings;
+  onSaveSettings?: (settings: BeautySettings) => boolean;
 }
 
 const DEFAULT_PRESETS: BeautyPreset[] = [];
@@ -96,7 +100,9 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
   onSaveCustomWallpapers,
   onApplyPreset,
   currentSettings,
+  onSaveSettings,
 }) => {
+  const [iconsOpen, setIconsOpen] = useState(false);
   const [wallpaperDraft, setWallpaperDraft] = useState(customWallpapers);
   const [lockAppearanceDraft, setLockAppearanceDraft] = useState(currentSettings.lockScreenAppearance ?? DEFAULT_LOCK_APPEARANCE);
   const [presets, setPresets] = useState(() =>
@@ -257,14 +263,14 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
       },
     ];
     const content = JSON.stringify(
-      { format: 'yyphone-beauty', version: 1, presets: exportPresets },
+      { format: 'muguet-beauty', version: 1, presets: exportPresets },
       null,
       2
     );
     const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = appearanceFilename('yyphone-beauty', name);
+    anchor.download = appearanceFilename('muguet-beauty', name);
     anchor.click();
     URL.revokeObjectURL(url);
     setStatus('当前已应用的美化已导出为 JSON 文件，不包含其他预设或未保存修改。');
@@ -279,7 +285,7 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
       if (
         !imported ||
         typeof imported !== 'object' ||
-        (imported as { format?: unknown }).format !== 'yyphone-beauty' ||
+        (imported as { format?: unknown }).format !== 'muguet-beauty' ||
         (imported as { version?: unknown }).version !== 1 ||
         !isBeautyPresetList((imported as { presets?: unknown }).presets)
       ) {
@@ -310,6 +316,8 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
     }
   };
 
+  if (iconsOpen) return <Suspense fallback={<div role="status">加载中…</div>}><IconsApp settings={currentSettings} onSave={onSaveSettings ?? onApplyPreset} onBack={() => setIconsOpen(false)}/></Suspense>;
+
   return (
     <div className="flex-1 w-full flex flex-col bg-[#F3F7FA] overflow-hidden">
       <AppHeader
@@ -319,6 +327,9 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
       />
 
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4">
+        <button type="button" className="glass-card flex w-full items-center gap-3 rounded-2xl p-4 text-left text-[#587589]" onClick={() => setIconsOpen(true)}>
+          <Shapes size={20}/><span className="flex-1 text-xs font-semibold">图标与玻璃</span><ChevronRight size={15}/>
+        </button>
         <section className="muguet-layout-switch glass-card rounded-2xl p-3">
           <button type="button" aria-pressed={currentSettings.homeStyle !== 'free'} onClick={() => onApplyPreset({ ...currentSettings, homeStyle: 'classic' })}>基础布局</button>
           <button type="button" aria-pressed={currentSettings.homeStyle === 'free'} onClick={() => onApplyPreset({ ...currentSettings, homeStyle: 'free' })}>自由桌面</button>

@@ -22,7 +22,7 @@ export function ChatImageViewer({ src, onClose }: { src: string; onClose: () => 
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
   }}>
-    <header className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[max(16px,env(safe-area-inset-top))]"><span className="text-xs text-white/70">图片</span><button ref={close} type="button" aria-label="关闭图片预览" onClick={onClose} className="rounded-full bg-white/10 p-2"><X size={20} /></button></header>
+    <header className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[max(16px,var(--safe-top,0px))]"><span className="text-xs text-white/70">图片</span><button ref={close} type="button" aria-label="关闭图片预览" onClick={onClose} className="rounded-full bg-white/10 p-2"><X size={20} /></button></header>
     <div ref={viewport} className="min-h-0 flex-1 overflow-auto" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       {error ? <p role="alert" className="p-8 text-center text-sm text-white/70">图片暂时无法加载</p> : <div className="flex items-center justify-center" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}><img src={src} alt="聊天图片大图" draggable={false} onError={() => setError(true)} className="h-full w-full object-contain" /></div>}
     </div>

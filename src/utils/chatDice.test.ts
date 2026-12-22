@@ -70,9 +70,9 @@ test('a roll has a bounded animation window; revisiting history shows the saved 
   const old = renderToStaticMarkup(createElement(ChatDice, { value: 4, createdAt: new Date(started - 10000).toISOString() }));
   assert.doesNotMatch(old, /is-rolling|骰子正在转动/); assert.match(old, /骰子：4点/);
   assert.match(old, /data-dice-value="4"/);
-  assert.doesNotMatch(old, /yy-chat-dice-face/);
-  assert.match(old, /yy-chat-dice-image/);
-  assert.equal((rolling.match(/yy-chat-dice-face/g) ?? []).length, 6);
+  assert.doesNotMatch(old, /muguet-chat-dice-face/);
+  assert.match(old, /muguet-chat-dice-image/);
+  assert.equal((rolling.match(/muguet-chat-dice-face/g) ?? []).length, 6);
 });
 
 test('characters use the existing sticker protocol and cannot set their result; calls and unavailable catalogs do not advertise dice', () => {

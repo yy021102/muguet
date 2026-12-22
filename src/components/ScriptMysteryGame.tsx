@@ -61,9 +61,9 @@ type Props = {
   onShare: (result: { id: string; title: string; detail: string }, recipients: string[]) => void;
 };
 
-const LIBRARY_KEY = 'yyphone:script-mystery:library';
-const SESSION_KEY = 'yyphone:script-mystery:v2';
-const LEGACY_KEY = 'yyphone:script-mystery:v1';
+const LIBRARY_KEY = 'muguet:script-mystery:library';
+const SESSION_KEY = 'muguet:script-mystery:v2';
+const LEGACY_KEY = 'muguet:script-mystery:v1';
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const isStrings = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string');
 const personName = (session: Session, id: string) => session.participants.find(person => person.id === id)?.name ?? '角色';

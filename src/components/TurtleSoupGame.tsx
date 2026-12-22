@@ -25,7 +25,7 @@ type Props = {
   onShare: (result: { id: string; title: string; detail: string }, recipients: string[]) => void;
 };
 
-const KEY = 'yyphone:turtle-soup:v1';
+const KEY = 'muguet:turtle-soup:v1';
 const BUILTIN: TurtlePuzzle[] = [
   { id: 'turtle-fishbowl', title: '地上的玻璃', difficulty: '入门', surface: '一个人回到家，看见地上的碎玻璃和一滩水，立刻知道有两条生命已经没了。为什么？', truth: '鱼缸摔碎了，水和玻璃散落一地；缸里的两条金鱼离水后死亡。这里的“两条生命”指金鱼。' },
   { id: 'turtle-lamps', title: '只闪了两次', difficulty: '进阶', surface: '每晚八点，阿岚都会等对面楼的灯闪三次。某晚灯只闪了两次，她立刻报警，救了一个人。为什么？', truth: '对面住着独居且失语的老人。阿岚与老人约定每天八点用台灯闪三次报平安。那晚老人按到第二次时突发疾病倒下，信号中断。阿岚察觉异常报警，老人因此获救。' },

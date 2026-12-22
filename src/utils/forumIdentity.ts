@@ -1,6 +1,6 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 
-export const FORUM_HANDLES_KEY = 'yyphone:forum-character-handles';
+export const FORUM_HANDLES_KEY = 'muguet:forum-character-handles';
 
 export const normalizeForumHandle = (value: string): string => {
   const handle = value.trim().replace(/^@/, '');

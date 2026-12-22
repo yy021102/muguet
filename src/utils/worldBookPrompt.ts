@@ -22,7 +22,7 @@ interface StoredWorldBookLink {
   entryId?: string;
 }
 
-export const WORLD_BOOKS_STORAGE_KEY = 'yyphone:world-books';
+export const WORLD_BOOKS_STORAGE_KEY = 'muguet:world-books';
 
 const isDepth = (value: unknown): value is WorldBookDepth =>
   value === 'front' || value === 'middle' || value === 'back';
@@ -193,7 +193,7 @@ export const withGlobalWorldBooks = (systemPrompt: string, scanMessages: readonl
 // never another person's chat, an inactive archive or stored context summaries.
 function readWorldBookScanMessages(contactIds: string[]): string[] {
   try {
-    const chats = JSON.parse(readStorageString('yyphone:wechat-chats') || '[]');
+    const chats = JSON.parse(readStorageString('muguet:wechat-chats') || '[]');
     if (!Array.isArray(chats)) return [];
     return chats.filter(chat => chat?.type === 'direct' && chat.participantIds?.length === 1 && contactIds.includes(chat.participantIds[0]))
       .flatMap(chat => Array.isArray(chat.messages) ? chat.messages.filter((message: any) => typeof message?.text === 'string' && message.kind !== 'context-note').slice(-100).map((message: any) => message.text as string) : []);

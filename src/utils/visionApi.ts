@@ -6,7 +6,7 @@ import { toGeminiContents, toOpenAiMessages } from './chatVision';
 import { readAiTextResponse } from './aiTextResponse';
 import { imageSourceKey, pendingImageTargets, saveImageDescriptions, validateImageDescriptions, type ImageDescriptionTarget } from './imageDescriptions';
 
-export const VISION_API_KEY = 'yyphone:vision-api';
+export const VISION_API_KEY = 'muguet:vision-api';
 export type VisionApiConfig = ApiConnection & { enabled: boolean; model: string };
 export const EMPTY_VISION_API: VisionApiConfig = { enabled: false, endpoint: '', apiKey: '', model: '' };
 export const readVisionApi = (): VisionApiConfig => readStoredValue(VISION_API_KEY, EMPTY_VISION_API,
@@ -35,7 +35,7 @@ async function recognizeImages(api: ApiConnection, images: Array<{ imageId: stri
 }
 
 function assertCurrent(targets: ImageDescriptionTarget[]) {
-  const chats = readStoredValue<Array<{ id: string; blocked?: boolean; activeArchiveId?: string; archiveRevision?: string | number; messages?: Array<{ id: string; kind?: string; senderId: string; imageUrl?: string }> }>>('yyphone:wechat-chats', [], Array.isArray);
+  const chats = readStoredValue<Array<{ id: string; blocked?: boolean; activeArchiveId?: string; archiveRevision?: string | number; messages?: Array<{ id: string; kind?: string; senderId: string; imageUrl?: string }> }>>('muguet:wechat-chats', [], Array.isArray);
   for (const target of targets) {
     const chat = chats.find(c => c.id === target.chatId);
     const message = chat?.messages?.find(m => m.id === target.messageId);

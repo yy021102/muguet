@@ -8,7 +8,7 @@ export interface ChatSticker {
   category?: string;
 }
 
-export const CHAT_STICKERS_STORAGE_KEY = 'yyphone:chat-stickers';
+export const CHAT_STICKERS_STORAGE_KEY = 'muguet:chat-stickers';
 const BUILTIN_STICKER_DATA: Array<[string, string, string]> = [
   ['萌', '小猫爱心', 'https://i.postimg.cc/W1mM4Mxc/IMG-3839.gif'],
   ['萌', '大眼睛注视', 'https://i.postimg.cc/prnjM8D2/IMG-3838.gif'],

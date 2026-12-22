@@ -18,7 +18,7 @@ export function OfflineFontSettings({ value, onChange }: { value: OfflineStyle; 
       void (async () => {
         try {
           const imported = await readFontFile(file);
-          await new FontFace('YYphoneOfflineCheck', `url(${JSON.stringify(imported.dataUrl)})`).load();
+          await new FontFace('MuguetOfflineCheck', `url(${JSON.stringify(imported.dataUrl)})`).load();
           if (!alive.current) return;
           const next = { ...value, fontFile: imported };
           await setStorageItemsAtomically({ [OFFLINE_STYLE_KEY]: next });

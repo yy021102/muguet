@@ -2,8 +2,8 @@ import { readStoredValue, writeStoredValue } from './localStorage';
 import { activeMemoryArchive } from './memoryArchives';
 import { SETTINGS_KEYS } from './settings';
 
-export const ALIAS_ACCOUNTS_KEY = 'yyphone:alias-accounts';
-export const ALIAS_EVENT = 'yyphone:alias-accounts';
+export const ALIAS_ACCOUNTS_KEY = 'muguet:alias-accounts';
+export const ALIAS_EVENT = 'muguet:alias-accounts';
 export type AliasProfile = { id: string; owner: 'user' | 'character'; userProfileId: string; charId?: string; name: string; handle: string; avatarUrl: string; bio: string; createdAt: string };
 export type AliasMessage = { id: string; from: 'user' | 'character' | 'system'; text: string; createdAt: string; identityAtTime?: 'unknown' | 'suspected' | 'revealed'; kind?: 'text' | 'image'; thought?: string; replyBatchId?: string; editedAt?: string };
 export type AliasIdentityEvidence = { messageId: string; quote: string; referenceQuote: string; kind: 'shared-memory' | 'signature-phrase' };

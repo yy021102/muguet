@@ -18,8 +18,8 @@ beforeEach(async () => {
   const base = { type: 'direct', noteName: '', context: '', avatars: {}, messages: [], updatedAt: message.createdAt };
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', avatarUrl: 'a.png', persona: '温柔', worldBooks: [] }, { id: 'b', name: '时予', avatarUrl: '', persona: '活泼', worldBooks: [] }],
-    'yyphone:character-npcs': [{ id: 'shared', name: '朋友', avatarUrl: '', persona: '', linkedCharIds: ['a', 'b'] }, { id: 'orphan', name: '管家', avatarUrl: '', persona: '', linkedCharIds: ['a'] }],
-    'yyphone:wechat-chats': [
+    'muguet:character-npcs': [{ id: 'shared', name: '朋友', avatarUrl: '', persona: '', linkedCharIds: ['a', 'b'] }, { id: 'orphan', name: '管家', avatarUrl: '', persona: '', linkedCharIds: ['a'] }],
+    'muguet:wechat-chats': [
       { ...base, id: 'direct-a', participantIds: ['a'], messages: [message], archives: [{ id: 'old', messages: [message] }] },
       { ...base, id: 'direct-b', participantIds: ['b'], attachHistory: true, attachedHistoryContactId: 'a', attachedHistoryChatIds: ['direct-a'], attachedHistoryCounts: { 'direct-a': 200 } },
       { ...base, id: 'npc-chat', participantIds: ['npc:orphan'] },
@@ -30,11 +30,11 @@ beforeEach(async () => {
 afterEach(() => mock.restoreAll());
 
 test('deleting a character removes direct chats and all archives, group membership and obsolete mounted links, preserving historical group authors', async () => {
-  const before = read('yyphone:wechat-chats').find((chat: any) => chat.id === 'group');
+  const before = read('muguet:wechat-chats').find((chat: any) => chat.id === 'group');
   await deleteWeChatContact('a');
   assert.deepEqual(read('pocketos:wechat-contacts').map((c: any) => c.id), ['b']);
-  const npcs = read('yyphone:character-npcs'); assert.equal(npcs.length, 1); assert.deepEqual(npcs[0].linkedCharIds, ['b']); assert.equal(npcs[0].charId, 'b');
-  const chats = read('yyphone:wechat-chats'); assert.deepEqual(chats.map((c: any) => c.id), ['direct-b', 'group']);
+  const npcs = read('muguet:character-npcs'); assert.equal(npcs.length, 1); assert.deepEqual(npcs[0].linkedCharIds, ['b']); assert.equal(npcs[0].charId, 'b');
+  const chats = read('muguet:wechat-chats'); assert.deepEqual(chats.map((c: any) => c.id), ['direct-b', 'group']);
   const group = chats[1]; assert.deepEqual(group.participantIds, ['b', 'npc:shared']);
   assert.deepEqual(group.messages, before.messages); assert.deepEqual(group.archives, before.archives);
   assert.deepEqual(group.formerParticipants.a, { name: '阿渡', avatarUrl: 'override.png' });
@@ -47,15 +47,15 @@ test('deleting a character removes direct chats and all archives, group membersh
 
 test('deleting the last character leaves a readable empty group with its complete history', async () => {
   await deleteWeChatContact('a'); await deleteWeChatContact('b');
-  const chats = read('yyphone:wechat-chats'); assert.equal(chats.length, 1); assert.equal(chats[0].id, 'group');
+  const chats = read('muguet:wechat-chats'); assert.equal(chats.length, 1); assert.equal(chats[0].id, 'group');
   assert.deepEqual(chats[0].participantIds, []); assert.equal(chats[0].messages[0].text, '之前一起看过海');
   assert.equal(chats[0].formerParticipants.a.name, '阿渡'); assert.equal(chats[0].formerParticipants.b.name, '小予');
 });
 
 test('contact deletion storage failure leaves contacts, chats, and NPC links unchanged together', async () => {
-  const keys = ['pocketos:wechat-contacts', 'yyphone:wechat-chats', 'yyphone:character-npcs'];
+  const keys = ['pocketos:wechat-contacts', 'muguet:wechat-chats', 'muguet:character-npcs'];
   const before = keys.map(readStorageString); let failed = false;
-  mock.method(window.localStorage, 'setItem', (key: string, value: string) => { if (key === 'yyphone:wechat-chats' && !failed) { failed = true; throw new Error('quota'); } values.set(key, value); });
+  mock.method(window.localStorage, 'setItem', (key: string, value: string) => { if (key === 'muguet:wechat-chats' && !failed) { failed = true; throw new Error('quota'); } values.set(key, value); });
   await assert.rejects(deleteWeChatContact('a'), /quota/); assert.deepEqual(keys.map(readStorageString), before);
 });
 

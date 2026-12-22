@@ -117,8 +117,8 @@ export function ChannelsLiveRoom({ room, me, busy, error, following, onBack, onF
 
   useEffect(() => {
     const refresh = () => setWalletBalance(readAlipayData().balance);
-    window.addEventListener('yyphone:finance-change', refresh);
-    return () => window.removeEventListener('yyphone:finance-change', refresh);
+    window.addEventListener('muguet:finance-change', refresh);
+    return () => window.removeEventListener('muguet:finance-change', refresh);
   }, []);
 
   const live = room.live;
@@ -183,7 +183,7 @@ export function ChannelsLiveRoom({ room, me, busy, error, following, onBack, onF
       <div className="absolute left-[23%] top-[25%] h-[30%] w-[54%] rounded-[45%] border border-white/[0.06]" />
       <div className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-[#081311] via-[#081311]/60 to-transparent" />
 
-      <div className="absolute inset-x-0 top-0 z-20 px-3 pb-3 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
+      <div className="absolute inset-x-0 top-0 z-20 px-3 pb-3 pt-[calc(var(--safe-top,0px)+10px)]">
         <div className="flex items-center gap-2">
           <button type="button" aria-label="退出直播间" onClick={onBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/30 backdrop-blur"><ArrowLeft size={20} /></button>
           <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-black/30 p-1 pr-2 backdrop-blur">

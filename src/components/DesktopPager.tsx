@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DESKTOP_PAGES, desktopPageAfterSwipe, type DesktopPage } from '../utils/desktopNavigation';
+import { WIDGET_LONG_PRESS_EVENT } from '../utils/useWidgetLongPress';
 
 export function DesktopPageNavigation({ page, onChange, pageCount = 4 }: { page: DesktopPage; onChange: (page: DesktopPage) => void; pageCount?: number }) {
   return <nav className="desktop-page-navigation" aria-label="桌面分页">
@@ -30,7 +31,8 @@ export function DesktopPager({ page, onChange, pages, disabled = false }: {
     reset();
     window.addEventListener('resize', reset);
     window.addEventListener('blur', reset);
-    return () => { window.removeEventListener('resize', reset); window.removeEventListener('blur', reset); };
+    window.addEventListener(WIDGET_LONG_PRESS_EVENT, reset);
+    return () => { window.removeEventListener('resize', reset); window.removeEventListener('blur', reset); window.removeEventListener(WIDGET_LONG_PRESS_EVENT, reset); };
   }, [page, disabled]);
   return <div ref={root} className={`desktop-pager${dragging ? ' is-dragging' : ''}`} onDragStart={event => event.preventDefault()} onPointerDown={event => {
     if (disabled || !event.isPrimary || event.button !== 0 || event.target instanceof Element &&

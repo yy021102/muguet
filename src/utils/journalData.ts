@@ -5,9 +5,9 @@ import { archiveCursorsForWrite, readArchiveCursors, readArchiveRecords, writeAr
 import { resolveChatHistoryCount } from './chatHistory';
 import { recallContext, type RecallMessage } from './chatRecall';
 
-export const JOURNAL_ENTRIES_KEY = 'yyphone:memory-journal';
-export const GROWTH_NOTES_KEY = 'yyphone:memory-growth';
-export const JOURNAL_SETTINGS_KEY = 'yyphone:memory-journal-settings';
+export const JOURNAL_ENTRIES_KEY = 'muguet:memory-journal';
+export const GROWTH_NOTES_KEY = 'muguet:memory-growth';
+export const JOURNAL_SETTINGS_KEY = 'muguet:memory-journal-settings';
 
 /** 1=流水账（每 N 条消息一篇）  2=阶段回顾  3=长篇回顾 */
 export type JournalLevel = 1 | 2 | 3;

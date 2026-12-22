@@ -13,8 +13,8 @@ beforeEach(async () => {
   values.clear(); await clearDbStorage();
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', avatarUrl: '', persona: '独立、直率，会反思自己的偏见', worldBooks: [] }],
-    'yyphone:wechat-chats': [{ id: 'chat', type: 'direct', participantIds: ['a'], context: '', noteName: '', avatars: {}, messages: [], updatedAt: '2026-10-31T08:00:00Z' }],
-    'yyphone:calendar-data': { ...emptyCalendarData(), visibleCharacterIds: ['a'], entries: [{ id: 'period', kind: 'period', title: '经期', date: '2026-10-31', endDate: '2026-11-04' }] },
+    'muguet:wechat-chats': [{ id: 'chat', type: 'direct', participantIds: ['a'], context: '', noteName: '', avatars: {}, messages: [], updatedAt: '2026-10-31T08:00:00Z' }],
+    'muguet:calendar-data': { ...emptyCalendarData(), visibleCharacterIds: ['a'], entries: [{ id: 'period', kind: 'period', title: '经期', date: '2026-10-31', endDate: '2026-11-04' }] },
   });
 });
 afterEach(() => mock.restoreAll());

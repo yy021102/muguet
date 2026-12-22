@@ -262,7 +262,7 @@ export const CalendarPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =>
     const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'yyphone-calendar.json';
+    anchor.download = 'muguet-calendar.json';
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
     setError('');

@@ -1,7 +1,7 @@
 import { clearAudioBlobs } from './audioStorage';
 import { PERSONA_COLLECTION_KEY, PERSONA_RECORDS_KEY, isPersonaRecordKey, parsePersonaRecordSpaces, personaStorageKey } from './personaStorage';
 
-const DATABASE_NAME = 'yyphone_db';
+const DATABASE_NAME = 'muguet_db';
 const STORE_NAME = 'store';
 const DATABASE_VERSION = 1;
 

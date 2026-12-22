@@ -2,7 +2,7 @@ import type { ApiConnection } from './aiApi';
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { textApiConfig } from './textApiConfig';
 
-export const OFFLINE_API_KEY = 'yyphone:offline-api';
+export const OFFLINE_API_KEY = 'muguet:offline-api';
 export interface OfflineApiConfig { endpoint: string; apiKey: string; model: string }
 export const EMPTY_OFFLINE_API: OfflineApiConfig = { endpoint: '', apiKey: '', model: '' };
 export const readOfflineApi = (): OfflineApiConfig => readStoredValue(OFFLINE_API_KEY, EMPTY_OFFLINE_API,

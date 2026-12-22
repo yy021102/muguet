@@ -3,7 +3,7 @@ import { readStoredValue } from './localStorage';
 import { setStorageItemsAtomically } from './dbStorage';
 import { isDivinationInterpretation, isObject, nonemptyText, type DivinationInterpretation, type DivinationReader } from './divination';
 
-export const QIMEN_KEY = 'yyphone:qimen';
+export const QIMEN_KEY = 'muguet:qimen';
 export const QIMEN_METHOD = '时家转盘 · 拆补法；固定 UTC+08:00，不自动处理历史夏令时、不修正真太阳时；23:00 子初换日；中五寄坤二、天禽随天芮；时旬空亡、时支驿马。';
 export const QIMEN_LIMIT = '传统术数仅供文化体验、娱乐与自我探索，不是科学预测。不据此判断他人真实想法、保证吉凶或作医疗、投资等重大决定。';
 const stems: Record<Stem, string> = { jia: '甲', yi: '乙', bing: '丙', ding: '丁', wu: '戊', ji: '己', geng: '庚', xin: '辛', ren: '壬', gui: '癸' };

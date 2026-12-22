@@ -57,7 +57,7 @@ export const buildCharacterExport = (
   const selected = books.filter((book) => selectedIds.includes(book.id));
   if (selected.length !== new Set(selectedIds).size) throw new Error('部分所选世界书已不存在，请重新选择。');
   return {
-    format: 'yyphone-contacts', version: 1,
+    format: 'muguet-contacts', version: 1,
     contacts: [{
       id: contact.id, name: contact.name, avatarUrl: contact.avatarUrl,
       persona: contact.persona, group: contact.group, starred: contact.starred,

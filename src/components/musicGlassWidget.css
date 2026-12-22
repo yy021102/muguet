@@ -1,0 +1,56 @@
+.toy-home .toy-widgets.toy-music-row{display:block;width:100%;margin-top:0}
+.toy-music-row>.toy-music{width:100%;height:clamp(148px,22vh,182px)}
+.music-glass-widget{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);align-items:center;gap:17px;width:100%;height:100%;min-height:0;min-width:0;padding:14px 16px;border-radius:29px;border:1px solid #ffffffad;background:linear-gradient(115deg,#ffffff6e,#ffffff19 60%,#ede2eb38);background-size:cover;background-position:center;box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #ffffff3d,0 5px 17px #344e3c0b;backdrop-filter:blur(13px) saturate(1.2);-webkit-backdrop-filter:blur(13px) saturate(1.2);color:#60786e;container-type:inline-size;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+.music-glass-record-area{display:flex;align-items:center;justify-content:center;position:relative;align-self:stretch;min-height:0;min-width:0;padding-right:4px}
+.music-glass-cover{display:grid;place-items:center;position:relative;width:min(100%,118px);aspect-ratio:1;flex-shrink:0;overflow:hidden;border-radius:50%;border:5px solid #ffffff6b;outline:1px solid #ffffffa3;outline-offset:3px;background:radial-gradient(ellipse at 30% 20%,#ffffffa1,transparent 70%),linear-gradient(135deg,#e4dce5,#d8e6de);box-shadow:inset 0 1px 4px #ffffffba,0 5px 14px #586a5e1a;color:#87998c}
+.music-glass-cover>img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:50%;max-width:none}
+.music-glass-cover::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff96;background:linear-gradient(120deg,#ffffff29,transparent 45%);pointer-events:none}
+.music-glass-cover[data-playing=true]{box-shadow:0 0 0 6px #ffffff19,0 5px 14px #586a5e1a}
+.music-glass-arm{position:absolute;width:29px;height:61px;top:0;right:-6px;fill:none;stroke:#ffffffdb;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #5a706a19);pointer-events:none}
+.music-glass-arm path:last-child{fill:#ffffffca;stroke-width:1}
+.music-glass-body{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;gap:4px}
+.music-glass-top{display:flex;align-items:center;justify-content:space-between;min-height:25px;flex-shrink:0;gap:6px}
+.music-glass-top>span:first-child{font-size:8px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-glass-sticker{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border-radius:7px;background:#ffffff36;border:1px solid #ffffff5e;color:#a58c9c;overflow:hidden;transform:rotate(4deg)}
+.music-glass-sticker img{width:100%;height:100%;object-fit:cover}
+.music-glass-note{flex:1;min-height:0;font-size:11px;line-height:1.65;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;text-align:left;margin:2px 0 1px;opacity:.9}
+.music-glass-song{display:flex;align-items:center;gap:6px;min-width:0;flex-shrink:0;text-align:left;font-size:8px;line-height:1.5;max-width:100%}
+.music-glass-song>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-glass-song>svg{flex-shrink:0;fill:#d7b9c3;stroke:#d7b9c3}
+.music-glass-progress{width:100%;height:3px;flex-shrink:0;appearance:none;-webkit-appearance:none;border:0!important;border-radius:20px;background:#ffffff7a;margin:5px 0 0;cursor:pointer;touch-action:none}
+.music-glass-progress::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #6d8a7d26}
+.music-glass-progress::-moz-range-thumb{width:7px;height:7px;border:0;border-radius:50%;background:#fff}
+.music-glass-progress:disabled{opacity:.5}
+.music-glass-bottom{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-shrink:0}
+.music-glass-bottom>span{font:6px ui-monospace,monospace;opacity:.6;flex-shrink:0}
+.music-glass-bottom>div{display:flex;align-items:center;justify-content:center;gap:1px}
+.music-glass-bottom button{display:grid;place-items:center;width:27px;height:28px;border-radius:50%;color:inherit}
+.music-glass-bottom button:disabled{opacity:.3}
+.music-glass-error{font-size:8px;line-height:1.3;color:#ae6a78;max-height:20px;overflow:hidden}
+.decor-open,.desktop-decoration-collection,.muguet-profile-postcard,.toy-calendar{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+.decor-manage-in-editor{padding:11px;border-radius:15px;background:#ffffff80;color:#617c70;text-align:center}
+@container(max-width:240px){
+  .music-glass-note{font-size:9px;-webkit-line-clamp:3}
+  .music-glass-top>span:first-child{font-size:6px}
+  .music-glass-sticker{width:22px;height:22px}
+  .music-glass-bottom>span{display:none}
+  .music-glass-bottom>div{width:100%;justify-content:space-between}
+  .music-glass-song{font-size:7px}
+  .music-glass-arm{width:21px;right:-5px}
+}
+@media(max-height:700px){
+  .toy-music-row>.toy-music{height:150px}
+  .music-glass-widget{padding:11px 14px;gap:14px}
+  .music-glass-top{min-height:21px}
+  .music-glass-note{font-size:10px;line-height:1.5;-webkit-line-clamp:2}
+  .music-glass-sticker{width:24px;height:24px}
+}
+@media(max-height:580px){
+  .toy-component-space .toy-widgets.toy-music-row{max-height:none;overflow:visible}
+  .toy-music-row>.toy-music{height:132px}
+  .music-glass-widget{padding:9px 12px;gap:12px}
+  .music-glass-top{min-height:18px}
+  .music-glass-sticker{width:20px;height:20px}
+  .music-glass-bottom button{height:25px;width:25px}
+}
+@media(prefers-reduced-transparency:reduce){.music-glass-widget{background:#e4ece5;backdrop-filter:none;-webkit-backdrop-filter:none}}

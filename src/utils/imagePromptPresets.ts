@@ -1,7 +1,7 @@
 import { initializeDbStorage, setStorageItemsAtomically } from './dbStorage';
 import { readStorageString, readStoredValue } from './localStorage';
 
-export const IMAGE_PROMPT_PRESETS_KEY = 'yyphone:image-prompt-presets';
+export const IMAGE_PROMPT_PRESETS_KEY = 'muguet:image-prompt-presets';
 export interface ImagePromptPreset { id: string; name: string; prompt: string }
 const valid = (value: unknown): value is ImagePromptPreset[] => Array.isArray(value) && value.every(item =>
   item && typeof item.id === 'string' && !!item.id && typeof item.name === 'string' && !!item.name.trim() && item.name.length <= 50 &&

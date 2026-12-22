@@ -36,7 +36,7 @@ test('automatic appearances are once per local day and become eligible next day 
   assert(JSON.parse(readStorageString(HALLOWEEN_SEEN_KEY)!).includes('2026-09-25'));
 });
 test('the opening switch persists without mutating birthday settings, chats, memory, inventory or financial data', async () => {
-  const untouched = ['yyphone:birthday-settings', 'yyphone:wechat-chats', 'yyphone:memories', 'yyphone:alipay-data', 'yyphone:inventory'];
+  const untouched = ['muguet:birthday-settings', 'muguet:wechat-chats', 'muguet:memories', 'muguet:alipay-data', 'muguet:inventory'];
   for (const key of untouched) writeStoredValue(key, { sentinel: key });
   assert.equal(readHalloweenSettings().enabled, true);
   await saveHalloweenSettings({ enabled: false }); assert.equal(readHalloweenSettings().enabled, false);
@@ -68,7 +68,7 @@ test('a repeated or lower score cannot erase a best result, and invalid scores a
 });
 
 test('candies accumulate across games, repeated settlement cannot duplicate earnings, and concurrent redemption charges only once', async () => {
-  const protectedKeys = ['yyphone:beauty-settings', 'yyphone:wechat-chats', 'yyphone:inventory', 'yyphone:alipay-data'];
+  const protectedKeys = ['muguet:beauty-settings', 'muguet:wechat-chats', 'muguet:inventory', 'muguet:alipay-data'];
   for (const key of protectedKeys) writeStoredValue(key, { sentinel: key });
   assert.equal(readHalloweenReward().candies, 0);
   await completeHalloweenGame(1, 'first');

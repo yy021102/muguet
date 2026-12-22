@@ -3,7 +3,7 @@ import { CHANNEL_DATA_KEY, isChannelData, record, type ChannelData } from './cha
 
 type SharedRole = { contactId: string; sharePrivateMemory?: boolean; shareLiveMemory?: boolean };
 function sharedRole(contactId: string): SharedRole | undefined {
-  const profile = readStoredValue<unknown>('yyphone:channels:profile-settings', null, (_): _ is unknown => true);
+  const profile = readStoredValue<unknown>('muguet:channels:profile-settings', null, (_): _ is unknown => true);
   if (!record(profile) || !record(profile.settings) || !Array.isArray(profile.settings.roles)) return;
   const role = profile.settings.roles.find((role) => record(role) && role.contactId === contactId);
   return record(role) ? role as SharedRole : undefined;
@@ -32,7 +32,7 @@ export function buildChannelMemory(contactId: string, includePrivate = true): st
 /** Private chat history is available only in that same character's private Channels conversation. */
 export function buildWechatMemoryForChannel(contactId: string): string {
   if (sharedRole(contactId)?.sharePrivateMemory !== true) return '';
-  const chats = readStoredValue<unknown>('yyphone:wechat-chats', [], (_): _ is unknown => true);
+  const chats = readStoredValue<unknown>('muguet:wechat-chats', [], (_): _ is unknown => true);
   if (!Array.isArray(chats)) return '';
   const direct = chats.find((chat) => record(chat) && chat.type === 'direct' && Array.isArray(chat.participantIds) && chat.participantIds.length === 1 && chat.participantIds[0] === contactId);
   if (!record(direct) || !Array.isArray(direct.messages)) return '';

@@ -24,12 +24,12 @@ const now = '2026-11-05T12:00:00.000Z';
 test('AO3 backup round-trips settings, drafts and archive; invalid imports preserve data and clearing leaves chats untouched', async () => {
   saveAo3Prompt('克制的文风，评论区轻松一些');
   writeAo3State(initialAo3State()); writeAo3Draft(newAo3Draft('writer'));
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'keep', messages: [] }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'keep', messages: [] }]);
   const backup = exportAo3Data();
   await assert.rejects(importAo3Data({ ...backup, state: { works: [] } }), /格式/);
   assert.deepEqual(exportAo3Data(), backup);
   await clearAo3Data(); assert.equal(readAo3State().works.length, 0); assert.equal(readAo3Draft(), null); assert.equal(readAo3Settings().prompt, '');
-  assert.ok(readStorageString('yyphone:wechat-chats')!.includes('keep'));
+  assert.ok(readStorageString('muguet:wechat-chats')!.includes('keep'));
   await importAo3Data(JSON.parse(JSON.stringify(backup))); assert.deepEqual(exportAo3Data(), backup);
 });
 test('creation prompt includes saved AO3 preferences and role-aware first-person dream narrative rules', async () => {
@@ -77,23 +77,23 @@ test('AO3 sharing sends complete chapters and comments to the selected chat as a
   const work = initialAo3State().works[1];
   work.comments = [{ id: 'c', author: '读者甲', body: '喜欢第二章的薄荷', createdAt: now }];
   shareAo3Work(work, 'a');
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   assert.deepEqual(chats[0].participantIds, ['a']);
   const message = chats[0].messages[0]; assert.equal(message.kind, 'link'); assert.equal(message.source, 'AO3');
   const prompt = toMessageContent(message);
   for (const chapter of work.chapters) assert.ok(prompt.includes(chapter.body));
   assert.ok(prompt.includes('读者甲：喜欢第二章的薄荷')); assert.ok(prompt.includes('不是现实经历'));
   work.chapters[0].body = '后来编辑过的正文'; work.comments = [];
-  assert.ok(!readStorageString('yyphone:wechat-chats')!.includes('后来编辑过的正文'));
-  assert.equal(readStorageString('yyphone:memory-items'), null);
+  assert.ok(!readStorageString('muguet:wechat-chats')!.includes('后来编辑过的正文'));
+  assert.equal(readStorageString('muguet:memory-items'), null);
 });
 test('sharing to missing or blocked contacts creates no message', () => {
   const work = initialAo3State().works[0];
   assert.throws(() => shareAo3Work(work, 'deleted'), /通讯录/);
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡' }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'a-chat', type: 'direct', participantIds: ['a'], blocked: true, messages: [] }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'a-chat', type: 'direct', participantIds: ['a'], blocked: true, messages: [] }]);
   assert.throws(() => shareAo3Work(work, 'a'), /拉黑/);
-  assert.equal(JSON.parse(readStorageString('yyphone:wechat-chats')!)[0].messages.length, 0);
+  assert.equal(JSON.parse(readStorageString('muguet:wechat-chats')!)[0].messages.length, 0);
 });
 
 test('original archive fixtures validate; corrupted references, duplicate works and chapter positions are rejected', () => {
@@ -169,7 +169,7 @@ test('reader-provided text is escaped and the app exposes real navigation/search
   assert.match(markup, /为喜欢的故事，留一个位置/);
 });
 test('chapter generation uses one configured request and selected character only, preserving draft and avoiding chat/memory writes', async () => {
-  writeStoredValue('yyphone:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '甲', persona: '甲的人设', worldBooks: [] }, { id: 'b', name: '乙', persona: '不应出现的人设', worldBooks: [] }]);
   const draft = newAo3Draft('reader'); writeAo3Draft(draft); let calls = 0;
   mock.method(globalThis, 'fetch', async (_url: unknown, options?: RequestInit) => {
@@ -179,10 +179,10 @@ test('chapter generation uses one configured request and selected character only
   });
   const result = await generateAo3Chapter(draft, 0, ['a'], '雪夜重逢', new AbortController().signal);
   assert.equal(calls, 1); assert.equal(result.title, '归人'); assert.ok(result.body.includes('\n\n'));
-  assert.deepEqual(readAo3Draft(), draft); assert.equal(readStorageString('yyphone:wechat-chats'), null); assert.equal(readStorageString('yyphone:memory-items'), null);
+  assert.deepEqual(readAo3Draft(), draft); assert.equal(readStorageString('muguet:wechat-chats'), null); assert.equal(readStorageString('muguet:memory-items'), null);
 });
 test('failed or cancelled generation never overwrites a saved draft', async () => {
-  writeStoredValue('yyphone:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
   const draft = newAo3Draft('reader'); draft.chapters[0].body = '原稿'; writeAo3Draft(draft);
   mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: '{"body":""}' } }] }));
   await assert.rejects(generateAo3Chapter(draft, 0, [], '', new AbortController().signal), /原稿已保留/);
@@ -198,16 +198,16 @@ const discoveryResult = (patch: Record<string, unknown> = {}) => ({ title: '楼�
   relationship: '模型写错的 CP', characters: ['模型写错的人物'], tags: ['日常', 'Slow Burn'], category: 'Other', warning: 'No Archive Warnings Apply',
   summary: '总有人把灯留着。', notes: '想写一个慢慢靠近的故事。', comments: Array.from({ length: 5 }, (_, i) => ({ author: '读者' + i, body: '喜欢这个细节' + i })), chapterTitle: '灯下', body: '他在楼下停了片刻。\n\n那盏灯还亮着。', ...patch });
 function setupDiscovery() {
-  writeStoredValue('yyphone:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '沉静而有主见', worldBooks: [] }, { id: 'b', name: '另一位', persona: '不应发出的其他角色', worldBooks: [] }]);
   writeStoredValue('pocketos:personas', { activeProfileId: 'player', profiles: [{ id: 'player', name: '人设名称不是昵称', nickname: '小满', identity: '书店店员', personality: '慢热但坚定', background: '住在海边', speakingStyle: '直率' }] });
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'main', type: 'direct', participantIds: ['a'], activeArchiveId: 'two', archiveRevision: 3, context: '正在熟悉彼此', messages: [
+  writeStoredValue('muguet:wechat-chats', [{ id: 'main', type: 'direct', participantIds: ['a'], activeArchiveId: 'two', archiveRevision: 3, context: '正在熟悉彼此', messages: [
     { id: 'u', senderId: 'user', kind: 'text', text: '那天一起修好了书架', createdAt: now },
     { id: 'a', senderId: 'a', kind: 'text', text: '螺丝还在抽屉里', createdAt: now },
     { id: 'thought', senderId: 'a', kind: 'thought', text: '隐藏的心声不该发出', createdAt: now },
     { id: 'hidden', senderId: 'user', kind: 'text', text: '隐藏消息不该发出', hidden: true, createdAt: now },
   ] }, { id: 'other', type: 'direct', participantIds: ['b'], messages: [{ id: 'other-message', senderId: 'b', text: '其他人的聊天不该发出', createdAt: now }] }]);
-  writeStoredValue('yyphone:memory-items', [
+  writeStoredValue('muguet:memory-items', [
     { id: 'current', charId: 'a', archiveKey: JSON.stringify(['a', 'two']), content: '这条是当前存档记忆' },
     { id: 'old', charId: 'a', archiveKey: JSON.stringify(['a', 'one']), content: '旧分支记忆不该发出' },
   ]);
@@ -215,7 +215,7 @@ function setupDiscovery() {
 }
 test('passerby CP writing uses player identity but never sends private chats, memories or other characters', async () => {
   setupDiscovery(); let calls = 0;
-  const chats = readStorageString('yyphone:wechat-chats'), memories = readStorageString('yyphone:memory-items'), draft = readAo3Draft();
+  const chats = readStorageString('muguet:wechat-chats'), memories = readStorageString('muguet:memory-items'), draft = readAo3Draft();
   mock.method(globalThis, 'fetch', async (_url: unknown, options?: RequestInit) => {
     calls++; const body = JSON.parse(String(options?.body)); const materials = JSON.parse(body.messages.at(-1).content);
     assert.equal(materials.authorType, 'passerby'); assert.equal(materials.topic, 'couple');
@@ -228,7 +228,7 @@ test('passerby CP writing uses player identity but never sends private chats, me
   assert.equal(calls, 1); assert.equal(work.relationship, '林渡 / 小满'); assert.deepEqual(work.characters, ['林渡', '小满']);
   assert.equal(work.fandom, '你与我 | Our Own Universe'); assert.equal(work.owned, false); assert.equal(work.generation?.authorType, 'passerby');
   assert.ok(work.tags.includes('CP向')); assert.ok(isAo3State(updateAo3(initialAo3State(), { type: 'discover', work })));
-  assert.equal(readStorageString('yyphone:wechat-chats'), chats); assert.equal(readStorageString('yyphone:memory-items'), memories); assert.deepEqual(readAo3Draft(), draft);
+  assert.equal(readStorageString('muguet:wechat-chats'), chats); assert.equal(readStorageString('muguet:memory-items'), memories); assert.deepEqual(readAo3Draft(), draft);
 });
 test('passerby fiction prioritizes the active persona real name rather than online nickname, without changing character-author naming', async () => {
   setupDiscovery();
@@ -365,7 +365,7 @@ test('missing characters, malformed replies, failed HTTP, and aborted discovery 
 test('switching persona or archive during generation discards stale character fiction instead of publishing it', async () => {
   setupDiscovery(); let switchArchive = false;
   mock.method(globalThis, 'fetch', async () => {
-    if (switchArchive) writeStoredValue('yyphone:wechat-chats', [{ id: 'main', type: 'direct', participantIds: ['a'], activeArchiveId: 'another', messages: [] }]);
+    if (switchArchive) writeStoredValue('muguet:wechat-chats', [{ id: 'main', type: 'direct', participantIds: ['a'], activeArchiveId: 'another', messages: [] }]);
     else writeStoredValue('pocketos:personas', { profiles: [], activeProfileId: 'other' });
     return Response.json({ choices: [{ message: { content: JSON.stringify(discoveryResult()) } }] });
   });
@@ -377,9 +377,9 @@ test('switching persona or archive during generation discards stale character fi
 
 test('both authors can use exactly the latest 150 visible messages; AU separates plot while retaining settings and five comments in one call', async () => {
   setupDiscovery();
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   chats[0].messages = Array.from({ length: 170 }, (_, i) => ({ id: String(i), senderId: i % 2 ? 'a' : 'user', kind: 'text', text: `对话序号${i}`, createdAt: now }));
-  writeStoredValue('yyphone:wechat-chats', chats); let calls = 0;
+  writeStoredValue('muguet:wechat-chats', chats); let calls = 0;
   mock.method(globalThis, 'fetch', async (_url: unknown, options?: RequestInit) => {
     calls++; const body = JSON.parse(String(options?.body)); const input = JSON.parse(body.messages.at(-1).content);
     assert.equal(input.experiences.messages.length, 150);
@@ -409,7 +409,7 @@ test('追更 sends all complete previous chapters and original author context, t
     generation: { authorType: 'character', topic: 'couple', authorCharId: 'a', authorCharName: '林渡', pairCharId: 'a', pairCharName: '林渡', playerName: '小满' } };
   let state = { ...emptyAo3State(), works: [work] };
   writeAo3State(state);
-  const draft = readAo3Draft(), chats = readStorageString('yyphone:wechat-chats');
+  const draft = readAo3Draft(), chats = readStorageString('muguet:wechat-chats');
   let calls = 0;
   mock.method(globalThis, 'fetch', async (_url: unknown, options?: RequestInit) => {
     calls++;
@@ -445,7 +445,7 @@ test('追更 sends all complete previous chapters and original author context, t
   writeAo3State(state);
   assert.deepEqual(readAo3State(), state); assert.ok(isAo3State(state));
   assert.equal(calls, 2); assert.deepEqual(readAo3Draft(), draft);
-  assert.equal(readStorageString('yyphone:wechat-chats'), chats);
+  assert.equal(readStorageString('muguet:wechat-chats'), chats);
 });
 test('failed, cancelled, malformed or over-limit continuations preserve the archive', async () => {
   setupDiscovery();

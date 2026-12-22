@@ -3,12 +3,12 @@ import { ANTHOLOGY_KEY, ANTHOLOGY_DRAFT_KEY, defaultAnthologyDraft, isAnthologyA
   readAnthologyArticles, readAnthologyDraft, type AnthologyArticle, type AnthologyDraft } from './anthology';
 
 export interface AnthologyArchive {
-  format: 'yyphone-anthology'; version: 1; exportedAt: string; articles: AnthologyArticle[]; draft: AnthologyDraft;
+  format: 'muguet-anthology'; version: 1; exportedAt: string; articles: AnthologyArticle[]; draft: AnthologyDraft;
 }
-export const createAnthologyArchive = (): AnthologyArchive => ({ format: 'yyphone-anthology', version: 1,
+export const createAnthologyArchive = (): AnthologyArchive => ({ format: 'muguet-anthology', version: 1,
   exportedAt: new Date().toISOString(), articles: readAnthologyArticles(), draft: readAnthologyDraft() });
 export function parseAnthologyArchive(value: unknown): AnthologyArchive {
-  if (!value || typeof value !== 'object' || !('format' in value) || value.format !== 'yyphone-anthology' ||
+  if (!value || typeof value !== 'object' || !('format' in value) || value.format !== 'muguet-anthology' ||
     !('version' in value) || value.version !== 1 || !('articles' in value) || !Array.isArray(value.articles) ||
     !value.articles.every(isAnthologyArticle) || new Set(value.articles.map(a => a.id)).size !== value.articles.length ||
     !('draft' in value) || !isAnthologyDraft(value.draft) || !('exportedAt' in value) || typeof value.exportedAt !== 'string')

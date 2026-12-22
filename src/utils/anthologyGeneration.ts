@@ -37,16 +37,16 @@ export function anthologyContext(draft: AnthologyDraft) {
   if (draft.manuscriptId && !source) throw new Error('选中的个人手稿已不存在，请重新选择。');
   if (source && source.body.length > 100000) throw new Error('这篇手稿过长，请先节选为 10 万字以内再邀请回应。');
   const query = [draft.direction, draft.material, source?.title ?? '', source?.body ?? ''].filter(Boolean);
-  const chat = draft.attachChats ? rows('yyphone:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === author.id) : undefined;
+  const chat = draft.attachChats ? rows('muguet:wechat-chats').find(c => c.type === 'direct' && Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === author.id) : undefined;
   const chats = (Array.isArray(chat?.messages) ? chat.messages : []).filter(row)
     .filter(m => !m.hidden && (m.senderId === 'user' || m.senderId === author.id) && !['thought', 'thinking', 'recalled'].includes(String(m.kind)))
     .slice(-draft.chatCount).map(m => ({ from: m.senderId === author.id ? author.name : '对话者', date: m.createdAt, text: describeForSummary(m, 1000) }));
   const scope = activeMemoryArchive(author.id);
   const inScope = (m: Row) => m.charId === author.id && (!m.archiveKey || m.archiveKey === scope) && typeof m.content === 'string';
-  const memories = draft.attachMemories ? rows('yyphone:memory-items').filter(inScope)
+  const memories = draft.attachMemories ? rows('muguet:memory-items').filter(inScope)
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(b.importance ?? 0) - Number(a.importance ?? 0) || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
     .slice(0, 20).map(m => String(m.content).slice(0, 1200)) : [];
-  const journal = draft.attachMemories ? rows('yyphone:memory-journal').filter(m => inScope(m) && !m.mergedInto)
+  const journal = draft.attachMemories ? rows('muguet:memory-journal').filter(m => inScope(m) && !m.mergedInto)
     .sort((a, b) => String(a.to ?? '').localeCompare(String(b.to ?? ''))).slice(-6).map(m => String(m.content).slice(0, 1200)) : [];
   return { author, userPersona: { id: user.id, name: user.name, identity: user.identity, personality: user.personality, background: user.background, speakingStyle: user.speakingStyle },
     supplement: getChatRelationContexts([author.id]),

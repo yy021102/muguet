@@ -106,19 +106,19 @@ test('verification responses cannot supply an arbitrary navigation link', async 
 test('no public fallback is contacted; custom services and clearing configuration isolate previous login', async () => {
   await clearDbStorage();
   assert.equal(readMusicService(), '');
-  writeStoredValue('yyphone:netease-music', { endpoint: 'https://zm.wwoyun.cn/' });
+  writeStoredValue('muguet:netease-music', { endpoint: 'https://zm.wwoyun.cn/' });
   assert.equal(readMusicService(), '', 'old public configuration must not keep contacting the retired default');
   assert.throws(() => saveMusicService('https://zm.wwoyun.cn'), /自建/);
-  assert.equal(isPersonaRecordKey('yyphone:netease-music'), false);
+  assert.equal(isPersonaRecordKey('muguet:netease-music'), false);
   assert.equal(saveMusicService(''), '');
-  assert.deepEqual(JSON.parse(readStorageString('yyphone:netease-music')!), { endpoint: '' });
+  assert.deepEqual(JSON.parse(readStorageString('muguet:netease-music')!), { endpoint: '' });
   saveMusicService('https://previous.invalid');
   saveMusicSession(readMusicService(), 'previous-session', profile);
   assert.equal(saveMusicService('https://own.invalid/api/'), 'https://own.invalid/api');
   assert.equal(readMusicService(), 'https://own.invalid/api'); assert.equal(readMusicSession(), null);
   saveMusicSession(readMusicService(), 'own-session', profile);
   assert.equal(saveMusicService(''), '');
-  assert.equal(readMusicSession(), null); assert.deepEqual(JSON.parse(readStorageString('yyphone:netease-music')!), { endpoint: '' });
+  assert.equal(readMusicSession(), null); assert.deepEqual(JSON.parse(readStorageString('muguet:netease-music')!), { endpoint: '' });
   let called = false;
   mock.method(globalThis, 'fetch', async (url: unknown, init: RequestInit) => {
     called = true; assert.equal(String(url), 'https://new.invalid/login/qr/key');

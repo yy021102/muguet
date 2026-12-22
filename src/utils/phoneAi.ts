@@ -139,7 +139,7 @@ export const generatePhoneScope = async (
   const memory = ['icity', 'shopping', 'all'].includes(scope) ? await buildMemoryInjection([ctx.charId], 'direct', recent.map(message => message.text).join('\n').slice(-1600), () => ctx.charName, { localOnly: true }) : undefined;
   assertArchive();
   const prevWallet = scope === 'wallet' ? (prev.wallet ?? readCharacterWallet(ctx.charId)) : null;
-  const chats: unknown = JSON.parse(readStorageString('yyphone:wechat-chats') ?? '[]');
+  const chats: unknown = JSON.parse(readStorageString('muguet:wechat-chats') ?? '[]');
   const chat = Array.isArray(chats) ? chats.find((item: unknown) => isRecord(item) &&
     item.type === 'direct' && Array.isArray(item.participantIds) &&
     item.participantIds.length === 1 && item.participantIds[0] === ctx.charId) : undefined;

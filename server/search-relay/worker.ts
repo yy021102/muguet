@@ -11,11 +11,11 @@ export default {
     const allowedOrigin = !!origin && (!origins.length || origins.includes(origin));
     const cors = new Headers({ 'Cache-Control': 'no-store', Vary: 'Origin',
       'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-      'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version, X-YYphone-Relay-Error',
+      'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version, X-Muguet-Relay-Error',
       ...(allowedOrigin ? { 'Access-Control-Allow-Origin': origin } : {}),
     });
     const error = (status: number, message: string) => {
-      const headers = new Headers(cors); headers.set('Content-Type', 'application/json'); headers.set('X-YYphone-Relay-Error', '1');
+      const headers = new Headers(cors); headers.set('Content-Type', 'application/json'); headers.set('X-Muguet-Relay-Error', '1');
       return new Response(JSON.stringify({ error: message }), { status, headers });
     };
     if (origin && !allowedOrigin) return error(403, 'Origin is not allowed');

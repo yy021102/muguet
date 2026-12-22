@@ -11,7 +11,7 @@ export type ChannelItem = {
   replyMedia?: Record<string, ChannelMedia>;
 };
 export type ChannelData = { posts: ChannelItem[]; rooms: ChannelItem[]; messages: ChannelItem[]; following: string[]; saved?: string[] };
-export const CHANNEL_DATA_KEY = 'yyphone:channels:life-v1';
+export const CHANNEL_DATA_KEY = 'muguet:channels:life-v1';
 export const CHANNEL_TOPICS = [
   { id: 'daily', label: '生活碎片', emoji: '☁', color: '#628e83', bg: 'linear-gradient(135deg,#deeee5,#ecf4ef 58%,#f8ecd6)' },
   { id: 'heart', label: '心动现场', emoji: '♡', color: '#ba7c90', bg: 'linear-gradient(135deg,#f5dce8,#fbedee 58%,#f5e6cb)' },

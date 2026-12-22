@@ -5,10 +5,10 @@ import { ALIPAY_STORAGE_KEY, readAlipayData, withIntimatePayReceipt, type Paymen
 import { activeMemoryArchive } from './memoryArchives';
 import { giftDateToday, giftMemoryContent } from './giftMemory';
 
-export const COUPLE_REWARDS_KEY = 'yyphone:couple-rewards';
-export const COUPLE_REWARDS_EVENT = 'yyphone:couple-rewards';
-const SPACES = 'yyphone:couple-spaces';
-const CHATS = 'yyphone:wechat-chats';
+export const COUPLE_REWARDS_KEY = 'muguet:couple-rewards';
+export const COUPLE_REWARDS_EVENT = 'muguet:couple-rewards';
+const SPACES = 'muguet:couple-spaces';
+const CHATS = 'muguet:wechat-chats';
 export type CouponOwner = 'user' | 'char';
 export const COUPLE_PRODUCTS = [
   { id: 'kiss', name: '亲亲券', price: 3, icon: 'heart', description: '向对方领取一个亲亲', rule: '给使用者一个符合你们关系、温柔自然的亲亲回应。' },
@@ -99,7 +99,7 @@ export const withCoupleDataWrite = serialized;
 const changed = (chat = false) => {
   if (typeof window === 'undefined' || !window.dispatchEvent) return;
   window.dispatchEvent(new Event(COUPLE_REWARDS_EVENT));
-  if (chat) window.dispatchEvent(new Event('yyphone:blocked-interactions'));
+  if (chat) window.dispatchEvent(new Event('muguet:blocked-interactions'));
 };
 export const settleCouplePoints = () => serialized(async () => {
   const all = readWallets(); let dirty = false;
@@ -164,9 +164,9 @@ export const useCoupleCoupon = (charId: string, owner: CouponOwner, productId: C
     [CHATS]: chats.map(c => c.id === chat.id ? { ...c, ...restored, coupleCouponRevision: requestId, messages: [...c.messages, message], updatedAt: at } : c),
   };
   if (productId === 'peace-bell') {
-    const interactions = readStoredValue('yyphone:blocked-contacts', [], (v): v is Row[] => Array.isArray(v) && v.every(record));
-    values['yyphone:blocked-contacts'] = interactions.map(i => i.chatId === chat.id && i.status === 'pending'
-      ? { ...i, status: i.type === 'friend-request' ? 'accepted' : 'drawer' } : i);
+    const interactions = readStoredValue('muguet:blocked-contacts', [], (v): v is Row[] => Array.isArray(v) && v.every(record));
+    values['muguet:blocked-contacts'] = interactions.map(i => i.chatId === chat.id && i.type === 'friend-request' && i.status === 'pending'
+      ? { ...i, status: 'accepted' } : i);
   }
   await setStorageItemsAtomically(values); changed(true); return use;
 });
@@ -249,7 +249,7 @@ export const fulfillCoupleLetter = (charId: string, useId: string, writer: Coupo
 export const fulfillCoupleGift = (request: CouponGiftTarget, productId: string, payment: PaymentSource = { type: 'balance' }, expectedPrice?: number) => serialized(async () => {
   const target = fulfillmentTarget(request.charId, request.useId, 'gift');
   if (target.use.fulfilledAt) return { messageId: target.use.fulfillmentMessageId!, alreadyCompleted: true };
-  const products = readStoredValue('yyphone:taobao-market-products', [], (v): v is Row[] => Array.isArray(v));
+  const products = readStoredValue('muguet:taobao-market-products', [], (v): v is Row[] => Array.isArray(v));
   const product = products.find(p => p.id === productId && p.category === 'shopping');
   if (!product || typeof product.title !== 'string' || !product.title.trim()) throw new Error('这件淘宝商品已不存在，请重新选择。');
   const cents = Math.round(Number(product.price) * 100);
@@ -270,18 +270,13 @@ export const fulfillCoupleGift = (request: CouponGiftTarget, productId: string, 
     const paid = { ...account, balance: card ? account.balance : (Math.round(account.balance * 100) - cents) / 100,
       intimateCards: card ? account.intimateCards.map(c => c.id === card.id ? { ...c, usedAmount: (Math.round(c.usedAmount * 100) + cents) / 100 } : c) : account.intimateCards };
     values[ALIPAY_STORAGE_KEY] = card ? withIntimatePayReceipt(paid, card.charId, `淘宝 · ${product.title} [情侣空间礼物券]`, amount) : paid;
-  } else {
-    const inventory = readStoredValue('yyphone:inventory', { items: [], backfilled: false }, (v): v is { items: Row[]; backfilled: boolean } => record(v) && Array.isArray(v.items));
-    values['yyphone:inventory'] = { ...inventory, items: [...inventory.items, { id: `inv-msg-${message.id}`, kind: 'gift', recipientId: 'user', title: product.title,
-      desc: product.desc ?? '', emoji: product.emoji || '🎁', imageUrl: product.imageUrl, price: amount, fromCharId: request.charId,
-      fromCharName: characterName(request.charId), shop: '淘宝', sourceMessageId: message.id, acquiredAt: at }] };
   }
   const gift = { name: product.title.slice(0, 100), direction: toCharacter ? 'player-to-character' as const : 'character-to-player' as const,
     date: giftDateToday(), scene: '在淘宝选购并送达，兑现情侣空间礼物券。', sourceKey: message.id };
-  const memories = readStoredValue('yyphone:memory-items', [], (v): v is Row[] => Array.isArray(v));
-  values['yyphone:memory-items'] = [...memories, { id: `memory:${message.id}`, charId: request.charId, archiveKey: activeMemoryArchive(request.charId),
+  const memories = readStoredValue('muguet:memory-items', [], (v): v is Row[] => Array.isArray(v));
+  values['muguet:memory-items'] = [...memories, { id: `memory:${message.id}`, charId: request.charId, archiveKey: activeMemoryArchive(request.charId),
     content: giftMemoryContent(gift), category: 'item', importance: 3, pinned: false, createdAt: at, updatedAt: at, recallCount: 0, source: 'chat', gift }];
   await setStorageItemsAtomically(values); changed(true);
-  window.dispatchEvent(new Event('yyphone:finance-change'));
+  window.dispatchEvent(new Event('muguet:finance-change'));
   return { messageId: message.id, alreadyCompleted: false };
 });

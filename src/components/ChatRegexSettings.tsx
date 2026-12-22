@@ -12,7 +12,7 @@ export function ChatRegexSettings({ settings, dark = false }: { settings: ChatRe
       const data = exportChatRegex(settings, ruleId);
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a'); link.href = url;
-      link.download = ruleId ? `yyphone-regex-${data.settings.rules[0].name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')}.json` : 'yyphone-regex.json';
+      link.download = ruleId ? `muguet-regex-${data.settings.rules[0].name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')}.json` : 'muguet-regex.json';
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) { setError(e instanceof Error ? e.message : '导出失败'); }
   };
@@ -37,7 +37,7 @@ export function ChatRegexSettings({ settings, dark = false }: { settings: ChatRe
           try {
             if (file.size > 6000000) throw new Error('规则文件过大。');
             const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
-            if (raw.format !== 'yyphone-chat-regex' || raw.version !== 1) throw new Error('请选择歪歪机导出的正则文件。');
+            if (raw.format !== 'muguet-chat-regex' || raw.version !== 1) throw new Error('请选择铃兰机导出的正则文件。');
             const imported = validateChatRegex(raw.settings);
             if (save({ ...settings, rules: [...settings.rules, ...imported.rules.map(rule => ({ ...rule, id: crypto.randomUUID() }))] })) setNotice('规则已导入');
           } catch (e) { setError(e instanceof Error ? e.message : '导入失败'); }

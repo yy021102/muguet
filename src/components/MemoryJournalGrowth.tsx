@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { showYyError } from './ErrorDialog';
+import { showMuguetError } from './ErrorDialog';
 import { JournalRegenerator } from './JournalRegenerator';
 import { JournalSummaryText } from './JournalSummaryText';
 import {
@@ -73,7 +73,7 @@ export const JournalPanel: React.FC<PanelProps> = ({ charId, charName, flash }) 
       const { created, merged } = await runJournal(charId);
       flash(created === 0 && merged === 0 ? '没有足够的新消息可以整理（至少 10 条）' : `新增 ${created} 篇${merged > 0 ? `，压缩合并 ${merged} 次` : ''}`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '整理流水账失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '整理流水账失败');
     } finally {
       setBusy(false);
       refresh();
@@ -87,7 +87,7 @@ export const JournalPanel: React.FC<PanelProps> = ({ charId, charName, flash }) 
       const merged = await compressJournal(charId);
       flash(merged === 0 ? '还没有超出上限的篇章，不需要压缩' : `压缩合并了 ${merged} 次`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '压缩流水账失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '压缩流水账失败');
     } finally {
       setBusy(false);
       refresh();
@@ -130,7 +130,7 @@ export const JournalPanel: React.FC<PanelProps> = ({ charId, charName, flash }) 
                   setEditing(null);
                   refresh();
                 } catch (error) {
-                  showYyError(error instanceof Error ? error.message : String(error), '保存流水账失败');
+                  showMuguetError(error instanceof Error ? error.message : String(error), '保存流水账失败');
                 }
               }}
             >
@@ -167,7 +167,7 @@ export const JournalPanel: React.FC<PanelProps> = ({ charId, charName, flash }) 
             const created = await regenerateJournal(charId, range);
             flash(`已重新生成 ${created} 篇流水账，可点篇章右上角铅笔编辑`);
           } catch (error) {
-            showYyError(error instanceof Error ? error.message : String(error), '重新生成流水账失败');
+            showMuguetError(error instanceof Error ? error.message : String(error), '重新生成流水账失败');
           } finally { setBusy(false); refresh(); }
         }} />
         <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -279,7 +279,7 @@ export const GrowthPanel: React.FC<PanelProps> = ({ charId, charName, flash }) =
       const note = await generateGrowthNote(charId);
       flash(note.status === 'pending' ? '已生成，请确认后生效' : '已生成并生效');
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '整理成长笔记失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '整理成长笔记失败');
     } finally {
       setBusy(false);
       refresh();

@@ -9,7 +9,7 @@ export function readAnthologyUser() {
   const active = collection && Array.isArray(collection.profiles)
     ? collection.profiles.find(p => record(p) && p.id === collection.activeProfileId) : undefined;
   const profile = record(active) ? active : {};
-  const wechat = readStoredValue('yyphone:wechat-profile', null, record);
+  const wechat = readStoredValue('muguet:wechat-profile', null, record);
   const desktop = readStoredValue('pocketos:user-profile', null, record);
   const label = text(profile.name);
   const name = text(profile.realName) || text(profile.nickname) || (!['默认人设', '未命名人设'].includes(label) ? label : '') || text(wechat?.name) || text(desktop?.name) || '我';

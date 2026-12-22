@@ -2,7 +2,7 @@ import { readAlipayData, writeAlipayData } from './alipayData';
 import { readStoredValue, writeStoredValue } from './localStorage';
 import type { PokerGame } from './zhaJinHua';
 
-const PROGRESS_KEY = 'yyphone:wechat:zha-jin-hua';
+const PROGRESS_KEY = 'muguet:wechat:zha-jin-hua';
 const isGame = (value: unknown): value is PokerGame => {
   if (!value || typeof value !== 'object') return false;
   const game = value as Partial<PokerGame>;
@@ -33,6 +33,6 @@ export function pokerLedger(gameId: string, phase: 'buy-in' | 'payout', amount: 
       category: '游戏',
     }, ...data.ledgerList],
   });
-  window.dispatchEvent(new Event('yyphone:finance-change'));
+  window.dispatchEvent(new Event('muguet:finance-change'));
   return next;
 }

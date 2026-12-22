@@ -26,16 +26,16 @@ const thread = (): PhoneWeChatThread => ({
   id: 'thread', targetId: 'npc', name: '小陈', remark: '同事小陈', avatarText: '陈', avatarBg: '#eee',
   messages: [{ id: 'old', sender: 'other', senderName: '小陈', text: '明天几点到公司', time: '10:00' }],
 });
-const chat = () => get('yyphone:wechat-chats')[0];
+const chat = () => get('muguet:wechat-chats')[0];
 const phone = () => get(CHECK_PHONE_STORAGE_KEY).a;
 const respond = (reply: unknown) => Response.json({ choices: [{ message: { content: JSON.stringify({ reply }) } }] });
 beforeEach(async () => {
   await clearDbStorage();
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: 'OWNER_SECRET', worldBooks: [] }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat', type: 'direct', participantIds: ['a'], activeArchiveId: 'one',
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat', type: 'direct', participantIds: ['a'], activeArchiveId: 'one',
     noteName: '', context: '', narratorEnabled: false, messages: [{ id: 'u', senderId: 'user', text: 'PRIVATE_PLAYER_CHAT', createdAt: new Date().toISOString() }] }]);
   writeStoredValue(CHECK_PHONE_STORAGE_KEY, { a: { charId: 'a', npcThreads: [thread()], wallpaperUrl: 'KEEP_WALLPAPER' } });
-  writeStoredValue('yyphone:api-presets', [{ id: 'api', name: '本地测试', endpoint: 'http://127.0.0.1:39123/v1', apiKey: 'fixture' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'api', name: '本地测试', endpoint: 'http://127.0.0.1:39123/v1', apiKey: 'fixture' }]);
 });
 afterEach(() => mock.restoreAll());
 
@@ -148,9 +148,9 @@ test('chat API corrects an omitted owner reaction once and never returns twice-o
 
 test('archive switches isolate pending events and reject a reply to the wrong archive', async () => {
   const sent = await sendPhoneProxyMessage('a', 'thread', '你好呀', '玩家');
-  const chats = get('yyphone:wechat-chats');
+  const chats = get('muguet:wechat-chats');
   chats[0].activeArchiveId = 'two'; chats[0].messages = [];
-  writeStoredValue('yyphone:wechat-chats', chats);
+  writeStoredValue('muguet:wechat-chats', chats);
   assert.deepEqual(pendingPhoneProxyEvents([], 'a'), []);
   assert.notEqual(activeMemoryArchive('a'), sent.archiveKey);
   await assert.rejects(replyToPhoneProxyMessage('a', 'thread', sent.messageId, sent.archiveKey, new AbortController().signal), /存档已切换/);
@@ -158,9 +158,9 @@ test('archive switches isolate pending events and reject a reply to the wrong ar
 
 test('a deleted and recreated owner chat cannot inherit unhandled events from the previous chat', async () => {
   const sent = await sendPhoneProxyMessage('a', 'thread', '你好呀', '玩家');
-  const chats = get('yyphone:wechat-chats');
+  const chats = get('muguet:wechat-chats');
   chats[0].id = 'replacement-chat'; chats[0].messages = [];
-  writeStoredValue('yyphone:wechat-chats', chats);
+  writeStoredValue('muguet:wechat-chats', chats);
   assert.deepEqual(pendingPhoneProxyEvents([], 'a'), []);
   mock.method(globalThis, 'fetch', async () => respond(['你好']));
   await assert.rejects(replyToPhoneProxyMessage('a', 'thread', sent.messageId, sent.archiveKey, new AbortController().signal), /原聊天已被删除/);

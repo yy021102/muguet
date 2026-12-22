@@ -18,18 +18,18 @@ const manuscript = (): AnthologyArticle => ({ id: 'article', authorId: 'a', auth
 beforeEach(async () => {
   values.clear(); await clearDbStorage();
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '作者关注人的尊严，温和但有判断。', worldBooks: [{ bookId: 'w' }] }, { id: 'b', name: '小夏', persona: '好奇' }]);
-  writeStoredValue('yyphone:api-presets', [{ id: 'main', name: '主 API', endpoint: 'https://anthology.invalid/v1', apiKey: 'fixture', model: 'model' }]);
-  writeStoredValue('yyphone:world-books', [{ id: 'w', name: '作者的世界', isGlobal: true, entries: [{ id: 'e', title: '身份', content: '作者在旧书店工作。', depth: 'front' }] }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'current', context: '角色与读者认识，但有独立的生活。', messages: [
+  writeStoredValue('muguet:api-presets', [{ id: 'main', name: '主 API', endpoint: 'https://anthology.invalid/v1', apiKey: 'fixture', model: 'model' }]);
+  writeStoredValue('muguet:world-books', [{ id: 'w', name: '作者的世界', isGlobal: true, entries: [{ id: 'e', title: '身份', content: '作者在旧书店工作。', depth: 'front' }] }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'current', context: '角色与读者认识，但有独立的生活。', messages: [
     { senderId: 'user', text: 'CHAT_SECRET_OLD', createdAt: '2026-11-14' }, { senderId: 'a', text: 'CHAT_SECRET_RECENT', createdAt: '2026-11-15' },
     { senderId: 'a', text: 'THOUGHT_SECRET', kind: 'thought', createdAt: '2026-11-15' }, { senderId: 'a', text: 'HIDDEN_SECRET', hidden: true, createdAt: '2026-11-15' },
   ] }, { id: 'chat-b', type: 'direct', participantIds: ['b'], messages: [{ senderId: 'b', text: 'OTHER_ROLE_SECRET', createdAt: '2026-11-15' }] }]);
-  writeStoredValue('yyphone:memory-items', [
+  writeStoredValue('muguet:memory-items', [
     { charId: 'a', archiveKey: JSON.stringify(['a', 'current']), content: 'CURRENT_MEMORY', importance: 4 },
     { charId: 'a', archiveKey: JSON.stringify(['a', 'old']), content: 'OLD_ARCHIVE_SECRET', importance: 5 },
     { charId: 'b', content: 'OTHER_MEMORY_SECRET' },
   ]);
-  writeStoredValue('yyphone:memory-journal', [{ charId: 'a', archiveKey: JSON.stringify(['a', 'current']), content: 'CURRENT_JOURNAL', to: '2026-11-15' }]);
+  writeStoredValue('muguet:memory-journal', [{ charId: 'a', archiveKey: JSON.stringify(['a', 'current']), content: 'CURRENT_JOURNAL', to: '2026-11-15' }]);
 });
 afterEach(() => mock.restoreAll());
 
@@ -49,7 +49,7 @@ test('optional sources are bounded to this author/current archive and never incl
 });
 
 test('generation creates a draft with independent-perspective rules and never writes chats or memories', async () => {
-  const before = ['yyphone:wechat-chats', 'yyphone:memory-items', 'yyphone:memory-journal'].map(readStorageString);
+  const before = ['muguet:wechat-chats', 'muguet:memory-items', 'muguet:memory-journal'].map(readStorageString);
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)), source = JSON.parse(body.messages[1].content);
     assert.match(body.messages[0].content, /不固定用/); assert.match(body.messages[0].content, /不声称做过联网查证/);
@@ -65,7 +65,7 @@ test('generation creates a draft with independent-perspective rules and never wr
   const result = await generateAnthologyArticle({ ...draft(), genre: 'essay', style: 'sharp' }, new AbortController().signal);
   assert.equal(result.authorName, '林渡'); assert.equal(result.title, '时间的价签');
   assert.deepEqual(readAnthologyArticles(), []);
-  assert.deepEqual(['yyphone:wechat-chats', 'yyphone:memory-items', 'yyphone:memory-journal'].map(readStorageString), before);
+  assert.deepEqual(['muguet:wechat-chats', 'muguet:memory-items', 'muguet:memory-journal'].map(readStorageString), before);
 });
 
 test('generation guidance leaves the compact UI descriptions unchanged and custom requirements stay explicit', async () => {
@@ -112,17 +112,17 @@ test('manuscripts retain concurrent favorites, reject stale overwrites and remai
 
 test('explicit sharing includes the complete article once and distinguishes fiction/thought from real events', () => {
   const original = manuscript(); shareAnthologyArticle(original, ['a', 'a']); shareAnthologyArticle(original, ['a']);
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   const notes = chats.find((c: any) => c.id === 'chat-a').messages.filter((m: any) => m.source === '文集');
   assert.equal(notes.length, 1); assert.match(notes[0].aiContext, /不是新发生的经历或对话承诺/); assert.match(notes[0].aiContext, /不能只看它用了多少时间/);
   assert.equal(notes[0].senderId, 'user'); assert.equal(notes[0].kind, 'link');
   assert.equal(notes[0].title, original.title); assert.ok(notes[0].content.includes(original.body));
   assert.match(toMessageContent(notes[0]), /这篇文章是你自己写的/);
-  writeStoredValue('yyphone:wechat-chats', chats.map((chat: any) => ({ ...chat, noteName: '', context: '', messages: chat.messages.map((message: any, index: number) => ({ id: `fixture-${index}`, ...message })) })));
+  writeStoredValue('muguet:wechat-chats', chats.map((chat: any) => ({ ...chat, noteName: '', context: '', messages: chat.messages.map((message: any, index: number) => ({ id: `fixture-${index}`, ...message })) })));
   assert.ok(String(buildPrompt({ chatId: 'chat-a' }).at(-1)?.content).includes(original.body));
   assert.equal(chats.find((c: any) => c.id === 'chat-b').messages.length, 1);
   shareAnthologyArticle(original, ['b']);
-  const other = JSON.parse(readStorageString('yyphone:wechat-chats')!).find((c: any) => c.id === 'chat-b').messages.at(-1);
+  const other = JSON.parse(readStorageString('muguet:wechat-chats')!).find((c: any) => c.id === 'chat-b').messages.at(-1);
   assert.match(toMessageContent(other), /分享者不等于作者/);
   assert.ok(!toMessageContent(other).includes('这篇文章是你自己写的'));
 });
@@ -155,7 +155,7 @@ test('personal manuscripts retain user authorship, share as user writing and onl
   const encoded = JSON.stringify(context);
   for (const hidden of ['PHOTO_SECRET', 'INACTIVE_PERSONA_SECRET', 'UNSELECTED_MANUSCRIPT_SECRET', 'CHAT_SECRET_RECENT']) assert.ok(!encoded.includes(hidden));
   shareAnthologyArticle(own, ['a']);
-  const chats = JSON.parse(readStorageString('yyphone:wechat-chats')!);
+  const chats = JSON.parse(readStorageString('muguet:wechat-chats')!);
   assert.match(chats[0].messages.at(-1).aiContext, /个人手稿，由玩家自己写作/);
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)), input = JSON.parse(body.messages[1].content);
@@ -184,7 +184,7 @@ test('responding to a deleted or edited manuscript cannot silently use a stale s
 test('article discussion persists before AI, keeps author identity, and survives later edits', async () => {
   const original = saveAnthologyArticle(manuscript());
   const comment = addAnthologyDiscussion(original.id, '忙碌也可能让人踏实，你怎么看？');
-  const chatsBefore = readStorageString('yyphone:wechat-chats');
+  const chatsBefore = readStorageString('muguet:wechat-chats');
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     const request = JSON.parse(String(init?.body)), input = JSON.parse(request.messages[1].content);
     assert.match(request.messages[0].content, /原作者/);
@@ -196,7 +196,7 @@ test('article discussion persists before AI, keeps author identity, and survives
   });
   await replyToAnthologyDiscussion(original.id, comment.id, new AbortController().signal);
   assert.match(readAnthologyArticles()[0].discussion![0].reply!.body, /自己选择/);
-  assert.equal(readStorageString('yyphone:wechat-chats'), chatsBefore);
+  assert.equal(readStorageString('muguet:wechat-chats'), chatsBefore);
   saveAnthologyArticle({ ...original, title: '改一个题目' }, original);
   assert.ok(readAnthologyArticles()[0].discussion![0].reply);
   await assert.rejects(replyToAnthologyDiscussion(original.id, comment.id, new AbortController().signal), /已经回应/);

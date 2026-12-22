@@ -26,7 +26,7 @@ const prompt = (options: Partial<Parameters<typeof buildPrompt>[0]> = {}) =>
 const timeContext = (messages: ReturnType<typeof buildPrompt>) =>
   messages.find(item => item.role === 'system' && item.content.startsWith('【当前时间】'))?.content ?? '';
 const storeMessages = (messages: PromptChatMessage[]) =>
-  setStorageItemsAtomically({ 'yyphone:wechat-chats': [conversation(messages)] });
+  setStorageItemsAtomically({ 'muguet:wechat-chats': [conversation(messages)] });
 
 beforeEach(async () => {
   mock.timers.enable({ apis: ['Date'], now });
@@ -34,7 +34,7 @@ beforeEach(async () => {
   await clearDbStorage();
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', avatarUrl: '', persona: '直率而体贴', worldBooks: [] }],
-    'yyphone:wechat-chats': [conversation([])],
+    'muguet:wechat-chats': [conversation([])],
   });
 });
 afterEach(() => mock.timers.reset());
@@ -45,7 +45,7 @@ test('unanswered messages retain distinct sending times even when generated toge
     message('new-one', '饭已经吃完啦', '2026-11-03T15:21:00+08:00'),
     message('new-two', '刚回到家', now.toISOString()),
   ]);
-  const original = readStorageString('yyphone:wechat-chats');
+  const original = readStorageString('muguet:wechat-chats');
   for (const structuredHistory of [false, true]) {
     const result = prompt({ structuredHistory, currentInput: '刚回到家' });
     const oldIndex = result.findIndex(item => item.role === 'user' && item.content.includes('我刚刚出门'));
@@ -58,7 +58,7 @@ test('unanswered messages retain distinct sending times even when generated toge
     assert.match(timeContext(result), /较早消息中的“刚刚”“现在”“等会儿”/);
     assert.equal(result.at(-1)?.content, '刚回到家');
     assert.equal(result.filter(item => item.role === 'user').length, 3);
-    assert.equal(readStorageString('yyphone:wechat-chats'), original);
+    assert.equal(readStorageString('muguet:wechat-chats'), original);
   }
 });
 
@@ -130,7 +130,7 @@ test('time zone applies equally to historical sends, the latest input and genera
 });
 
 test('mounted history keeps its original time and never becomes the current chat latest message', async () => {
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': [
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': [
     { ...conversation([message('old', '旧留言', '2026-11-03T13:22:00+08:00')]), attachHistory: true, attachedHistoryChatIds: ['other'] },
     { ...conversation([message('attached', '另一个群刚刚聊的', now.toISOString(), 'a')]), id: 'other', type: 'group' },
   ] });

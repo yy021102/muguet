@@ -29,7 +29,7 @@ export async function deleteWeChatContact(contactId: string) {
     ...contact, linkedNpcIds: nextNpcs.filter(npc => npc.linkedCharIds.includes(contact.id)).map(npc => npc.id),
     ...(Array.isArray(contact.npcs) ? { npcs: [] } : {}), ...(Array.isArray(contact.npcList) ? { npcList: [] } : {}),
   }));
-  const chats = rows('yyphone:wechat-chats');
+  const chats = rows('muguet:wechat-chats');
   const removedChatIds = new Set(chats.filter(chat => chat.type === 'direct' && chat.participantIds?.some((id: string) => deletedIds.has(id))).map(chat => chat.id));
   const nextChats = chats.filter(chat => !removedChatIds.has(chat.id)).map(chat => {
     const leaving = (chat.participantIds ?? []).filter((id: string) => deletedIds.has(id));
@@ -47,8 +47,8 @@ export async function deleteWeChatContact(contactId: string) {
       ...(chat.attachedHistoryCounts ? { attachedHistoryCounts: Object.fromEntries(Object.entries(chat.attachedHistoryCounts).filter(([id]) => !removedChatIds.has(id))) } : {}),
     };
   });
-  await setStorageItemsAtomically({ 'pocketos:wechat-contacts': nextContacts, 'yyphone:wechat-chats': nextChats, [CHARACTER_NPCS_STORAGE_KEY]: nextNpcs,
+  await setStorageItemsAtomically({ 'pocketos:wechat-contacts': nextContacts, 'muguet:wechat-chats': nextChats, [CHARACTER_NPCS_STORAGE_KEY]: nextNpcs,
     [PHONE_PROXY_EVENTS_KEY]: rows(PHONE_PROXY_EVENTS_KEY).filter(item => item.charId !== contactId),
     [ALIAS_ACCOUNTS_KEY]: aliasStateWithoutCharacter(readAliasState(), contactId) });
-  if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('yyphone:alias-accounts'));
+  if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('muguet:alias-accounts'));
 }

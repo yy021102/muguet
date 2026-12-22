@@ -97,8 +97,6 @@ interface SettingsAppProps {
   onSaveRuntimeSettings: (settings: ChatRuntimeSettings, resumeKeepAlive?: boolean) => Promise<boolean>;
   keepAliveStatus: string;
   onBack: () => void;
-  showStatusBar: boolean;
-  onToggleStatusBar: () => boolean;
   followSystemDark: boolean;
   onToggleFollowSystemDark: () => boolean;
   onLockScreen: () => void;
@@ -114,8 +112,6 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   onSaveRuntimeSettings,
   keepAliveStatus,
   onBack,
-  showStatusBar,
-  onToggleStatusBar,
   followSystemDark,
   onToggleFollowSystemDark,
   onLockScreen,
@@ -384,7 +380,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
       const data = getAllCachedStorageItems();
       const exportedAt = new Date();
       const content = JSON.stringify(
-        { format: 'yyphone-backup', version: 1, exportedAt: exportedAt.toISOString(), data },
+        { format: 'muguet-backup', version: 1, exportedAt: exportedAt.toISOString(), data },
         null,
         2
       );
@@ -412,7 +408,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
       if (
         !imported ||
         typeof imported !== 'object' ||
-        (imported as { format?: unknown }).format !== 'yyphone-backup' ||
+        (imported as { format?: unknown }).format !== 'muguet-backup' ||
         (imported as { version?: unknown }).version !== 1
       ) {
         throw new Error('文件格式不正确或版本不受支持。');
@@ -454,7 +450,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   };
 
   const handleFactoryReset = async () => {
-    if (!window.confirm('恢复出厂设置将永久清除本浏览器中歪歪机的全部本地数据（包括聊天、角色、设置、API 配置和备份），且无法撤销。建议先导出备份。确定继续吗？')) {
+    if (!window.confirm('恢复出厂设置将永久清除本浏览器中铃兰机的全部本地数据（包括聊天、角色、设置、API 配置和备份），且无法撤销。建议先导出备份。确定继续吗？')) {
       return;
     }
     try {
@@ -867,7 +863,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 } catch { setBackupError('备份命名设置保存失败，请重试。'); }
               }} />
             </label>
-            <p className="break-all text-[10px] text-slate-400">文件名：{backupDateNaming ? 'yyphone-backup-年-月-日_时-分-秒.json' : 'yyphone-backup.json'}</p>
+            <p className="break-all text-[10px] text-slate-400">文件名：{backupDateNaming ? 'muguet-backup-年-月-日_时-分-秒.json' : 'muguet-backup.json'}</p>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -901,7 +897,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             </button>
           </div>
         </section>
-        <footer className="settings-footer">YYphone · 你的随身小世界</footer>
+        <footer className="settings-footer">铃兰机 Muguet · 你的随身小世界</footer>
       </div>
     </div>
   );

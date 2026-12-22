@@ -35,9 +35,9 @@ GitHub Pages / Cloudflare Pages 继续托管小手机前端；本目录的 Node 
 仓库根目录 `render.yaml` 已配置一个 **Free** 音乐服务，使用现有 Dockerfile、Node 22、新加坡区域及 `/health` 健康检查。不会创建数据库或付费磁盘，也不随小手机的普通提交自动重建音乐服务。
 
 1. 将配置推送到自己的 GitHub 仓库后，用 GitHub 登录 [Render](https://dashboard.render.com/)。
-2. 使用 [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fyy021102%2FYYphone) 或 **New → Blueprint**，选择本仓库。部署前核对只有一个 `yyphone-music` 服务，套餐为 **Free**。
-3. 已允许小手机当前的两个来源：`https://yyphone.pages.dev` 和 `https://yy021102.github.io`。如使用其他域名，在音乐服务的 Environment 修改 `ALLOWED_ORIGINS`，多个来源用英文逗号隔开，不带网页路径。
-4. 服务显示 Live 后，复制其 HTTPS 地址，打开 `/health` 应返回 `service: yyphone-music`。再填进小手机「一起听 → 网易云音乐 → 音乐服务设置」保存测试，实际扫码验证。
+2. 使用 [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fyy021102%2Fmuguet) 或 **New → Blueprint**，选择本仓库。部署前核对只有一个 `muguet-music` 服务，套餐为 **Free**。
+3. 铃兰机默认允许的来源为 `https://yy021102.github.io`。如使用其他域名，在音乐服务的 Environment 修改 `ALLOWED_ORIGINS`，多个来源用英文逗号隔开，不带网页路径。
+4. 服务显示 Live 后，复制其 HTTPS 地址，打开 `/health` 应返回 `service: muguet-music`。再填进小手机「一起听 → 网易云音乐 → 音乐服务设置」保存测试，实际扫码验证。
 5. 确认登录、歌单、播放可用后，按上方的 `VITE_NETEASE_API_URL` / `NETEASE_API_URL` 配置前端默认地址。
 
 如果手动创建 Web Service：Root Directory 填 `server/music-api`，Language 选 Docker，Dockerfile Path 填 `./Dockerfile`，套餐选 Free，环境变量同上，不要运行小手机的前端构建命令。
@@ -51,8 +51,8 @@ Vercel 可直接连接 GitHub 仓库，并只部署其中一个目录（[官方�
 1. 先将本次改动提交、推送到你自己的 GitHub 仓库。
 2. 登录 [Vercel](https://vercel.com/new)，用 GitHub 登录，导入这个小手机仓库。
 3. **Root Directory（根目录）选 `server/music-api`**，不要选整个小手机；Framework Preset 选 **Other**。安装、输出目录等已在本目录 `vercel.json` 配好，不需要运行前端构建，也不要把 `npm start` 填成构建命令。
-4. 在 Environment Variables 添加 `ALLOWED_ORIGINS`，值为你的小手机网页来源。例如网页是 `https://alice.github.io/YYppphh/`，这里填 `https://alice.github.io`。自定义域名填其实际来源；多个来源用英文逗号分开。不需要填写网易云账号、密码、Cookie 或聊天 API Key。
-5. 点 **Deploy**。部署完成后，从 Domains 复制稳定的生产地址，例如 `https://你的音乐项目.vercel.app`，不要用每次变化的预览地址。打开这个地址的 `/health`，应看到 `"service":"yyphone-music"`。
+4. 在 Environment Variables 添加 `ALLOWED_ORIGINS`，值为你的小手机网页来源。例如网页是 `https://alice.github.io/Muguet/`，这里填 `https://alice.github.io`。自定义域名填其实际来源；多个来源用英文逗号分开。不需要填写网易云账号、密码、Cookie 或聊天 API Key。
+5. 点 **Deploy**。部署完成后，从 Domains 复制稳定的生产地址，例如 `https://你的音乐项目.vercel.app`，不要用每次变化的预览地址。打开这个地址的 `/health`，应看到 `"service":"muguet-music"`。
 6. 回到小手机「一起听 → 网易云音乐 → 音乐服务设置」，填这个地址，保存并测试，然后扫码。先确认自己能登录与播放，再做下一步。
 7. 如果想让玩家免填：在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 新建变量 **`NETEASE_API_URL`**，值为上述生产地址；再在 Actions 中重新运行 Deploy to GitHub Pages 工作流。后续构建的网页就会自带这个地址。
 
@@ -67,8 +67,8 @@ Vercel 项目的**生产地址**需要允许小手机直接访问。如果 `/hea
 也可以在本目录构建镜像：
 
 ```powershell
-docker build -t yyphone-music .
-docker run --rm -p 127.0.0.1:3001:3001 -e ALLOWED_ORIGINS=https://你的用户名.github.io yyphone-music
+docker build -t muguet-music .
+docker run --rm -p 127.0.0.1:3001:3001 -e ALLOWED_ORIGINS=https://你的用户名.github.io muguet-music
 ```
 
 上述 Docker 端口仅绑定本机，供同一台服务器的 HTTPS 反向代理访问。部署完成后访问 `/health` 可检查服务是否启动，前端「保存并测试」则会检查实际的二维码接口。

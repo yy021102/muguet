@@ -7,9 +7,9 @@ import { buildGrowthInjection, buildJournalInjection } from './journalData';
 import { requestConfiguredAiText } from './aiApi';
 import { initializeDbStorage, setStorageItemsAtomically } from './dbStorage';
 
-export const INSPECTION_KEY = 'yyphone:phone-inspections';
-export const INSPECTION_ACTIONS_KEY = 'yyphone:phone-inspection-actions';
-const CHATS = 'yyphone:wechat-chats', CONTACTS = 'pocketos:wechat-contacts';
+export const INSPECTION_KEY = 'muguet:phone-inspections';
+export const INSPECTION_ACTIONS_KEY = 'muguet:phone-inspection-actions';
+const CHATS = 'muguet:wechat-chats', CONTACTS = 'pocketos:wechat-contacts';
 const record = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const list = (key: string): Record<string, any>[] => readStoredValue(key, [], (v): v is Record<string, any>[] => Array.isArray(v) && v.every(record));
 export type InspectionLine = { from: string; text: string; own: boolean; image?: string; avatar?: string; targetId?: string; time?: string };
@@ -45,9 +45,9 @@ const safeImage = (value: unknown): string | undefined => typeof value === 'stri
 const visibleChats = (options = DEFAULT_INSPECTION_OPTIONS) => chats().filter(c => c.type !== 'observer' && !options.hiddenChatIds.includes(c.id));
 export const inspectionChatChoices = () => chats().filter(c => c.type !== 'observer').sort((a,b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))).map(c => ({ id: c.id as string, title: titleOf(c), avatar: safeImage(c.avatars?.[c.participantIds[0]] || contacts().find(p => p.id === c.participantIds[0])?.avatarUrl) }));
 export function readInspectionOptions(actorId: string): InspectionOptions {
-  return readStoredValue(`yyphone:phone-inspection-options:${actorId}`, DEFAULT_INSPECTION_OPTIONS, (v): v is InspectionOptions => record(v) && Array.isArray(v.hiddenChatIds) && v.hiddenChatIds.every((id: unknown) => typeof id === 'string') && typeof v.allowMessages === 'boolean');
+  return readStoredValue(`muguet:phone-inspection-options:${actorId}`, DEFAULT_INSPECTION_OPTIONS, (v): v is InspectionOptions => record(v) && Array.isArray(v.hiddenChatIds) && v.hiddenChatIds.every((id: unknown) => typeof id === 'string') && typeof v.allowMessages === 'boolean');
 }
-export const saveInspectionOptions = (actorId: string, options: InspectionOptions) => writeStoredValue(`yyphone:phone-inspection-options:${actorId}`, options);
+export const saveInspectionOptions = (actorId: string, options: InspectionOptions) => writeStoredValue(`muguet:phone-inspection-options:${actorId}`, options);
 export function readInspectionContacts(actorId: string, options = DEFAULT_INSPECTION_OPTIONS) {
   const hiddenContacts = new Set(chats().filter(c => c.type === 'direct' && options.hiddenChatIds.includes(c.id)).flatMap(c => c.participantIds));
   return contacts().filter(c => !hiddenContacts.has(c.id)).map(contact => {

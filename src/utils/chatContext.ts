@@ -15,7 +15,7 @@ const isDirectChat = (chat: unknown): chat is {
     (chat.context === undefined || typeof chat.context === 'string');
 
 export const getChatRelationContexts = (contactIds: string[]): string[] => {
-  const storedChats = readStoredValue<unknown[]>('yyphone:wechat-chats', [], Array.isArray);
+  const storedChats = readStoredValue<unknown[]>('muguet:wechat-chats', [], Array.isArray);
   const chats = storedChats.filter(isDirectChat);
   const contexts: string[] = [];
   const seen = new Set<string>();

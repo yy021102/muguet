@@ -1,7 +1,7 @@
 import { isChannelData, record, type ChannelData, type ChannelKind } from './channelLife';
 import { isChannelProfile, type ChannelProfileStore } from './channelProfile';
 
-export type ChannelArchive = { format: 'yyphone-channels'; version: 1; exportedAt: string; data: ChannelData; profile: ChannelProfileStore };
+export type ChannelArchive = { format: 'muguet-channels'; version: 1; exportedAt: string; data: ChannelData; profile: ChannelProfileStore };
 /** Keep ongoing streams and only the latest three ended streams, ordered by their end time. */
 export function trimChannelReplays(data: ChannelData): ChannelData {
   const ended = data.rooms.filter(room => room.ended).sort((a, b) => (b.endedAt ?? b.time) - (a.endedAt ?? a.time));
@@ -14,10 +14,10 @@ export function clearChannelSection(data: ChannelData, kind: ChannelKind): Chann
   return { ...data, [kind]: [] };
 }
 export function createChannelArchive(data: ChannelData, profile: ChannelProfileStore): ChannelArchive {
-  return structuredClone({ format: 'yyphone-channels', version: 1, exportedAt: new Date().toISOString(), data: trimChannelReplays(data), profile });
+  return structuredClone({ format: 'muguet-channels', version: 1, exportedAt: new Date().toISOString(), data: trimChannelReplays(data), profile });
 }
 export function parseChannelArchive(value: unknown): ChannelArchive {
-  if (!record(value) || value.format !== 'yyphone-channels' || value.version !== 1 || typeof value.exportedAt !== 'string' ||
+  if (!record(value) || value.format !== 'muguet-channels' || value.version !== 1 || typeof value.exportedAt !== 'string' ||
     !isChannelData(value.data) || !isChannelProfile(value.profile)) throw new Error('文件不是有效的视频号备份。');
   const ids = [...value.data.posts, ...value.data.rooms, ...value.data.messages].map(item => item.id);
   if (ids.some(id => !id.trim()) || new Set(ids).size !== ids.length) throw new Error('备份中的内容编号重复或缺失。');

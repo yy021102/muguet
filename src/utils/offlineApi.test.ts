@@ -17,7 +17,7 @@ const secondary = { endpoint: 'https://offline.invalid/v1', apiKey: 'offline-key
 const story: OfflineStory = { id: 's', title: '雨', characterIds: [], personaId: '', worldBookIds: [], presetId: '',
   wechatContextCount: 0, autoChoices: false, contextMessages: 20, ended: false, createdAt: '2026-11-08T10:00:00Z', updatedAt: '2026-11-08T10:00:00Z',
   messages: [{ id: 'm', role: 'ai', versions: ['他们一起走进书店。'], versionIndex: 0, createdAt: '2026-11-08T10:00:00Z' }] };
-beforeEach(async () => { values.clear(); await clearDbStorage(); writeStoredValue('yyphone:api-presets', [main]); });
+beforeEach(async () => { values.clear(); await clearDbStorage(); writeStoredValue('muguet:api-presets', [main]); });
 afterEach(() => mock.restoreAll());
 
 test('offline summaries follow the selected API output limit without an internal token ceiling', async () => {
@@ -29,7 +29,7 @@ test('offline summaries follow the selected API output limit without an internal
   });
   await summarizeOfflineStory(story, undefined);
   assert.ok(!Object.hasOwn(bodies[0], 'max_tokens'));
-  writeStoredValue('yyphone:api-presets', [{ ...main, maxTokens: 12000 }]);
+  writeStoredValue('muguet:api-presets', [{ ...main, maxTokens: 12000 }]);
   await summarizeOfflineStory(story, undefined);
   assert.equal(bodies[1].max_tokens, 12000);
   saveOfflineApi(secondary);
@@ -37,7 +37,7 @@ test('offline summaries follow the selected API output limit without an internal
   assert.equal(bodies[2].model, secondary.model);
   assert.ok(!Object.hasOwn(bodies[2], 'max_tokens'));
   saveOfflineApi(EMPTY_OFFLINE_API);
-  writeStoredValue('yyphone:api-presets', [{ ...main, maxTokens: 700 }]);
+  writeStoredValue('muguet:api-presets', [{ ...main, maxTokens: 700 }]);
   await assert.rejects(summarizeOfflineStory(story, undefined), /最大输出 Token/);
   assert.equal(bodies.length, 4);
 });
@@ -49,10 +49,10 @@ test('native Gemini summaries also use only the configured output cap', async ()
     return Response.json({ candidates: [{ content: { parts: [{ text: '书店见面的经历。' }] }, finishReason: 'STOP' }] });
   });
   const google = { ...main, endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-test' };
-  writeStoredValue('yyphone:api-presets', [google]);
+  writeStoredValue('muguet:api-presets', [google]);
   await summarizeOfflineStory(story, undefined);
   assert.ok(!Object.hasOwn(bodies[0].generationConfig, 'maxOutputTokens'));
-  writeStoredValue('yyphone:api-presets', [{ ...google, maxTokens: 12000 }]);
+  writeStoredValue('muguet:api-presets', [{ ...google, maxTokens: 12000 }]);
   await summarizeOfflineStory(story, undefined);
   assert.equal(bodies[1].generationConfig.maxOutputTokens, 12000);
 });
@@ -80,7 +80,7 @@ test('offline generation falls back to main when empty, uses its own API for all
 });
 
 test('a complete secondary API works without any main API, and incomplete/invalid settings do not overwrite the saved connection', async () => {
-  writeStoredValue('yyphone:api-presets', []);
+  writeStoredValue('muguet:api-presets', []);
   saveOfflineApi(secondary);
   let calls = 0;
   mock.method(globalThis, 'fetch', async () => { calls++; return Response.json({ choices: [{ message: { content: '书店的门开着。' } }] }); });

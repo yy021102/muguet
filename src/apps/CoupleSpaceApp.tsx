@@ -579,7 +579,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
       <div className="absolute top-1/3 -right-20 w-64 h-64 rounded-full bg-sky-100/30 blur-3xl pointer-events-none" />
 
       {/* 顶栏 */}
-      {activePage === 'none' && <header aria-label="情侣空间导航" className="sticky top-0 z-30 grid grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2 glass-nav px-4 pt-[env(safe-area-inset-top,0px)] md:pt-2.5 pb-1.5 shrink-0 border-b border-white/60">
+      {activePage === 'none' && <header aria-label="情侣空间导航" className="sticky top-0 z-30 grid grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2 glass-nav px-4 pt-[var(--safe-top,0px)] md:pt-2.5 pb-1.5 shrink-0 border-b border-white/60">
             <button type="button" onClick={onBack} aria-label="返回上一级" className="w-10 h-10 flex items-center justify-center rounded-full text-[#2C4A5C] hover:bg-black/5 active:scale-95"><ArrowLeft size={20} strokeWidth={2.4} /></button>
             <select
               aria-label="选择情侣空间角色"

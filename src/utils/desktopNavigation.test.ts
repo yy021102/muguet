@@ -10,14 +10,14 @@ import { DESKTOP_PAGES, desktopPageAfterSwipe, isDesktopActivity } from './deskt
 
 Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: { getItem: () => null }, addEventListener() {} } });
 
-test('desktop identities are unique, place WeChat in the shared dock and route remaining second-page activities', () => {
-  assert.deepEqual(MAIN_GRID_APPS.map(app => app.id), ['world_book', 'phone_explorer', 'alipay', 'taobao', 'forum', 'pomodoro', 'offline_mode', 'couple_space']);
-  assert.deepEqual(DOCK_APPS.map(app => app.id), ['settings', 'customizer', 'memory', 'wechat']);
-  assert.deepEqual(SECOND_PAGE_APPS.map(app => app.id), ['icons', 'roles', 'channels', 'moments', 'wechat-reading', 'games', 'text-adventure', 'time-capsule', 'divination', 'little-sip', 'kitchen', 'ao3', 'anthology']);
+test('desktop identities preserve the first-page shortcuts and fixed utility dock', () => {
+  assert.deepEqual(MAIN_GRID_APPS.map(app => app.id), ['wechat', 'offline_mode', 'roles', 'persona']);
+  assert.deepEqual(DOCK_APPS.map(app => app.id), ['settings', 'customizer', 'world_book', 'tutorial']);
+  assert.deepEqual(SECOND_PAGE_APPS.map(app => app.id), ['phone_explorer', 'alipay', 'taobao', 'forum', 'pomodoro', 'couple_space', 'memory', 'channels', 'moments', 'wechat-reading', 'games', 'divination', 'ao3', 'anthology']);
   assert.equal(new Set(ALL_APPS.map(app => app.id)).size, ALL_APPS.length);
   assert.equal(ALL_APPS.length, MAIN_GRID_APPS.length + DOCK_APPS.length + SECOND_PAGE_APPS.length);
-  for (const app of SECOND_PAGE_APPS) assert.equal(isDesktopActivity(app.id), !['icons', 'ao3', 'anthology'].includes(app.id));
-  for (const app of [...MAIN_GRID_APPS, ...DOCK_APPS]) assert.equal(isDesktopActivity(app.id), false);
+  for (const app of SECOND_PAGE_APPS) assert.equal(isDesktopActivity(app.id), ['channels', 'moments', 'wechat-reading', 'games', 'divination'].includes(app.id));
+  for (const app of [...MAIN_GRID_APPS, ...DOCK_APPS]) assert.equal(isDesktopActivity(app.id), ['roles', 'persona'].includes(app.id));
   assert.equal(isDesktopActivity(null), false);
   assert.equal(isDesktopActivity(undefined), false);
 });

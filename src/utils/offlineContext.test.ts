@@ -18,7 +18,7 @@ const story: OfflineStory = { id: 's', title: '书店', characterIds: ['a'], per
 const contacts = [{ id: 'a', name: '林渡', avatarUrl: '', persona: '温和' }, { id: 'b', name: '小夏', avatarUrl: '', persona: '' }];
 function setupChats() {
   writeStoredValue('pocketos:wechat-contacts', contacts);
-  writeStoredValue('yyphone:wechat-chats', [
+  writeStoredValue('muguet:wechat-chats', [
     { id: 'direct-a', type: 'direct', participantIds: ['a'], context: '私聊补充：两人已约好周日见面', messages: [
       { senderId: 'a', text: '过早的私聊不带入' }, { senderId: 'user', text: '记得带伞' }, { senderId: 'a', text: '我会提前到' },
       { senderId: 'a', kind: 'thought', text: '心声不可挂载' }, { senderId: 'a', hidden: true, text: '隐藏消息不可挂载' },
@@ -50,7 +50,7 @@ test('dialogue supplements are independent of message count, and legacy stories 
 });
 test('real offline generation includes dialogue supplements and selected group background while retaining the no-thought rule', async () => {
   setupChats();
-  writeStoredValue('yyphone:api-presets', [{ id: 'test', name: 'test', endpoint: 'https://offline.invalid/v1', apiKey: 'fixture', model: 'test' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'test', name: 'test', endpoint: 'https://offline.invalid/v1', apiKey: 'fixture', model: 'test' }]);
   mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
     const prompt = JSON.parse(String(init?.body)).messages[0].content;
     assert.match(prompt, /两人已约好周日见面/); assert.match(prompt, /小夏：我订好了位置/); assert.match(prompt, /线下不生成角色心声/);

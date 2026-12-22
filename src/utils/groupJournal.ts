@@ -5,7 +5,7 @@ import { readStorageString, writeStoredValue } from './localStorage';
 import { replaceJournalRange, selectJournalRange, type JournalRange } from './journalRange';
 import { splitJournalMessages, summarizeJournal, summarizeJournalParts } from './journalPolicy';
 
-export const GROUP_JOURNAL_KEY = 'yyphone:group-journal';
+export const GROUP_JOURNAL_KEY = 'muguet:group-journal';
 
 interface GroupMessage extends Record<string, unknown> {
   id: string;
@@ -96,7 +96,7 @@ const isGroupChat = (chat: unknown): chat is GroupChat =>
     ['id', 'senderId', 'text', 'createdAt'].every((key) => typeof m[key] === 'string'));
 
 const readChat = (chatId: string): GroupChat => {
-  const raw: unknown = JSON.parse(readStorageString('yyphone:wechat-chats') ?? '[]');
+  const raw: unknown = JSON.parse(readStorageString('muguet:wechat-chats') ?? '[]');
   if (!Array.isArray(raw)) throw new Error('聊天记录格式无效，无法读取群聊流水账。');
   const chat = raw.find((item) => object(item) && item.id === chatId);
   if (!isGroupChat(chat)) {
@@ -149,7 +149,7 @@ const guard = (chat: GroupChat) => {
 const sourceOf = (chat: GroupChat) => {
   const contacts: unknown = JSON.parse(readStorageString('pocketos:wechat-contacts') ?? '[]');
   const npcs = readCharacterNpcs();
-  const profile: unknown = JSON.parse(readStorageString('yyphone:wechat-profile') ?? 'null');
+  const profile: unknown = JSON.parse(readStorageString('muguet:wechat-profile') ?? 'null');
   const nameOf = (id: string) => {
     const contact = Array.isArray(contacts) ? contacts.find((item) => object(item) && item.id === id) : undefined;
     return object(contact) && typeof contact.name === 'string' ? contact.name : getNpcByParticipantId(npcs, id)?.name;

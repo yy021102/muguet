@@ -44,9 +44,9 @@ test('relay streams SSE without waiting for the upstream stream to close', async
 
 test('relay reports transport errors separately from upstream authentication errors and refuses redirects', async () => {
   mock.method(globalThis, 'fetch', async () => new Response('Unauthorized', { status: 401 }));
-  const upstream = await worker.fetch(request(input()), env); assert.equal(upstream.status, 401); assert.equal(upstream.headers.get('X-YYphone-Relay-Error'), null);
+  const upstream = await worker.fetch(request(input()), env); assert.equal(upstream.status, 401); assert.equal(upstream.headers.get('X-Muguet-Relay-Error'), null);
   mock.restoreAll(); mock.method(globalThis, 'fetch', async () => { throw new TypeError('network details with service-key'); });
-  const unavailable = await worker.fetch(request(input()), env); assert.equal(unavailable.status, 502); assert.equal(unavailable.headers.get('X-YYphone-Relay-Error'), '1'); assert(!(await unavailable.text()).includes('service-key'));
+  const unavailable = await worker.fetch(request(input()), env); assert.equal(unavailable.status, 502); assert.equal(unavailable.headers.get('X-Muguet-Relay-Error'), '1'); assert(!(await unavailable.text()).includes('service-key'));
   mock.restoreAll(); mock.method(globalThis, 'fetch', async () => new Response(null, { status: 302, headers: { Location: 'https://evil.example/' } }));
   assert.equal((await worker.fetch(request(input()), env)).status, 502);
 });

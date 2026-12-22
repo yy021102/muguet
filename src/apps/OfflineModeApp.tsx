@@ -28,7 +28,7 @@ import { FONT_FAMILIES } from '../utils/fontSettings';
 import { readOfflineGroupChats } from '../utils/offlineWechat';
 import { ColorWheel, hexToRgba } from '../components/ColorWheel';
 import { compressImageFile } from '../utils/imageFile';
-import { showYyError } from '../components/ErrorDialog';
+import { showMuguetError } from '../components/ErrorDialog';
 import {
   currentVersionText,
   DEFAULT_OFFLINE_STYLE,
@@ -235,8 +235,8 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
   useEffect(() => {
     if (!fontSource) return;
     let alive = true;
-    const face = new FontFace('YYphoneOffline', `url(${JSON.stringify(fontSource)})`);
-    void face.load().then(loaded => { if (alive) document.fonts.add(loaded); }).catch(() => { if (alive) showYyError('线下字体加载失败，请重新上传字体文件。'); });
+    const face = new FontFace('MuguetOffline', `url(${JSON.stringify(fontSource)})`);
+    void face.load().then(loaded => { if (alive) document.fonts.add(loaded); }).catch(() => { if (alive) showMuguetError('线下字体加载失败，请重新上传字体文件。'); });
     return () => { alive = false; document.fonts.delete(face); };
   }, [fontSource]);
 
@@ -309,7 +309,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
       };
       patchStory(target.id, (s) => ({ ...s, ended: false, messages: [...s.messages, aiMessage] }));
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '线下剧情生成失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '线下剧情生成失败');
     } finally {
       setBusy('');
     }
@@ -355,7 +355,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
         ),
       }));
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '线下剧情生成失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '线下剧情生成失败');
     } finally {
       setRegeneratingId('');
       setBusy('');
@@ -370,7 +370,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
       const choices = await generateOfflineChoices(story, storyPreset, story.messages);
       patchStory(story.id, (s) => ({ ...s, messages: s.messages.map((m) => (m.id === last.id ? { ...m, choices } : m)) }));
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '生成行动建议失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '生成行动建议失败');
     } finally {
       setBusy('');
     }
@@ -427,7 +427,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
       setStories((prev) => [{ ...imported, presetId: presets.some((p) => p.id === imported.presetId) ? imported.presetId : presets[0]?.id ?? '' }, ...prev]);
       flash(`已导入「${imported.title}」`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '导入故事失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '导入故事失败');
     }
   };
 
@@ -447,7 +447,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
       setActivePresetId(imported[0].id);
       flash(`已导入 ${imported.length} 个预设`);
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '导入预设失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '导入预设失败');
     }
   };
 
@@ -466,7 +466,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
   // ==================== 渲染 ====================
   const lastMessage = story?.messages[story.messages.length - 1];
   const readingStyle: React.CSSProperties = {
-    fontFamily: style.fontFile ? `"YYphoneOffline", ${FONT_FAMILIES.system.value}` : style.fontFamily && style.fontFamily !== 'inherit' ? FONT_FAMILIES[style.fontFamily].value : undefined,
+    fontFamily: style.fontFile ? `"MuguetOffline", ${FONT_FAMILIES.system.value}` : style.fontFamily && style.fontFamily !== 'inherit' ? FONT_FAMILIES[style.fontFamily].value : undefined,
     fontSize: style.fontSize ? `${style.fontSize}px` : undefined,
     lineHeight: style.lineHeight,
   };
@@ -489,7 +489,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
       const url = await compressImageFile(file);
       setStyle((prev) => ({ ...prev, wallpaperUrl: url }));
     } catch (error) {
-      showYyError(error instanceof Error ? error.message : String(error), '壁纸上传失败');
+      showMuguetError(error instanceof Error ? error.message : String(error), '壁纸上传失败');
     }
   };
 
@@ -591,7 +591,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
                 <p className="mt-1 text-[10px] text-slate-300">{item.messages.length} 段 · {item.updatedAt.slice(0, 16).replace('T', ' ')}</p>
               </button>
               <div className="mt-2 flex gap-1.5 border-t border-white/80 pt-2">
-                <button type="button" className={pillBtn} onClick={() => downloadJson(`${item.title}.story.json`, { type: 'yyphone-offline-story', version: 1, story: item })}>
+                <button type="button" className={pillBtn} onClick={() => downloadJson(`${item.title}.story.json`, { type: 'muguet-offline-story', version: 1, story: item })}>
                   <Download className="mr-1 inline h-3 w-3" />导出
                 </button>
                 <button
@@ -843,7 +843,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
                   </label>
                 </div>
                 <div className="flex gap-1.5">
-                  <button type="button" className={pillBtn} onClick={() => downloadJson(`${preset.name}.preset.json`, { type: 'yyphone-offline-preset', version: 1, preset })}>
+                  <button type="button" className={pillBtn} onClick={() => downloadJson(`${preset.name}.preset.json`, { type: 'muguet-offline-preset', version: 1, preset })}>
                     <Download className="mr-1 inline h-3 w-3" />导出
                   </button>
                   <button

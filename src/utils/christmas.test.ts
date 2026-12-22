@@ -6,7 +6,7 @@ import { CHRISTMAS_KEY, christmasDue, prepareChristmasGift, readChristmasYears, 
 import { isPersonaRecordKey } from './personaStorage';
 const values = new Map<string,string>();
 Object.defineProperty(globalThis,'window',{configurable:true,value:{dispatchEvent:()=>true,localStorage:{getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>values.set(k,v),removeItem:(k:string)=>values.delete(k),clear:()=>values.clear(),key:(i:number)=>[...values.keys()][i]??null,get length(){return values.size}}}});
-beforeEach(async()=>{await clearDbStorage();writeStoredValue('pocketos:wechat-contacts',[{id:'a',name:'林渡',persona:'安静、独立思考',avatarUrl:'PHOTO_NOT_CONTEXT',worldBooks:[]}]);writeStoredValue('yyphone:api-presets',[{id:'api',name:'test',endpoint:'https://test.invalid/v1',apiKey:'test',model:'test'}]);});
+beforeEach(async()=>{await clearDbStorage();writeStoredValue('pocketos:wechat-contacts',[{id:'a',name:'林渡',persona:'安静、独立思考',avatarUrl:'PHOTO_NOT_CONTEXT',worldBooks:[]}]);writeStoredValue('muguet:api-presets',[{id:'api',name:'test',endpoint:'https://test.invalid/v1',apiKey:'test',model:'test'}]);});
 afterEach(()=>mock.restoreAll());
 test('local midnight separates wishing from gifts, with year-specific seen records and late pickup',()=>{
  assert.equal(christmasDue({},new Date(2026,11,23)),null);
@@ -27,7 +27,7 @@ test('serialized year patches preserve wishes, gifts and seen flags; reward is s
  await Promise.all([updateChristmasYear(2026,{eveSeen:true}),updateChristmasYear(2026,{wish:{text:'愿望',characterId:'a'}})]);
  assert(readChristmasYears()[2026].eveSeen);assert(readChristmasYears()[2026].wish);
  await unlockChristmasTheme();await unlockChristmasTheme();assert(readChristmasUnlocked());
- assert(isPersonaRecordKey(CHRISTMAS_KEY));assert(!isPersonaRecordKey('yyphone:christmas-reward'));
+ assert(isPersonaRecordKey(CHRISTMAS_KEY));assert(!isPersonaRecordKey('muguet:christmas-reward'));
 });
 const answer=()=>Response.json({choices:[{message:{content:JSON.stringify({name:'一盏阅读灯',description:'一盏暖色的小灯，留给你的冬夜。',blessing:'愿你在自己的时间里，做想做的事。不是每一个愿望都需要今天兑现，空下来的时间，也不必马上被填满。圣诞快乐。'})}}]});
 test('gift request uses the selected wish, stores complete results, and reopens without another API call',async()=>{

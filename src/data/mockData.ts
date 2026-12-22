@@ -19,8 +19,46 @@ export const INITIAL_USER_PROFILE: UserProfile = {
   },
 };
 
-// Top Screen Grid Apps (8 Apps)
+// The first page has four shortcuts around two text cards.
 export const MAIN_GRID_APPS: AppMetadata[] = [
+  {
+    id: 'wechat',
+    name: '微信',
+    iconName: 'MessageCircle',
+    category: '通讯',
+    color: 'from-emerald-400/30 to-teal-500/20',
+    textColor: 'text-[#8FD3C4]',
+  },
+  {
+    id: 'offline_mode',
+    name: '线下',
+    iconName: 'Compass',
+    category: '现实',
+    color: 'from-cyan-400/30 to-teal-500/20',
+    textColor: 'text-[#8ED6DD]',
+  },
+  { id: 'roles', name: '角色', iconName: 'UsersRound', category: '角色', color: 'from-emerald-200/40 to-teal-100/30', textColor: 'text-[#5e8270]' },
+  {"id":"persona","name":"我的人设","iconName":"UserRound","category":"人设","color":"from-rose-200/40 to-violet-100/30","textColor":"text-[#9a829b]"},
+];
+
+// Four fixed shortcuts shared by every desktop page.
+export const DOCK_APPS: AppMetadata[] = [
+  {
+    id: 'settings',
+    name: '设置',
+    iconName: 'Settings',
+    category: '系统',
+    color: 'from-slate-400/30 to-slate-600/20',
+    textColor: 'text-[#A9B6C4]',
+  },
+  {
+    id: 'customizer',
+    name: '美化',
+    iconName: 'Palette',
+    category: '系统',
+    color: 'from-pink-400/30 to-rose-400/20',
+    textColor: 'text-[#E3B3F0]',
+  },
   {
     id: 'world_book',
     name: '世界书',
@@ -29,6 +67,10 @@ export const MAIN_GRID_APPS: AppMetadata[] = [
     color: 'from-violet-400/30 to-purple-600/20',
     textColor: 'text-[#C2B5F0]',
   },
+  {"id":"tutorial","name":"教程","iconName":"BookOpenText","category":"系统","color":"from-sky-100/60 to-emerald-100/40","textColor":"text-[#78998b]"},
+];
+
+export const SECOND_PAGE_APPS: AppMetadata[] = [
   {
     id: 'phone_explorer',
     name: '查手机',
@@ -70,40 +112,12 @@ export const MAIN_GRID_APPS: AppMetadata[] = [
     textColor: 'text-[#F4B1AE]',
   },
   {
-    id: 'offline_mode',
-    name: '线下',
-    iconName: 'Compass',
-    category: '现实',
-    color: 'from-cyan-400/30 to-teal-500/20',
-    textColor: 'text-[#8ED6DD]',
-  },
-  {
     id: 'couple_space',
     name: '情侣空间',
     iconName: 'HeartHandshake',
     category: '伴侣',
     color: 'from-pink-400/30 to-rose-400/20',
     textColor: 'text-[#F2B0CC]',
-  },
-];
-
-// Bottom Dock Apps (4 Apps: 设置, 美化, 记忆, 微信)
-export const DOCK_APPS: AppMetadata[] = [
-  {
-    id: 'settings',
-    name: '设置',
-    iconName: 'Settings',
-    category: '系统',
-    color: 'from-slate-400/30 to-slate-600/20',
-    textColor: 'text-[#A9B6C4]',
-  },
-  {
-    id: 'customizer',
-    name: '美化',
-    iconName: 'Palette',
-    category: '系统',
-    color: 'from-pink-400/30 to-rose-400/20',
-    textColor: 'text-[#E3B3F0]',
   },
   {
     id: 'memory',
@@ -113,38 +127,22 @@ export const DOCK_APPS: AppMetadata[] = [
     color: 'from-amber-400/30 to-sky-400/20',
     textColor: 'text-[#F2D494]',
   },
-  {
-    id: 'wechat',
-    name: '微信',
-    iconName: 'MessageCircle',
-    category: '通讯',
-    color: 'from-emerald-400/30 to-teal-500/20',
-    textColor: 'text-[#8FD3C4]',
-  },
-];
-
-export const SECOND_PAGE_APPS: AppMetadata[] = [
-  { id: 'icons', name: '图标', iconName: 'Shapes', category: '美化', color: 'from-emerald-200/40 to-teal-100/30', textColor: 'text-[#5e8270]' },
-  { id: 'roles', name: '角色', iconName: 'UsersRound', category: '角色', color: 'from-emerald-200/40 to-teal-100/30', textColor: 'text-[#5e8270]' },
   { id: 'channels', name: '视频号', iconName: 'Clapperboard', category: '生活', color: 'from-sky-200/40 to-cyan-100/30', textColor: 'text-[#668b96]' },
   { id: 'moments', name: '朋友圈', iconName: 'Images', category: '生活', color: 'from-emerald-200/40 to-lime-100/30', textColor: 'text-[#7e936b]' },
   { id: 'wechat-reading', name: '微信读书', iconName: 'BookOpen', category: '阅读', color: 'from-teal-200/40 to-emerald-100/30', textColor: 'text-[#658777]' },
   { id: 'games', name: '游戏', iconName: 'Gamepad2', category: '游戏', color: 'from-violet-200/40 to-sky-100/30', textColor: 'text-[#8587a4]' },
-  { id: 'text-adventure', name: '文字冒险', iconName: 'BookOpenText', category: '闲暇', color: 'from-violet-300/40 to-indigo-200/30', textColor: 'text-[#a198c9]' },
-  { id: 'time-capsule', name: '时间胶囊', iconName: 'Hourglass', category: '闲暇', color: 'from-sky-200/50 to-cyan-100/30', textColor: 'text-[#8cb5c8]' },
   { id: 'divination', name: '占卜', iconName: 'Orbit', category: '闲暇', color: 'from-amber-100/60 to-purple-200/30', textColor: 'text-[#b3a078]' },
-  { id: 'little-sip', name: '一杯之间', iconName: 'CupSoda', category: '闲暇', color: 'from-lime-100/60 to-emerald-200/30', textColor: 'text-[#99ad87]' },
-  { id: 'kitchen', name: '下厨房', iconName: 'CookingPot', category: '生活', color: 'from-orange-200/40 to-amber-100/40', textColor: 'text-[#c7a17e]' },
   { id: 'ao3', name: 'AO3', iconName: 'AO3', category: '阅读', color: 'from-red-100/80 to-rose-100/60', textColor: 'text-[#990000]' },
   { id: 'anthology', name: '文集', iconName: 'Feather', category: '阅读', color: 'from-emerald-100/60 to-rose-100/40', textColor: 'text-[#8c9f89]' },
 ];
 
 export const ALL_APPS: AppMetadata[] = [...MAIN_GRID_APPS, ...SECOND_PAGE_APPS, ...DOCK_APPS];
 
-const desktopApps = [...MAIN_GRID_APPS, ...SECOND_PAGE_APPS];
-const appsPerPage = Math.ceil(desktopApps.length / 4);
-export const DESKTOP_APP_PAGES: AppMetadata[][] = Array.from({ length: 4 }, (_, page) =>
-  desktopApps.slice(page * appsPerPage, (page + 1) * appsPerPage));
+const appsPerExtraPage = Math.ceil(SECOND_PAGE_APPS.length / 3);
+export const DESKTOP_APP_PAGES: AppMetadata[][] = [
+  MAIN_GRID_APPS,
+  ...Array.from({ length: 3 }, (_, page) => SECOND_PAGE_APPS.slice(page * appsPerExtraPage, (page + 1) * appsPerExtraPage)),
+];
 
 export const THEMES = [{ id: 'default', name: 'Default', gradient: 'from-white to-white', accentColor: '#555555', glowColor: 'transparent', tagColor: 'bg-neutral-100 text-neutral-700' }];
 

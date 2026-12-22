@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import { decryptGithubBackup, downloadGithubBackup, encryptGithubBackup, githubBackupName, listGithubBackups, uploadGithubBackup, type DeviceBackup } from './githubBackup';
 afterEach(() => mock.restoreAll());
-const backup: DeviceBackup = { format: 'yyphone-backup', version: 1, exportedAt: '2026-11-06T00:00:00Z', data: { messages: JSON.stringify(['你好', '多行\n内容']), api: 'test-api-key' } };
+const backup: DeviceBackup = { format: 'muguet-backup', version: 1, exportedAt: '2026-11-06T00:00:00Z', data: { messages: JSON.stringify(['你好', '多行\n内容']), api: 'test-api-key' } };
 const config = { owner: 'tester', repo: 'private-backups', branch: 'main' };
 test('backup names use Shanghai dates and encryption round-trips Unicode without exposing backup contents', async () => {
-  assert.equal(githubBackupName(new Date('2026-11-05T17:00:00Z')), 'yyphone-2026-11-06.json');
+  assert.equal(githubBackupName(new Date('2026-11-05T17:00:00Z')), 'muguet-2026-11-06.json');
   const encrypted = await encryptGithubBackup(backup, 'test-password');
   assert.ok(!encrypted.includes('test-api-key') && !encrypted.includes('你好'));
   assert.deepEqual(await decryptGithubBackup(encrypted, 'test-password'), backup);

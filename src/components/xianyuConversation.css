@@ -54,7 +54,7 @@
 .xy-edit-sheet > div button:last-child { background:#eddaaf; color:#a08459; }
 .xy-chat-host .xy-xianyu-page,.xy-chat-host .xy-messages-page { display:flex; flex:1; min-height:0; flex-direction:column; }
 .xy-chat-host .xy-conversation { display:flex; flex:1; min-height:0; flex-direction:column; border-radius:0; border:0; box-shadow:none; }
-.xy-chat-host .xy-conversation-header { padding-top:calc(env(safe-area-inset-top,0px) + 15px); }
+.xy-chat-host .xy-conversation-header { padding-top:calc(var(--safe-top,0px) + 15px); }
 .xy-chat-host .xy-conversation-header,.xy-chat-host .xy-listing-strip,.xy-chat-host .xy-sale-status,.xy-chat-host .xy-composer-tools,.xy-chat-host .xy-composer { flex-shrink:0; }
 .xy-chat-host .xy-chat-messages { flex:1; min-height:0; height:auto; }
 .xy-chat-host .xy-composer { padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px); }

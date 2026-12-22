@@ -3,15 +3,19 @@ import { CALENDAR_APPEARANCE_KEY } from '../utils/homeAppearance';
 import { entriesOnDate, parseDateKey, readCalendarData, toDateKey, weekdayLabel } from '../utils/calendarData';
 import { useWidgetAppearance } from '../utils/widgetAppearance';
 import { AppLoading } from './EveryAppLoading';
+import { useWidgetLongPress } from '../utils/useWidgetLongPress';
+import { WidgetAppearanceEditor } from './WidgetAppearanceEditor';
 
 const CalendarPanel = lazy(() => import('./CalendarPanel').then(module => ({ default: module.CalendarPanel })));
 
 /** The desktop tile stays small; the full calendar loads only when it is opened. */
-export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => void; onClose?: () => void; backgroundImage?: string }> = ({ fullScreen = false, onOpen, onClose, backgroundImage }) => {
+export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => void; onClose?: () => void; backgroundImage?: string; longPressEditing?: boolean }> = ({ fullScreen = false, onOpen, onClose, backgroundImage, longPressEditing = true }) => {
   const { appearance } = useWidgetAppearance(CALENDAR_APPEARANCE_KEY);
   const background = backgroundImage || appearance.background;
   const [todayKey, setTodayKey] = useState(() => toDateKey(new Date()));
   const [panelOpen, setPanelOpen] = useState(fullScreen);
+  const [widgetEditing, setWidgetEditing] = useState(false);
+  const hold = useWidgetLongPress(() => setWidgetEditing(true), { disabled: !longPressEditing });
   const [data, setData] = useState(readCalendarData);
   useEffect(() => { if (!panelOpen) setData(readCalendarData()); }, [panelOpen]);
   useEffect(() => {
@@ -24,6 +28,7 @@ export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => voi
   const close = () => { if (onClose) onClose(); else setPanelOpen(false); };
   return <>
     {!fullScreen && <div
+      {...hold}
       data-desktop-widget
       role="button"
       tabIndex={0}
@@ -41,6 +46,7 @@ export const CalendarWidget: React.FC<{ fullScreen?: boolean; onOpen?: () => voi
       </div>
       {appearance.note.trim() && <p className="absolute inset-x-[11%] bottom-[8%] line-clamp-2 break-words text-left text-[clamp(12px,3.2vw,14px)] font-normal italic leading-snug text-[#587589]/60 [text-shadow:0_1px_6px_rgba(255,255,255,0.8)]">{appearance.note}</p>}
     </div>}
+    {widgetEditing && <WidgetAppearanceEditor storageKey={CALENDAR_APPEARANCE_KEY} title="编辑日历组件" onClose={() => setWidgetEditing(false)}/>}
     {panelOpen && <Suspense fallback={<div className="absolute inset-0 z-50 flex flex-col"><AppLoading app="calendar" onBack={close}/></div>}><CalendarPanel onClose={close}/></Suspense>}
   </>;
 };

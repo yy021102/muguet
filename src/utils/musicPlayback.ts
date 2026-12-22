@@ -1,8 +1,8 @@
 import { readStoredValue } from './localStorage';
 
-export const MUSIC_TRACKS_KEY = 'yyphone:music-tracks';
-export const MUSIC_SETTINGS_KEY = 'yyphone:music-settings';
-export const MUSIC_PLAYBACK_KEY = 'yyphone:music-playback';
+export const MUSIC_TRACKS_KEY = 'muguet:music-tracks';
+export const MUSIC_SETTINGS_KEY = 'muguet:music-settings';
+export const MUSIC_PLAYBACK_KEY = 'muguet:music-playback';
 
 export interface MusicTrack {
   id: string;

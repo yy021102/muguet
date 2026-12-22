@@ -23,8 +23,8 @@ beforeEach(async () => {
     [SETTINGS_KEYS.apiPresets]: [{ id: 'api', name: 'API', endpoint: 'https://ai.invalid/v1', apiKey: 'secret', model: 'test' }], [SETTINGS_KEYS.activeApiPreset]: 'api',
     [SETTINGS_KEYS.personas]: { activeProfileId: 'owner-private-id', profiles: [{ id: 'owner-private-id', name: '身份预设', nickname: '小雨', realName: '林小雨', wechatId: 'rain_main', avatarUrl: '', description: 'OWNER_ONLY_PRIVATE_PERSONA', intro: 'OWNER_ONLY_PRIVATE_PERSONA' }] },
     'pocketos:wechat-contacts': [{ id: 'character-private-id', name: '林渡', avatarUrl: '', persona: '谨慎又嘴硬 习惯先问来意', worldBooks: [{ bookId: 'bound' }] }, { id: 'other-char', name: '时予', persona: '爽朗', worldBooks: [] }],
-    'yyphone:world-books': [{ id: 'bound', name: '角色世界', entries: [{ id: 'b', title: '背景', content: 'BOUND_WORLD_DETAIL', depth: 'front' }] }, { id: 'global', name: '全局', isGlobal: true, entries: [{ id: 'g', title: '规则', content: 'GLOBAL_WORLD_DETAIL', depth: 'front' }] }, { id: 'unrelated', name: '无关', entries: [{ id: 'u', title: '无关', content: 'UNRELATED_WORLD_SECRET', depth: 'front' }] }],
-    'yyphone:wechat-chats': [{ id: 'main-chat', type: 'direct', participantIds: ['character-private-id'], activeArchiveId: 'one', noteName: '', context: '', blocked: true, avatars: {}, updatedAt: new Date().toISOString(), messages: [{ id: 'main-msg', senderId: 'user', text: '我们今天吵架了 我想先静一静', createdAt: new Date().toISOString() }] }],
+    'muguet:world-books': [{ id: 'bound', name: '角色世界', entries: [{ id: 'b', title: '背景', content: 'BOUND_WORLD_DETAIL', depth: 'front' }] }, { id: 'global', name: '全局', isGlobal: true, entries: [{ id: 'g', title: '规则', content: 'GLOBAL_WORLD_DETAIL', depth: 'front' }] }, { id: 'unrelated', name: '无关', entries: [{ id: 'u', title: '无关', content: 'UNRELATED_WORLD_SECRET', depth: 'front' }] }],
+    'muguet:wechat-chats': [{ id: 'main-chat', type: 'direct', participantIds: ['character-private-id'], activeArchiveId: 'one', noteName: '', context: '', blocked: true, avatars: {}, updatedAt: new Date().toISOString(), messages: [{ id: 'main-msg', senderId: 'user', text: '我们今天吵架了 我想先静一静', createdAt: new Date().toISOString() }] }],
     [ALIAS_ACCOUNTS_KEY]: emptyAliasState(),
   });
 });
@@ -40,7 +40,7 @@ test('user alias applications use public identity and character life context wit
   mock.method(globalThis,'fetch',async (_url: unknown, init?: RequestInit) => { body = String(init?.body); return json({ accept: true, reply: '有什么事吗' }); });
   const id = await applyWithAlias(p.id,'character-private-id','认识一下');
   const t = readAliasState().threads.find(t => t.id === id)!;
-  assert.equal(t.status,'accepted'); assert.equal(t.identity,'unknown'); assert.equal(read('yyphone:wechat-chats')[0].blocked,true);
+  assert.equal(t.status,'accepted'); assert.equal(t.identity,'unknown'); assert.equal(read('muguet:wechat-chats')[0].blocked,true);
   assert.match(body,/晚风/); assert.match(body,/BOUND_WORLD_DETAIL/); assert.match(body,/GLOBAL_WORLD_DETAIL/); assert.match(body,/今天吵架了/);
   for (const secret of [p.id, 'owner-private-id', 'character-private-id', 'OWNER_ONLY_PRIVATE_PERSONA', 'UNRELATED_WORLD_SECRET']) assert(!body.includes(secret),secret);
   assert.equal(await applyWithAlias(p.id,'character-private-id','又申请'),id); assert.equal(readAliasState().threads.length,1);
@@ -58,7 +58,7 @@ test('characters may reject an unfamiliar account; a failed API request leaves a
 });
 
 test('suspicion does not reveal a user alias; disclosure changes attribution prospectively while conversations retain their original messages', async () => {
-  const chats = read('yyphone:wechat-chats'); chats[0].messages.push({ id:'private-event', senderId:'user', text:'记得青杉码头给卖花奶奶撑的那把红伞吗', createdAt:new Date().toISOString() }); writeStoredValue('yyphone:wechat-chats',chats);
+  const chats = read('muguet:wechat-chats'); chats[0].messages.push({ id:'private-event', senderId:'user', text:'记得青杉码头给卖花奶奶撑的那把红伞吗', createdAt:new Date().toISOString() }); writeStoredValue('muguet:wechat-chats',chats);
   const {id} = await accept(); sendAliasMessage(id,'青杉码头给卖花奶奶撑的那把红伞 你还留着吗');
   const message = readAliasState().threads[0].messages.at(-1)!;
   mock.restoreAll(); mock.method(globalThis,'fetch',async () => json({ reply: ['你怎么知道这件事','你到底是谁'], identityEvidence: [{ messageId:message.id,quote:'青杉码头给卖花奶奶撑的那把红伞',referenceQuote:'青杉码头给卖花奶奶撑的那把红伞',kind:'shared-memory' }], revealSelf: true }));
@@ -76,15 +76,15 @@ test('character alias requests expose only the invented profile, require accepta
   assert.equal(t.status,'pending'); assert.equal(aliasPeer(t,state)?.name,'路过的旅人'); assert(!JSON.stringify(aliasPeer(t,state)).includes('林渡'));
   assert.throws(() => sendAliasMessage(id,'你好'),/好友验证/); respondAliasRequest(id,true); assert.throws(() => respondAliasRequest(id,true),/处理过/);
   sendAliasMessage(id,'你是谁'); mock.restoreAll(); mock.method(globalThis,'fetch',async () => json({ reply:['是我 林渡','我只是想再跟你说句话'],revealSelf:true }));
-  await generateAliasReply(id); t=readAliasState().threads[0]; assert.equal(t.identity,'revealed'); assert.match(t.messages.at(-1)!.text,/林渡/); assert.equal(read('yyphone:wechat-chats')[0].blocked,true);
+  await generateAliasReply(id); t=readAliasState().threads[0]; assert.equal(t.identity,'revealed'); assert.match(t.messages.at(-1)!.text,/林渡/); assert.equal(read('muguet:wechat-chats')[0].blocked,true);
   assert.match(buildAliasMemoryContext(['character-private-id']),/自己使用账号/);
 });
 
 test('archive and user persona isolation apply both to alias windows and the main-chat memory projection', async () => {
   const {id}=await accept(); sendAliasMessage(id,'ARCHIVE_ONE_ONLY'); assert.equal(visibleAliasThreads().length,1);
-  const chats=read('yyphone:wechat-chats'); chats[0].activeArchiveId='two'; writeStoredValue('yyphone:wechat-chats',chats);
+  const chats=read('muguet:wechat-chats'); chats[0].activeArchiveId='two'; writeStoredValue('muguet:wechat-chats',chats);
   assert.equal(visibleAliasThreads().length,0); assert.equal(buildAliasMemoryContext(['character-private-id']),''); assert.throws(() => sendAliasMessage(id,'串档'),/存档已经变化/);
-  chats[0].activeArchiveId='one';writeStoredValue('yyphone:wechat-chats',chats); assert.equal(visibleAliasThreads().length,1);
+  chats[0].activeArchiveId='one';writeStoredValue('muguet:wechat-chats',chats); assert.equal(visibleAliasThreads().length,1);
   const personas=read(SETTINGS_KEYS.personas); personas.profiles.push({id:'other-player',nickname:'另一个人'});personas.activeProfileId='other-player';writeStoredValue(SETTINGS_KEYS.personas,personas);
   assert.equal(currentAliasUser().name,'另一个人');assert.equal(visibleAliasThreads().length,0);assert.equal(buildAliasMemoryContext(['character-private-id']),'');
 });
@@ -93,7 +93,7 @@ test('blocking or deleting an alias during generation cannot write a stale respo
   const {id,p}=await accept();sendAliasMessage(id,'hello'); let finish!:()=>void;
   mock.restoreAll();mock.method(globalThis,'fetch',()=>new Promise<Response>(resolve=>{finish=()=>resolve(json({reply:['LATE_REPLY']}));}));
   const pending=generateAliasReply(id); updateAliasThread(id,t=>({...t,blocked:true}));finish();await assert.rejects(pending,/已经变化/);
-  assert(!readAliasState().threads[0].messages.some(m=>m.text==='LATE_REPLY'));assert.equal(read('yyphone:wechat-chats')[0].blocked,true);
+  assert(!readAliasState().threads[0].messages.some(m=>m.text==='LATE_REPLY'));assert.equal(read('muguet:wechat-chats')[0].blocked,true);
   updateAliasThread(id,t=>({...t,blocked:false})); const pending2=generateAliasReply(id);deleteUserAlias(p.id);finish();await assert.rejects(pending2,/已经变化/);assert.equal(readAliasState().threads.length,0);
 });
 
@@ -155,7 +155,7 @@ test('ordinary words, fabricated quotes and another speaker cannot justify an id
 });
 
 test('a distinctive established phrase can justify suspicion while one ordinary matching greeting cannot',async()=>{
-  const chats=read('yyphone:wechat-chats');for(let i=0;i<3;i++)chats[0].messages.push({id:`phrase-${i}`,senderId:'user',text:'好啦 小蘑菇要收伞啦',createdAt:new Date().toISOString()});writeStoredValue('yyphone:wechat-chats',chats);
+  const chats=read('muguet:wechat-chats');for(let i=0;i<3;i++)chats[0].messages.push({id:`phrase-${i}`,senderId:'user',text:'好啦 小蘑菇要收伞啦',createdAt:new Date().toISOString()});writeStoredValue('muguet:wechat-chats',chats);
   const {id}=await accept();sendAliasMessage(id,'小蘑菇要收伞啦');const t=readAliasState().threads[0];
   const candidate={messageId:t.messages[0].id,quote:'小蘑菇要收伞啦',referenceQuote:'小蘑菇要收伞啦',kind:'signature-phrase'};
   assert.equal(validatedAliasIdentityEvidence(t,[candidate]).length,1);
@@ -193,8 +193,8 @@ test('memory extraction and all memory API tasks retain account provenance rules
 });
 
 test('an unblocked character can automatically create a probing alias and retain its private motive without leaking it in the public profile',async()=>{
-  const chats=read('yyphone:wechat-chats');chats[0].blocked=false;chats[0].messages[0].text='今天聊得很开心 明天再见';writeStoredValue('yyphone:wechat-chats',chats);
-  const mainBefore=readStorageString('yyphone:wechat-chats');const motive='想知道小雨面对陌生人的时候是不是也这么爱开玩笑';let calls=0;
+  const chats=read('muguet:wechat-chats');chats[0].blocked=false;chats[0].messages[0].text='今天聊得很开心 明天再见';writeStoredValue('muguet:wechat-chats',chats);
+  const mainBefore=readStorageString('muguet:wechat-chats');const motive='想知道小雨面对陌生人的时候是不是也这么爱开玩笑';let calls=0;
   writeAliasState({...readAliasState(),autoEnabled:true});
   mock.method(globalThis,'fetch',async(_url:unknown,init?:RequestInit)=>{
     calls++;const body=String(init?.body);assert(body.includes('主号没有被拉黑'));assert(body.includes('主号正常联系、没有吵架时'));assert(body.includes('换个身份试探对方'));
@@ -203,16 +203,16 @@ test('an unblocked character can automatically create a probing alias and retain
   await processCharacterAliases();assert.equal(calls,1);
   const state=readAliasState(),thread=state.threads[0];assert.equal(thread.status,'pending');assert.equal(thread.contactMotive,motive);assert.equal(thread.identity,'unknown');
   assert(!JSON.stringify(aliasPeer(thread,state)).includes(motive));assert(!thread.requestText.includes(motive));
-  assert(buildAliasPrompt(thread).includes(motive));assert.equal(readStorageString('yyphone:wechat-chats'),mainBefore);
+  assert(buildAliasPrompt(thread).includes(motive));assert.equal(readStorageString('muguet:wechat-chats'),mainBefore);
   await processCharacterAliases();assert.equal(calls,1);
 });
 
 test('a normally connected character may choose not to open a probing alias without generating a forced invitation',async()=>{
-  const chats=read('yyphone:wechat-chats');chats[0].blocked=false;writeStoredValue('yyphone:wechat-chats',chats);
+  const chats=read('muguet:wechat-chats');chats[0].blocked=false;writeStoredValue('muguet:wechat-chats',chats);
   writeAliasState({...readAliasState(),autoEnabled:true});let calls=0;
   mock.method(globalThis,'fetch',async()=>{calls++;return json({decision:'wait'});});
   await processCharacterAliases();assert.equal(calls,1);assert.equal(readAliasState().threads.length,0);assert.equal(readAliasState().profiles.length,0);
-  await processCharacterAliases();assert.equal(calls,1);assert.equal(read('yyphone:wechat-chats')[0].blocked,false);
+  await processCharacterAliases();assert.equal(calls,1);assert.equal(read('muguet:wechat-chats')[0].blocked,false);
 });
 
 test('manual creation bypasses a recent automatic wait and explicitly generates a pending application', async () => {
@@ -230,7 +230,7 @@ test('manual creation bypasses a recent automatic wait and explicitly generates 
   assert.match(manualPrompt, /手动点击「生成申请」/); assert.match(manualPrompt, /不再判断是否联系/);
   assert(!manualPrompt.includes('只返回{"decision":"wait"} 或'));
   assert.equal(readAliasState().threads[0].status, 'pending'); assert.equal(readAliasState().threads[0].identity, 'unknown');
-  assert.equal(read('yyphone:wechat-chats')[0].blocked, true);
+  assert.equal(read('muguet:wechat-chats')[0].blocked, true);
 });
 
 test('existing pending and accepted alias contacts return their real destination without another API request', async () => {
@@ -279,19 +279,19 @@ test('fresh stranger interactions encourage a main-account aside once, while new
 });
 
 test('text pictures retain their kind and source, and message edits/deletion invalidate identity evidence without touching main history',async()=>{
-  const {id}=await accept();const before=readStorageString('yyphone:wechat-chats');
+  const {id}=await accept();const before=readStorageString('muguet:wechat-chats');
   sendAliasMessage(id,'一张窗边的雨景照片','image');let thread=readAliasState().threads[0],message=thread.messages[0];assert.equal(message.kind,'image');assert.match(buildAliasPrompt(thread),/图片内容：一张窗边/);
   updateAliasThread(id,t=>({...t,identity:'suspected',identityEvidence:[{messageId:message.id,quote:'雨景照片',referenceQuote:'雨景照片',kind:'shared-memory'}]}));
   editAliasMessage(id,message.id,'一张海边的落日照片');thread=readAliasState().threads[0];assert.equal(thread.messages[0].kind,'image');assert.equal(thread.identity,'unknown');assert.equal(thread.identityEvidence?.length,0);assert(thread.messages[0].editedAt);
   assert(!buildAliasMemoryContext(['character-private-id']).includes('窗边的雨景'));assert.match(buildAliasMemoryContext(['character-private-id']),/图片内容：一张海边/);
-  deleteAliasMessage(id,message.id);assert.equal(readAliasState().threads[0].messages.length,0);assert.equal(readStorageString('yyphone:wechat-chats'),before);assert.throws(()=>editAliasMessage(id,message.id,'已不存在'),/不存在/);
+  deleteAliasMessage(id,message.id);assert.equal(readAliasState().threads[0].messages.length,0);assert.equal(readStorageString('muguet:wechat-chats'),before);assert.throws(()=>editAliasMessage(id,message.id,'已不存在'),/不存在/);
 });
 
 test('alias replies save separate thoughts for every bubble and support character text pictures',async()=>{
-  const {id}=await accept();sendAliasMessage(id,'给我看看你窗外');const mainBefore=readStorageString('yyphone:wechat-chats');let body='';
+  const {id}=await accept();sendAliasMessage(id,'给我看看你窗外');const mainBefore=readStorageString('muguet:wechat-chats');let body='';
   mock.restoreAll();mock.method(globalThis,'fetch',async(_url:unknown,init?:RequestInit)=>{body=String(init?.body);return json({reply:['刚拍的',{kind:'image',text:'雨滴贴着窗，街灯是一团暖黄色的光'}],thought:'我竟然认真找了个角度，明明还不知道对方是谁。'});});
   await generateAliasReply(id);const messages=readAliasState().threads[0].messages;assert.equal(messages.at(-1)?.kind,'image');assert.equal(messages.at(-2)?.kind,'text');assert.equal(messages.at(-1)?.replyBatchId,messages.at(-2)?.replyBatchId);assert.match(aliasRoundThought(messages.at(-1)!,messages),/还不知道对方是谁/);assert.match(body,/独立 thought/);
-  assert(!buildAliasMemoryContext(['character-private-id']).includes('认真找了个角度'));assert.equal(readStorageString('yyphone:wechat-chats'),mainBefore);
+  assert(!buildAliasMemoryContext(['character-private-id']).includes('认真找了个角度'));assert.equal(readStorageString('muguet:wechat-chats'),mainBefore);
   editAliasMessage(id,messages.at(-2)!.id,'就这一张');deleteAliasMessage(id,messages.at(-2)!.id);assert.match(aliasRoundThought(readAliasState().threads[0].messages.at(-1)!,readAliasState().threads[0].messages),/认真找了个角度/);
 });
 
@@ -304,9 +304,9 @@ test('missing alias thoughts are corrected once and repeated invalid formats com
 });
 
 test('a character may remove the added alias while keeping main friendship and history, and a new verification is required to reconnect',async()=>{
-  const {id}=await accept();sendAliasMessage(id,'我想继续打扰你');const before=readStorageString('yyphone:wechat-chats');
+  const {id}=await accept();sendAliasMessage(id,'我想继续打扰你');const before=readStorageString('muguet:wechat-chats');
   mock.restoreAll();mock.method(globalThis,'fetch',async()=>json({reply:['先到这里吧'],thought:'我不想再继续这段来往，这样的距离让我不舒服。',deleteContact:true}));
-  await generateAliasReply(id);let thread=readAliasState().threads[0];assert(thread.removedByCharacterAt);assert.equal(thread.status,'accepted');assert.equal(thread.messages.length,3);assert.match(thread.messages.at(-1)!.text,/移出通讯录/);assert.equal(readStorageString('yyphone:wechat-chats'),before);
+  await generateAliasReply(id);let thread=readAliasState().threads[0];assert(thread.removedByCharacterAt);assert.equal(thread.status,'accepted');assert.equal(thread.messages.length,3);assert.match(thread.messages.at(-1)!.text,/移出通讯录/);assert.equal(readStorageString('muguet:wechat-chats'),before);
   assert.throws(()=>sendAliasMessage(id,'还能发吗'),/好友验证/);await assert.rejects(generateAliasReply(id),/当前不能/);assert.match(pendingAliasFollowup(thread.charId).text,/已将此账号移出通讯录/);
   mock.restoreAll();mock.method(globalThis,'fetch',async()=>json({accept:true,reply:'这次有事就说吧'}));
   await applyWithAlias(thread.userAccountId,thread.charId,'可以再加回来吗');thread=readAliasState().threads[0];assert.equal(thread.removedByCharacterAt,undefined);assert.equal(thread.messages.length,3);sendAliasMessage(id,'谢谢');assert.equal(readAliasState().threads[0].messages.length,4);

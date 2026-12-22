@@ -23,15 +23,15 @@ export function ChatDice({ value, createdAt }: { value: ChatDiceValue; createdAt
     return () => window.clearTimeout(timer);
   }, [createdAt]);
   const rolling = remaining > 0;
-  return <span className={`yy-chat-dice${rolling ? ' is-rolling' : ''}`} role="img"
+  return <span className={`muguet-chat-dice${rolling ? ' is-rolling' : ''}`} role="img"
     aria-label={rolling ? '骰子正在转动' : `骰子：${value}点`} data-dice-value={rolling ? undefined : value}>
-    <img className="yy-chat-dice-image" src={CHAT_DICE_IMAGES[value - 1]} alt="" draggable={false}/>
-    {rolling && <span className="yy-chat-dice-cube" style={{
+    <img className="muguet-chat-dice-image" src={CHAT_DICE_IMAGES[value - 1]} alt="" draggable={false}/>
+    {rolling && <span className="muguet-chat-dice-cube" style={{
       transform: `rotateX(-18deg) rotateY(-26deg) ${rotations[value - 1]}`,
       animationDelay: `${remaining - CHAT_DICE_ROLL_MS}ms`,
     }}>
       {faces.map(face => <img key={face.value} src={CHAT_DICE_FACE_IMAGES[face.value - 1]} alt="" draggable={false}
-        className="yy-chat-dice-face" style={{ transform: face.transform }}/>)}
+        className="muguet-chat-dice-face" style={{ transform: face.transform }}/>)}
     </span>}
   </span>;
 }

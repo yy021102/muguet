@@ -1,7 +1,7 @@
-export type DesktopActivityId = 'text-adventure' | 'time-capsule' | 'divination' | 'little-sip' | 'kitchen' | 'roles' | 'channels' | 'moments' | 'wechat-reading' | 'games';
+export type DesktopActivityId = 'divination' | 'roles' | 'persona' | 'channels' | 'moments' | 'wechat-reading' | 'games';
 
 export type AppId =
-  | 'icons'
+  | 'tutorial'
   | 'ao3'
   | 'anthology'
   | DesktopActivityId
@@ -17,7 +17,6 @@ export type AppId =
   | 'customizer'
   | 'world_book'
   | 'memory'
-  | 'inventory'
   | 'calendar'
   | 'music';
 
@@ -100,6 +99,7 @@ export interface WidgetAppearance {
   disc: string;
   note: string;
   musicDecoration?: MusicDecoration;
+  sticker?: string;
 }
 
 export interface MusicDecoration {
@@ -143,6 +143,7 @@ export interface BeautySettings {
 
 export interface IconGlassAppearance {
   color: string;
+  glyphColor?: string;
   tint: number;
   opacity: number;
 }
@@ -161,7 +162,6 @@ export interface BeautyPreset {
 export interface SystemState {
   isLocked: boolean;
   activeApp: AppId | null;
-  showStatusBar: boolean;
   timeString: string;
   dateString: string;
   activeThemeId: string;

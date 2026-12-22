@@ -1,7 +1,7 @@
 import { readStoredValue, writeStoredValue } from './localStorage';
 import { readOfflineMemories, saveOfflineMemory, type OfflineStory, type OfflineSummaryBatch } from './offlineData';
 
-export const OFFLINE_SUMMARY_SETTINGS_KEY = 'yyphone:offline-summary-settings';
+export const OFFLINE_SUMMARY_SETTINGS_KEY = 'muguet:offline-summary-settings';
 export interface OfflineSummarySettings { prompt: string; maxChars: number; batchSize: number }
 export const DEFAULT_OFFLINE_SUMMARY_SETTINGS: OfflineSummarySettings = { prompt: '', maxChars: 1200, batchSize: 50 };
 export const readOfflineSummarySettings = (): OfflineSummarySettings => {

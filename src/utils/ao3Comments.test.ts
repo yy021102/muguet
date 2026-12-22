@@ -21,7 +21,7 @@ afterEach(() => mock.restoreAll());
 const now = '2026-11-05T12:00:00.000Z';
 test('AO3 merges bound role books with explicit selections, deduplicates them, and keeps global deselection through backups', async () => {
   const entry = (content: string) => [{ id: content, title: content, content, depth: 'front' }];
-  writeStoredValue('yyphone:world-books', [
+  writeStoredValue('muguet:world-books', [
     { id: 'global', name: '全局书', isGlobal: true, entries: entry('全局内容') },
     { id: 'optional', name: '可选书', entries: entry('可选内容') },
   ]);
@@ -47,7 +47,7 @@ test('AO3 merges bound role books with explicit selections, deduplicates them, a
 
 test('AO3 honors bound entry ranges, excludes unrelated roles and inactive entries, and only expands books when explicitly selected', () => {
   const entry = (id: string, extra = {}) => ({ id, title: id, content: `CONTENT_${id}`, depth: 'front', ...extra });
-  writeStoredValue('yyphone:world-books', [
+  writeStoredValue('muguet:world-books', [
     { id: 'role', name: '角色背景', entries: [entry('bound'), entry('unbound'), entry('off', { activation: 'disabled' })] },
     { id: 'other', name: '他人背景', entries: [entry('private')] },
   ]);
@@ -63,12 +63,12 @@ test('AO3 honors bound entry ranges, excludes unrelated roles and inactive entri
 });
 const original: Ao3Comment = { id: 'original', author: '纸船', body: '喜欢初章的结尾。', createdAt: now };
 function setup(authorType: 'passerby' | 'character' = 'passerby'): Ao3Work {
-  writeStoredValue('yyphone:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
+  writeStoredValue('muguet:api-presets', [{ id: 'qa', name: 'QA', endpoint: 'https://ao3.invalid/v1', apiKey: 'test', model: 'qa' }]);
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '沉静且有主见', worldBooks: [] },
     { id: 'unrelated', name: '无关角色', persona: '不应发送的其他角色人设' }]);
-  writeStoredValue('yyphone:character-npcs', [{ id: 'npc-a', name: '周晴', persona: '熟悉林渡的老友，爽朗直率', linkedCharIds: ['a'] },
+  writeStoredValue('muguet:character-npcs', [{ id: 'npc-a', name: '周晴', persona: '熟悉林渡的老友，爽朗直率', linkedCharIds: ['a'] },
     { id: 'npc-other', name: '不应出现的NPC', persona: '其他角色的私有资料', linkedCharIds: ['unrelated'] }]);
-  writeStoredValue('yyphone:wechat-chats', [{ id: 'private', type: 'direct', participantIds: ['a'], messages: [{ text: '不应发送的私聊' }] }]);
+  writeStoredValue('muguet:wechat-chats', [{ id: 'private', type: 'direct', participantIds: ['a'], messages: [{ text: '不应发送的私聊' }] }]);
   const work: Ao3Work = { ...publishAo3Draft({ ...newAo3Draft('anonymous_pen'), title: '纸页上的故事',
     characters: '林渡，小满', chapters: [{ title: '初章', body: '第一章原文。\n\n结尾留下一个约定。' }, { title: '再见', body: '他们终于重逢。' }] }),
   owned: false, comments: [original], generation: { authorType, topic: 'couple', pairCharId: 'a', pairCharName: '林渡', playerName: '小满',
@@ -110,7 +110,7 @@ test('ordinary participation has an exact 50% boundary; forced comments always r
   let draw = 0;
   mock.method(Math, 'random', () => draw++ === 0 ? 0.1 : 0.99);
   assert.equal(createAo3CommentPlan(work, 5).requiredSpeakerId, 'npc:npc-a');
-  writeStoredValue('yyphone:character-npcs', []);
+  writeStoredValue('muguet:character-npcs', []);
   assert.deepEqual(createAo3CommentPlan(work, 3, true).participants.map(p => p.identity.id), ['a']);
   assert.throws(() => createAo3CommentPlan({ ...work, generation: undefined, characters: [] }, 3, true), /没有可用/);
   writeStoredValue('pocketos:wechat-contacts', []);
@@ -150,7 +150,7 @@ test('initial discovery generates five threaded comments in the same request, in
 
 test('extra generation appends exactly three comments with a guaranteed character and preserves all previous content and concurrent interactions', async () => {
   const work = setup();
-  const chats = readStorageString('yyphone:wechat-chats');
+  const chats = readStorageString('muguet:wechat-chats');
   let calls = 0;
   mockComments((input, plan) => {
     calls++; assert.equal(plan.count, 3); assert.equal(plan.requiredSpeakerId, 'character:a');
@@ -169,7 +169,7 @@ test('extra generation appends exactly three comments with a guaranteed characte
   assert.deepEqual(state.works[0].comments, [original, ...comments]);
   assert.equal(state.works[0].kudos, 1); assert.deepEqual(state.bookmarks, [work.id]);
   writeAo3State(state); assert.deepEqual(readAo3State(), state);
-  assert.equal(readStorageString('yyphone:wechat-chats'), chats);
+  assert.equal(readStorageString('muguet:wechat-chats'), chats);
   assert.throws(() => updateAo3(state, { type: 'comments', work, comments }), /回复关系无效/);
   assert.throws(() => updateAo3(initialAo3State(), { type: 'comments', work, comments }), /已修改或删除/);
   const edited = { ...state.works[0], chapters: [{ title: '', body: '改稿' }] };
@@ -238,7 +238,7 @@ test('HTTP errors, missing characters, deleted NPCs, malformed AI replies and ca
   await assert.rejects(generateAo3Comments(work, 'extra', controller.signal));
   mock.method(globalThis, 'fetch', async (_url: unknown, options?: RequestInit) => {
     const plan = JSON.parse(JSON.parse(String(options?.body)).messages.at(-1).content).commentPlan;
-    writeStoredValue('yyphone:character-npcs', []);
+    writeStoredValue('muguet:character-npcs', []);
     return completion(generated(plan));
   });
   await assert.rejects(generateAo3Comments(work, 'extra', new AbortController().signal), /NPC 已变化/);
@@ -297,7 +297,7 @@ test('other-CP discovery generates random contact comments without making that c
   setup(); mock.method(Math, 'random', () => 0.1);
   writeStoredValue('pocketos:wechat-contacts', [{ id: 'a', name: '林渡', persona: '沉静且有主见', worldBooks: [{ bookId: 'comment-book' }] },
     { id: 'unrelated', name: '无关角色', persona: '不应发送的其他角色人设', worldBooks: [{ bookId: 'other-book' }] }]);
-  writeStoredValue('yyphone:world-books', [
+  writeStoredValue('muguet:world-books', [
     { id: 'comment-book', name: '评论角色背景', entries: [{ id: 'entry', title: '角色口吻', content: '只供评论使用的角色背景', depth: 'front' }] },
     { id: 'other-book', name: '未选中的角色背景', entries: [{ id: 'other', title: '角色背景', content: '不应发送的其他角色世界书', depth: 'front' }] },
   ]);
@@ -410,7 +410,7 @@ test('earlier chapter AI comments never receive future text or another chapter d
 
 test('追更 produces a new chapter and five independent comments, then commits them together without replacing old discussions', async () => {
   const work = setup('character'); let calls = 0;
-  writeStoredValue('yyphone:world-books', [
+  writeStoredValue('muguet:world-books', [
     { id: 'global', name: '未勾选全局书', isGlobal: true, entries: [{ id: 'g', title: '背景', content: '不该自动注入的全局内容', depth: 'front' }] },
     { id: 'bound', name: '绑定书', entries: [{ id: 'b', title: '角色背景', content: '角色绑定背景默认读取', depth: 'middle' }] },
   ]);

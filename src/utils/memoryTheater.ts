@@ -56,10 +56,10 @@ export function readTheaterSnapshot(charId: string): TheaterSnapshot {
   const contacts = rows('pocketos:wechat-contacts');
   const contact = contacts.find(c => c.id === charId);
   const charName = text(contact?.name, 60) || '你';
-  const profile = readStoredValue('yyphone:wechat-profile', {}, record);
+  const profile = readStoredValue('muguet:wechat-profile', {}, record);
   const userName = text(profile.name, 60) || '我';
   const archiveKey = activeMemoryArchive(charId);
-  const chat = rows('yyphone:wechat-chats').find(c => c.type === 'direct' &&
+  const chat = rows('muguet:wechat-chats').find(c => c.type === 'direct' &&
     Array.isArray(c.participantIds) && c.participantIds.length === 1 && c.participantIds[0] === charId);
   const messages = (Array.isArray(chat?.messages) ? chat.messages : []).filter(record)
     .filter(m => !m.hidden && (m.senderId === 'user' || m.senderId === charId) &&
@@ -75,7 +75,7 @@ export function readTheaterSnapshot(charId: string): TheaterSnapshot {
   const query = sources.slice(-40).map(s => s.text).join('');
   const words = new Set(query.match(/[\p{Script=Han}]{2,5}|[a-zA-Z]{3,}/gu) ?? []);
   const inArchive = (m: Row) => m.charId === charId && (!m.archiveKey || m.archiveKey === archiveKey);
-  const memories = rows('yyphone:memory-items').filter(m => inArchive(m) && text(m.content));
+  const memories = rows('muguet:memory-items').filter(m => inArchive(m) && text(m.content));
   const score = (m: Row) => (m.pinned ? 5 : 0) + Math.min(5, Number(m.importance) || 0) +
     [...words].reduce((n, word) => n + (text(m.content).includes(word) ? 2 : 0), 0);
   memories.sort((a, b) => score(b) - score(a) || text(b.updatedAt).localeCompare(text(a.updatedAt)));
@@ -83,7 +83,7 @@ export function readTheaterSnapshot(charId: string): TheaterSnapshot {
     id: `m${i + 1}`, kind: 'memory', speaker: '关联记忆', date: '', text: text(m.content, 500), quotable: false,
     ...(text(m.content, Infinity).length > 500 ? { excerpt: true } : {}),
   }));
-  rows('yyphone:memory-journal').filter(j => inArchive(j) && !j.mergedInto && text(j.content))
+  rows('muguet:memory-journal').filter(j => inArchive(j) && !j.mergedInto && text(j.content))
     .sort((a, b) => text(b.to || b.createdAt).localeCompare(text(a.to || a.createdAt)))
     .slice(0, THEATER_JOURNAL_LIMIT).reverse().forEach((j, i) => sources.push({
       id: `j${i + 1}`, kind: 'journal', speaker: '相处回顾', date: date(j.to), text: text(j.content, 900), quotable: false,
@@ -138,7 +138,7 @@ export async function generateTheaterFilm(snapshot: TheaterSnapshot, signal: Abo
   if (!snapshot.sources.length) throw new Error('还没有可以放映的回忆，先一起聊聊天吧。');
   const assertArchive = guardMemoryArchive(snapshot.charId);
   if (snapshot.archiveKey !== activeMemoryArchive(snapshot.charId)) throw new Error('存档已切换，请重新进入放映室。');
-  const settings = readStoredValue('yyphone:memory-settings', {}, record);
+  const settings = readStoredValue('muguet:memory-settings', {}, record);
   const secondary = record(settings.secondaryApi) ? settings.secondaryApi : {};
   const system = [
     '你为角色剪辑一场第一人称的私人回忆短片。叙述者“我”始终是给定角色，“你”是玩家。不是角色真实发言或新增经历，而是供玩家观看的角色视角回忆演绎。',

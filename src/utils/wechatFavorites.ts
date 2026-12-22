@@ -1,6 +1,6 @@
 import { imageDescriptionText, type ChatImageDescription } from './imageDescriptions';
 
-export const WECHAT_FAVORITES_KEY = 'yyphone:wechat-favorites';
+export const WECHAT_FAVORITES_KEY = 'muguet:wechat-favorites';
 
 export interface FavoriteMessage {
   kind?: string;

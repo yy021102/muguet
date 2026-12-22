@@ -38,7 +38,7 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
  */
 
 /* 01 气泡主体：形状、边框、内边距、文字、阴影 */
-.yy-chat-message-bubble.is-plain {
+.muguet-chat-message-bubble.is-plain {
   white-space: pre-wrap; /* 保留消息里的换行和空行 */
   border-radius: 4px;
   padding: 8px 12px;
@@ -48,11 +48,11 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
   border: none;
   box-shadow: none;
 }
-.yy-chat-message-bubble.is-user.is-plain { background: var(--yy-user-bubble-color); }
-.yy-chat-message-bubble.is-character.is-plain { background: var(--yy-character-bubble-color); }
+.muguet-chat-message-bubble.is-user.is-plain { background: var(--muguet-user-bubble-color); }
+.muguet-chat-message-bubble.is-character.is-plain { background: var(--muguet-character-bubble-color); }
 
 /* 02 尖角：改成 content: none 可隐藏；::after 可添加装饰 */
-.yy-chat-message-bubble.is-plain::before {
+.muguet-chat-message-bubble.is-plain::before {
   content: "";
   position: absolute;
   top: 14px;
@@ -63,11 +63,11 @@ export const DEFAULT_BUBBLE_CSS = `/* 独立气泡 · 仅浅色模式生效
   background: inherit;
   transform: rotate(45deg);
 }
-.yy-chat-message-bubble.is-user.is-plain::before { left: auto; right: -5px; }
+.muguet-chat-message-bubble.is-user.is-plain::before { left: auto; right: -5px; }
 
 /* 03 语音：数字和图标的外观 */
-.yy-chat-voice-message { color: inherit; }
-.yy-chat-voice-duration { font-size: calc(12px * var(--font-scale, 1)); }
+.muguet-chat-voice-message { color: inherit; }
+.muguet-chat-voice-duration { font-size: calc(12px * var(--font-scale, 1)); }
 `;
 export const DEFAULT_BUBBLE_STYLE: BubbleStyle = {
   css: DEFAULT_BUBBLE_CSS, userBubbleColor: '#95ec69', characterBubbleColor: '#ffffff',
@@ -135,7 +135,7 @@ export function resetChatAppearance(a: ChatAppearance, part: 'page' | 'bubbles' 
 /** Retain the old restrictions and order for existing styles until an independent bubble is chosen. */
 function legacyCss(css: string, exclude: boolean) {
   if (css.length > 20000 || /@|url\s*\(|expression\s*\(|javascript\s*:/i.test(css)) throw new Error('旧版 CSS 最多 20000 字符，不支持 @ 规则或图片链接；可移入页面 CSS 使用。');
-  return compileWeChatTheme(css, { root: '.yy-chat-surface', bubbles: exclude ? 'exclude' : undefined, animationPrefix: 'yy-wechat-legacy-' });
+  return compileWeChatTheme(css, { root: '.muguet-chat-surface', bubbles: exclude ? 'exclude' : undefined, animationPrefix: 'muguet-wechat-legacy-' });
 }
 const rgba = (hex: string, alpha: number) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${alpha})`;
 export function compileChatAppearance(a: ChatAppearance, dark = false): string {
@@ -147,18 +147,18 @@ export function compileChatAppearance(a: ChatAppearance, dark = false): string {
   const b = independentBubbles(a);
   if (!isBubbleStyle(b)) throw new Error('气泡颜色或透明度无效。');
   const base = `
-    :where(.yy-chat-message-bubble.is-plain) {
-      --yy-user-bubble-color: ${rgba(b.userBubbleColor, b.userBubbleOpacity)};
-      --yy-character-bubble-color: ${rgba(b.characterBubbleColor, b.characterBubbleOpacity)};
-      position: relative; background: var(--yy-character-bubble-color); color: #111; padding: 8px 12px;
+    :where(.muguet-chat-message-bubble.is-plain) {
+      --muguet-user-bubble-color: ${rgba(b.userBubbleColor, b.userBubbleOpacity)};
+      --muguet-character-bubble-color: ${rgba(b.characterBubbleColor, b.characterBubbleOpacity)};
+      position: relative; background: var(--muguet-character-bubble-color); color: #111; padding: 8px 12px;
       border: none; border-radius: 4px; box-shadow: none; font-size: calc(16px * var(--font-scale, 1)); line-height: 1.5;
     }
-    :where(.yy-chat-message-bubble.is-user.is-plain) { background: var(--yy-user-bubble-color); }
-    :where(.yy-chat-message-bubble.is-plain)::before { all: unset; content: ''; position: absolute; top: 14px; left: -5px; width: 10px; height: 10px; background: inherit; border-radius: 1px; transform: rotate(45deg); }
-    :where(.yy-chat-message-bubble.is-user.is-plain)::before { left: auto; right: -5px; }
-    :where(.yy-chat-message-bubble.is-plain)::after { all: unset; content: none; }
+    :where(.muguet-chat-message-bubble.is-user.is-plain) { background: var(--muguet-user-bubble-color); }
+    :where(.muguet-chat-message-bubble.is-plain)::before { all: unset; content: ''; position: absolute; top: 14px; left: -5px; width: 10px; height: 10px; background: inherit; border-radius: 1px; transform: rotate(45deg); }
+    :where(.muguet-chat-message-bubble.is-user.is-plain)::before { left: auto; right: -5px; }
+    :where(.muguet-chat-message-bubble.is-plain)::after { all: unset; content: none; }
   `;
-  return [...page, compileWeChatTheme(base, { bubbles: 'only' }), compileWeChatTheme(b.css, { bubbles: 'only', animationPrefix: 'yy-wechat-bubble-' })].join('\n');
+  return [...page, compileWeChatTheme(base, { bubbles: 'only' }), compileWeChatTheme(b.css, { bubbles: 'only', animationPrefix: 'muguet-wechat-bubble-' })].join('\n');
 }
 
 export type AppearancePart = 'page' | 'bubbles' | 'all';
@@ -171,9 +171,9 @@ export function exportChatAppearance(a: ChatAppearance, part: AppearancePart, pr
   const name = (matches.find(preset => preset.id === preferredId) ?? matches[0])?.name;
   if (part === 'bubbles') {
     if (a.bubbleMode !== 'custom') throw new Error('请先选择独立气泡，再导出气泡预设。');
-    const bubbleStyle = independentBubbles(a); return { format: 'yyphone-chat-bubble-css', version: 1, name, bubbleCss: bubbleStyle.css, bubbleStyle };
+    const bubbleStyle = independentBubbles(a); return { format: 'muguet-chat-bubble-css', version: 1, name, bubbleCss: bubbleStyle.css, bubbleStyle };
   }
-  return { format: part === 'page' ? 'yyphone-chat-page' : 'yyphone-chat-appearance', version: 1, name,
+  return { format: part === 'page' ? 'muguet-chat-page' : 'muguet-chat-appearance', version: 1, name,
     style: part === 'page' ? captureChatPage(a) : captureChatCombination(a) };
 }
 export function importChatAppearance(a: ChatAppearance, raw: unknown, part: AppearancePart): ChatAppearance {
@@ -181,10 +181,10 @@ export function importChatAppearance(a: ChatAppearance, raw: unknown, part: Appe
   if (raw.name !== undefined && (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 80)) throw new Error('美化预设名称无效。');
   let next: ChatAppearance;
   if (part === 'bubbles') {
-    if (raw.format !== 'yyphone-chat-bubble-css' || typeof raw.bubbleCss !== 'string' || (raw.bubbleStyle !== undefined && !isBubbleStyle(raw.bubbleStyle))) throw new Error('气泡预设文件无效。');
+    if (raw.format !== 'muguet-chat-bubble-css' || typeof raw.bubbleCss !== 'string' || (raw.bubbleStyle !== undefined && !isBubbleStyle(raw.bubbleStyle))) throw new Error('气泡预设文件无效。');
     next = raw.bubbleStyle ? { ...a, bubbleMode: 'custom', bubbleOverride: structuredClone(raw.bubbleStyle as BubbleStyle) } : applyBubblePreset(a, { id: '', name: '', css: raw.bubbleCss });
   } else {
-    if (raw.format !== (part === 'page' ? 'yyphone-chat-page' : 'yyphone-chat-appearance') || !record(raw.style) || !pageFieldsValid(raw.style)) throw new Error('页面或整套美化文件无效。');
+    if (raw.format !== (part === 'page' ? 'muguet-chat-page' : 'muguet-chat-appearance') || !record(raw.style) || !pageFieldsValid(raw.style)) throw new Error('页面或整套美化文件无效。');
     next = part === 'page' ? applyChatPage(a, raw.style as unknown as ChatAppearancePreset) : applyChatCombination(a, raw.style as unknown as ChatAppearancePreset);
   }
   compileChatAppearance(next);

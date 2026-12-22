@@ -5,7 +5,8 @@ import { normalizeMusicDecoration } from './musicDecoration';
 
 export type { WidgetAppearance } from '../types';
 
-const EMPTY: WidgetAppearance = { background: '', disc: '', note: '' };
+const EMPTY: WidgetAppearance = { background: '', disc: '', note: '', sticker: '' };
+export const WIDGET_APPEARANCE_EVENT = 'muguet:widget-appearance';
 
 const isAppearance = (value: unknown): value is Partial<WidgetAppearance> =>
   typeof value === 'object' && value !== null;
@@ -16,6 +17,7 @@ export const readWidgetAppearance = (key: string, fallback: Partial<WidgetAppear
     background: typeof stored.background === 'string' ? stored.background : '',
     disc: typeof stored.disc === 'string' ? stored.disc : '',
     note: typeof stored.note === 'string' ? stored.note : '',
+    ...(typeof stored.sticker === 'string' ? { sticker: stored.sticker } : {}),
     ...(stored.musicDecoration ? { musicDecoration: normalizeMusicDecoration(stored.musicDecoration) } : {}),
   };
 };
@@ -24,7 +26,10 @@ export const useWidgetAppearance = (key: string, fallback?: WidgetAppearance) =>
   const [appearance, setAppearance] = useState<WidgetAppearance>(() => readWidgetAppearance(key, fallback));
 
   useEffect(() => {
-    setAppearance(readWidgetAppearance(key, fallback));
+    const refresh = () => setAppearance(readWidgetAppearance(key, fallback));
+    refresh();
+    window.addEventListener(WIDGET_APPEARANCE_EVENT, refresh);
+    return () => window.removeEventListener(WIDGET_APPEARANCE_EVENT, refresh);
   }, [key]);
 
   const patch = useCallback(

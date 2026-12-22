@@ -33,7 +33,7 @@
 .pomo-garden-plant-info small { font-size:10px; color:#8a9e94; }
 .pomo-garden-care { padding:15px; border:1px solid #ffffffc9; border-radius:22px; background:#ffffff75; backdrop-filter:blur(18px); display:grid; gap:12px; }
 .pomo-flower-gallery { position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; color:#64756d; background:radial-gradient(ellipse at 0 30%,#dae8df,transparent 65%),radial-gradient(ellipse at 100% 75%,#efd9e4,transparent 65%),#f7f2ed; }
-.pomo-flower-gallery > header { padding:calc(env(safe-area-inset-top,0px) + 22px) 23px 19px; display:flex; align-items:center; justify-content:space-between; background:#ffffff50; border-bottom:1px solid #fff9; }
+.pomo-flower-gallery > header { padding:calc(var(--safe-top,0px) + 22px) 23px 19px; display:flex; align-items:center; justify-content:space-between; background:#ffffff50; border-bottom:1px solid #fff9; }
 .pomo-flower-gallery header small { font-size:10px; opacity:.6; letter-spacing:3px; }
 .pomo-flower-gallery h3 { font-size:21px; font-weight:600; margin-top:5px; letter-spacing:1px; }
 .pomo-flower-gallery h3 span { font-size:12px; font-weight:400; margin-left:6px; opacity:.6; }

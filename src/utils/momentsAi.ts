@@ -11,7 +11,7 @@ import {
   MOMENT_USER_ID,
 } from './momentsData';
 
-const CHATS_STORAGE_KEY = 'yyphone:wechat-chats';
+const CHATS_STORAGE_KEY = 'muguet:wechat-chats';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);

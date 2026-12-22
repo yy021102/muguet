@@ -1,6 +1,6 @@
 import { readStorageString, writeStorageString } from './localStorage';
 
-export const CHARACTER_NPCS_STORAGE_KEY = 'yyphone:character-npcs';
+export const CHARACTER_NPCS_STORAGE_KEY = 'muguet:character-npcs';
 
 export interface CharacterNpc {
   id: string;

@@ -1,7 +1,7 @@
 import { readStoredValue } from './localStorage';
 import { isFontSettings, type FontSettings } from './fontSettings';
 
-export const FONT_PRESETS_KEY = 'yyphone:font-presets';
+export const FONT_PRESETS_KEY = 'muguet:font-presets';
 export interface FontPreset { id: string; name: string; settings: FontSettings }
 export const isFontPresetList = (value: unknown): value is FontPreset[] => Array.isArray(value) &&
   value.every(item => item && typeof item.id === 'string' && !!item.id && typeof item.name === 'string' &&

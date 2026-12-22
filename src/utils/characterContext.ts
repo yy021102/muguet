@@ -13,7 +13,7 @@ export interface CharacterContextEvent {
   consumed?: boolean;
 }
 
-export const CHARACTER_CONTEXT_STORAGE_KEY = 'yyphone:character-context-events';
+export const CHARACTER_CONTEXT_STORAGE_KEY = 'muguet:character-context-events';
 
 const isContextEvent = (event: unknown): event is CharacterContextEvent =>
   !!event &&

@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from 'react';
 import { Heart, Music2, Sparkles } from 'lucide-react';
-import { GLASS_DISC_APPEARANCE, type DesktopWidgetTemplate } from '../utils/freeDesktop';
+import { GLASS_DISC_APPEARANCE, isDecorativeTemplate, newDesktopTemplate, type DesktopWidgetTemplate } from '../utils/freeDesktop';
+import { DecorativeWidget } from './DecorativeWidget';
 
 const heartPath = 'M100 177C85 164 10 121 10 66C10 12 74 7 100 48C126 7 190 12 190 66C190 121 115 164 100 177Z';
 const cloudPath = 'M49 149C-8 150-10 73 43 65C37 10 111 2 132 43C173 13 219 47 211 84C258 102 244 151 204 149Z';
@@ -57,6 +58,7 @@ export function BatteryRing({ value }: { value: number }) {
 }
 
 export function DesktopTemplateThumbnail({ template, vinylColor, vinylOpacity }: { template: DesktopWidgetTemplate; vinylColor?: string; vinylOpacity?: number }) {
+  if (isDecorativeTemplate(template)) return <span className="decor-template-preview" aria-hidden="true"><DecorativeWidget settings={newDesktopTemplate(template, 'preview').settings}/></span>;
   return <span className="free-template-thumbnail" data-template={template} aria-hidden="true">
     {template === 'heart' ? <TemplateHeart/> : template === 'bow' ? <><span className="free-thumb-polaroid"><Sparkles size={24}/></span><TemplateBow/></> :
       template === 'ticket' ? <span className="free-thumb-ticket"><i/><Heart size={12}/><i/></span> :

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link2, Music2, Pause, Pencil, Play, SkipForward, Trash2, Upload, X } from 'lucide-react';
+import { Heart, Link2, Music2, Pause, Pencil, Play, SkipBack, SkipForward, Trash2, Upload, X } from 'lucide-react';
 import { musicPlayer, useMusicPlayer } from '../utils/musicPlayer';
 import { formatMusicTime, type MusicTrackDetails } from '../utils/musicPlayback';
 import { readStoredValue, readStorageString } from '../utils/localStorage';
@@ -13,6 +13,8 @@ import { DEFAULT_LISTENING_CAPTION, MusicListeningStage } from './MusicListening
 import { readWeChatUserProfile } from '../utils/coupleSpaceData';
 import { MusicDecorationSettings } from './MusicDecorationSettings';
 import { normalizeMusicDecoration } from '../utils/musicDecoration';
+import { useWidgetLongPress } from '../utils/useWidgetLongPress';
+import { WidgetAppearanceEditor } from './WidgetAppearanceEditor';
 
 interface CompanionOption {
   id: string;
@@ -47,8 +49,8 @@ function MusicPanelLayer({ container, children }: { container?: HTMLElement; chi
 
 export const ListenTogetherWidget: React.FC<{
   fullScreen?: boolean; onOpen?: () => void; onClose?: () => void;
-  modalContainer?: HTMLElement; backgroundImage?: string; variant?: 'vinyl' | 'disc'; artwork?: string; title?: string; note?: string; vinylColor?: string; vinylOpacity?: number;
-}> = ({ fullScreen = false, onOpen, onClose, modalContainer, backgroundImage, variant, artwork, title, note, vinylColor, vinylOpacity }) => {
+  modalContainer?: HTMLElement; backgroundImage?: string; variant?: 'vinyl' | 'disc' | 'glass'; artwork?: string; title?: string; note?: string; vinylColor?: string; vinylOpacity?: number; longPressEditing?: boolean;
+}> = ({ fullScreen = false, onOpen, onClose, modalContainer, backgroundImage, variant, artwork, title, note, vinylColor, vinylOpacity, longPressEditing = true }) => {
   const player = useMusicPlayer();
   const { appearance, patch } = useWidgetAppearance(MUSIC_APPEARANCE_KEY);
   const [playerFallback] = useState(() => readWidgetAppearance(MUSIC_APPEARANCE_KEY));
@@ -56,6 +58,8 @@ export const ListenTogetherWidget: React.FC<{
   const background = backgroundImage || appearance.background;
   const decoration = normalizeMusicDecoration(playerAppearance.musicDecoration);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [widgetEditing, setWidgetEditing] = useState(false);
+  const widgetHold = useWidgetLongPress(() => setWidgetEditing(true), { disabled: !longPressEditing });
   const [drawer, setDrawer] = useState<'settings' | 'library' | null>(null);
   const [userProfile, setUserProfile] = useState(readWeChatUserProfile);
   const [companions, setCompanions] = useState<CompanionOption[]>([]);
@@ -148,7 +152,30 @@ export const ListenTogetherWidget: React.FC<{
 
   return (
     <>
-      {!fullScreen && (variant === 'disc' ? <div className="free-disc-widget" data-desktop-widget>
+      {!fullScreen && (variant === 'glass' ? <div className="music-glass-widget" data-desktop-widget {...widgetHold}
+        aria-label="一起听歌组件，长按编辑" style={background ? { backgroundImage: `linear-gradient(#ffffff36,#ffffff14),url(${JSON.stringify(background)})` } : undefined}>
+        <div className="music-glass-record-area">
+          <button type="button" className="music-glass-cover" aria-label="添加或管理音乐" onClick={openPanel} data-playing={player.isPlaying}>
+            {artwork || appearance.disc ? <img src={artwork || appearance.disc} alt="圆形音乐封面" draggable={false}/> : <Music2 size={37} strokeWidth={1}/>}
+          </button>
+          <svg className="music-glass-arm" viewBox="0 0 42 86" aria-hidden="true"><circle cx="28" cy="9" r="4"/><path d="M28 13L25 44Q24 52 18 57L7 67"/><path d="M5 64L12 71L7 77L0 70Z"/></svg>
+        </div>
+        <div className="music-glass-body">
+          <div className="music-glass-top"><span>{companion && player.togetherEnabled ? `和 ${companion.name} 一起听` : '♫'}</span>
+            <span className="music-glass-sticker">{appearance.sticker || companion?.avatarUrl || userProfile.avatarUrl
+              ? <img src={appearance.sticker || companion?.avatarUrl || userProfile.avatarUrl} alt="" draggable={false}/> : <Heart size={18} strokeWidth={1}/>}</span>
+          </div>
+          <p className="music-glass-note">{note || appearance.note || track?.mood || '把喜欢的旋律，留在这一刻。'}</p>
+          <button type="button" className="music-glass-song" onClick={openPanel}><Heart size={13} aria-hidden="true"/><span>{track?.title || '选择一首喜欢的歌'}</span></button>
+          <input type="range" className="music-glass-progress" min={0} max={100} step={.1} value={progress * 100} disabled={!hasTracks} aria-label="播放进度" onChange={event => musicPlayer.seek(Number(event.target.value) / 100)}/>
+          <div className="music-glass-bottom"><span>{formatMusicTime(player.currentTime)}</span><div>
+            <button type="button" aria-label="上一首" disabled={player.tracks.length < 2} onClick={() => musicPlayer.previous()}><SkipBack size={17}/></button>
+            <button type="button" aria-label={player.isPlaying ? '暂停' : '播放'} onClick={togglePlayback}>{player.isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
+            <button type="button" aria-label="下一首" disabled={player.tracks.length < 2} onClick={() => musicPlayer.next()}><SkipForward size={17}/></button>
+          </div><span>{player.duration > 0 ? formatMusicTime(player.duration) : '--:--'}</span></div>
+          {player.error && <span className="music-glass-error" role="alert">{player.error}</span>}
+        </div>
+      </div> : variant === 'disc' ? <div className="free-disc-widget" data-desktop-widget>
         <button type="button" className="free-disc-open" aria-label={`管理唱片音乐${title ? `：${title}` : ''}`} onClick={openPanel}
           title={title || track?.title || '添加或管理音乐'}>
           <VinylRecord artwork={artwork || backgroundImage || appearance.disc} color={vinylColor} opacity={vinylOpacity} playing={player.isPlaying} fullArtwork/>
@@ -292,6 +319,7 @@ export const ListenTogetherWidget: React.FC<{
         </div>
       </div>)}
 
+      {widgetEditing && <WidgetAppearanceEditor storageKey={MUSIC_APPEARANCE_KEY} title="编辑一起听歌" music onClose={() => setWidgetEditing(false)}/>}
       <input
         ref={fileInputRef}
         type="file"

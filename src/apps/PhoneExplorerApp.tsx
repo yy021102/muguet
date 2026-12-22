@@ -28,7 +28,7 @@ import {
   Archive,
 } from 'lucide-react';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
-import { showYyError } from '../components/ErrorDialog';
+import { showMuguetError } from '../components/ErrorDialog';
 import { generatePhoneScope, PhoneGenContext, PhoneGenScope } from '../utils/phoneAi';
 import {
   CHECK_PHONE_STORAGE_KEY,
@@ -188,7 +188,7 @@ const readRealUserMessagesForChar = (
 
 const readLinkedNpcsForChar = (charId: string): { id: string; name: string; persona: string }[] => {
   try {
-    const raw = readStorageString('yyphone:character-npcs');
+    const raw = readStorageString('muguet:character-npcs');
     if (raw) {
       const list = JSON.parse(raw);
       if (Array.isArray(list)) {
@@ -207,7 +207,7 @@ const readLinkedNpcsForChar = (charId: string): { id: string; name: string; pers
 
 const getUserWeChatName = () => {
   try {
-    const raw = readStorageString('yyphone:wechat-profile');
+    const raw = readStorageString('muguet:wechat-profile');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed?.name) return String(parsed.name);
@@ -322,7 +322,7 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
   const generatingRef = useRef(false);
   useEffect(() => {
     if (!isVisible || !generationError) return;
-    showYyError(generationError, '生成手机内容时出错了');
+    showMuguetError(generationError, '生成手机内容时出错了');
     setGenerationError('');
   }, [isVisible, generationError]);
   const [showTopMenu, setShowTopMenu] = useState<boolean>(false);
@@ -609,7 +609,7 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
           : 'linear-gradient(180deg, #F5F2F6 0%, #EFF2F7 52%, #EAEFF5 100%)',
       }}
     >
-      <div className="z-20 px-4 pt-[max(env(safe-area-inset-top,0px),10px)] pb-2 flex items-center justify-between bg-white/55 backdrop-blur-xl border-b border-white/80 shrink-0">
+      <div className="z-20 px-4 pt-[max(var(--safe-top,0px),10px)] pb-2 flex items-center justify-between bg-white/55 backdrop-blur-xl border-b border-white/80 shrink-0">
         <button
           disabled={proxyBusy}
           onClick={() => {

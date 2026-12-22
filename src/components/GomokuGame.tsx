@@ -11,7 +11,7 @@ type Difficulty = 'easy' | 'normal' | 'hard';
 type TalkMode = 'user' | 'auto' | 'undo-request';
 type TalkReply = { text: string; yieldMove: boolean; approveUndo: boolean; requestUndo: boolean; raiseDifficulty: boolean };
 type Props = { contacts: Contact[]; userName: string; onShare: (result: Result, recipients: string[]) => void; onTalk: (opponentId: string, message: string, history: Talk[], situation: string, mode: TalkMode) => Promise<TalkReply> };
-const BACKGROUND_KEY = 'yyphone:gomoku-background';
+const BACKGROUND_KEY = 'muguet:gomoku-background';
 const SIZE = 15;
 const directions = [[1, 0], [0, 1], [1, 1], [1, -1]];
 const at = (x: number, y: number) => y * SIZE + x;

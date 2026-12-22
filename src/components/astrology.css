@@ -167,5 +167,5 @@
   .astrology-app *, .astrology-app *::before, .astrology-app *::after { animation: none !important; transition: none !important; }
 }
 .wechat-app[data-wechat-divination="true"]:has(.astrology-app) { background: #0e1a2c; }
-:root .wechat-app[data-wechat-divination="true"]:has(.astrology-app) > .yy-wechat-header { background: #0e1a2c !important; color: #d9e8f9 !important; border-color: #88a6cc36 !important; }
-:root .wechat-app[data-wechat-divination="true"]:has(.astrology-app) > .yy-wechat-header :is(button, h1, h2, span, svg) { color: #d9e8f9 !important; }
+:root .wechat-app[data-wechat-divination="true"]:has(.astrology-app) > .muguet-wechat-header { background: #0e1a2c !important; color: #d9e8f9 !important; border-color: #88a6cc36 !important; }
+:root .wechat-app[data-wechat-divination="true"]:has(.astrology-app) > .muguet-wechat-header :is(button, h1, h2, span, svg) { color: #d9e8f9 !important; }

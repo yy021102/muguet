@@ -6,7 +6,7 @@ export async function accessPhraseHash(phrase: string): Promise<string> {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 // Independent of device backups: restoring someone else's phone must not authorize this browser.
-const DB = 'yyphone-entry-access';
+const DB = 'muguet-entry-access';
 async function accessStore(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB, 1);

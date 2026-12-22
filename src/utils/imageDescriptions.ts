@@ -12,7 +12,7 @@ export interface ImageDescriptionTarget {
 }
 interface PhotoMessage { id: string; senderId: string; kind?: string; imageUrl?: string; imageDescription?: unknown }
 interface PhotoConversation { id: string; activeArchiveId?: string; archiveRevision?: string | number }
-const CHATS_KEY = 'yyphone:wechat-chats';
+const CHATS_KEY = 'muguet:wechat-chats';
 const fingerprints = new Map<string, string>();
 const record = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 

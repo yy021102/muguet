@@ -9,11 +9,11 @@ import { guardMemoryArchive } from './memoryArchives';
 import { getWorldBookEntriesForContacts } from './worldBookPrompt';
 import { christmasReleased, readChristmasDebugAccess } from './christmasAccess';
 
-export const CHRISTMAS_CHANGE = 'yyphone:christmas-change';
-export const CHRISTMAS_OPEN = 'yyphone:christmas-open';
-export const CHRISTMAS_KEY = 'yyphone:christmas-years';
-export const CHRISTMAS_SETTINGS = 'yyphone:christmas-settings';
-export const CHRISTMAS_REWARD = 'yyphone:christmas-reward';
+export const CHRISTMAS_CHANGE = 'muguet:christmas-change';
+export const CHRISTMAS_OPEN = 'muguet:christmas-open';
+export const CHRISTMAS_KEY = 'muguet:christmas-years';
+export const CHRISTMAS_SETTINGS = 'muguet:christmas-settings';
+export const CHRISTMAS_REWARD = 'muguet:christmas-reward';
 export interface ChristmasWish { text: string; characterId: string }
 export interface ChristmasGift { name: string; description: string; blessing: string; characterName: string }
 export interface ChristmasYear { wish?: ChristmasWish; gift?: ChristmasGift; eveSeen?: boolean; giftSeen?: boolean }

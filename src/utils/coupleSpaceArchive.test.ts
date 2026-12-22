@@ -16,7 +16,7 @@ Object.defineProperty(globalThis, 'window', { configurable: true, value: { setTi
   getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => values.set(k, v), removeItem: (k: string) => values.delete(k), clear: () => values.clear(), key: (i: number) => [...values.keys()][i] ?? null, get length() { return values.size; },
 } } });
 const read = (key: string) => JSON.parse(readStorageString(key) || 'null');
-const chat = () => read('yyphone:wechat-chats')[0];
+const chat = () => read('muguet:wechat-chats')[0];
 function fullSpace(charId = 'a') {
   const s = { ...createEmptyCoupleSpace(charId), bindStatus: 'bound' as const, startDate: '2026-01-01', headerBgUrl: 'https://images.invalid/header.png', pageBgUrl: 'https://images.invalid/page.png', calendarBgUrl: 'https://images.invalid/calendar.png' };
   for (let i = 0; i < 12; i++) {
@@ -35,8 +35,8 @@ beforeEach(async () => {
   await setStorageItemsAtomically({
     'pocketos:wechat-contacts': [{ id: 'a', name: '林渡', persona: '嘴硬温柔', worldBooks: [], avatarUrl: '' }, { id: 'b', name: '时予', persona: '活泼', worldBooks: [] }],
     [COUPLE_SPACES_STORAGE_KEY]: { a: fullSpace(), b: { ...fullSpace('b'), stickyNotes: [{ id: 'b-only', author: 'char', authorName: '时予', content: 'OTHER_SPACE_SECRET', colorBg: '#fff', createdAt: at }] } },
-    'yyphone:wechat-chats': [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', noteName: '', context: '', avatars: {}, blocked: false, updatedAt: at, messages: [{ id: 'm', senderId: 'user', text: '今天怎么样', createdAt: at }] }, { id: 'chat-b', type: 'direct', participantIds: ['b'], messages: [] }],
-    'yyphone:api-presets': [{ id: 'api', name: 'API', endpoint: 'https://couple-management.invalid/v1', apiKey: 'SECRET_NEVER_BACKUP', model: 'test' }], 'yyphone:active-api-preset': 'api',
+    'muguet:wechat-chats': [{ id: 'chat-a', type: 'direct', participantIds: ['a'], activeArchiveId: 'one', noteName: '', context: '', avatars: {}, blocked: false, updatedAt: at, messages: [{ id: 'm', senderId: 'user', text: '今天怎么样', createdAt: at }] }, { id: 'chat-b', type: 'direct', participantIds: ['b'], messages: [] }],
+    'muguet:api-presets': [{ id: 'api', name: 'API', endpoint: 'https://couple-management.invalid/v1', apiKey: 'SECRET_NEVER_BACKUP', model: 'test' }], 'muguet:active-api-preset': 'api',
     [CHARACTER_CONTEXT_STORAGE_KEY]: [],
   });
   await settleCouplePoints(); await buyCoupleCoupon('a', 'user', 'kiss', 'bought-kiss');
@@ -95,8 +95,8 @@ test('wrong roles, malformed lists, negative ledgers and duplicate awards are re
 });
 
 test('unbinding atomically keeps records and wallet, withdraws pending invitations and writes one visible historical card plus one notice', async () => {
-  const c = read('yyphone:wechat-chats'); c[0].messages.push({ id: 'pending', kind: 'couple-invite', senderId: 'a', text: '邀请', inviteFrom: 'char', inviteStatus: 'pending', createdAt: new Date().toISOString() }); c[0].blocked = true;
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': c }); const wallet = JSON.stringify(readCoupleWallet('a'));
+  const c = read('muguet:wechat-chats'); c[0].messages.push({ id: 'pending', kind: 'couple-invite', senderId: 'a', text: '邀请', inviteFrom: 'char', inviteStatus: 'pending', createdAt: new Date().toISOString() }); c[0].blocked = true;
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': c }); const wallet = JSON.stringify(readCoupleWallet('a'));
   assert.equal(await unbindCoupleSpace('a'), true); assert.equal(await unbindCoupleSpace('a'), false);
   assert.equal(readCoupleSpaces().a.bindStatus, 'unbound'); assert.equal(readCoupleSpaces().a.diaries.length, 24); assert.equal(JSON.stringify(readCoupleWallet('a')), wallet);
   const cards = chat().messages.filter((m: any) => m.source === 'couple-unbind'); assert.equal(cards.length, 1); assert.equal(cards[0].senderId, 'narrator'); assert.equal(cards[0].title, '情侣空间已解绑');
@@ -109,8 +109,8 @@ test('unbinding atomically keeps records and wallet, withdraws pending invitatio
 });
 
 test('unbinding can create the missing direct chat but cannot resurrect a deleted character or write across a switched archive', async () => {
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': [] }); await unbindCoupleSpace('a');
-  const chats = read('yyphone:wechat-chats'); assert.equal(chats.length, 1); assert.deepEqual(chats[0].participantIds, ['a']); assert.equal(chats[0].messages[0].source, 'couple-unbind');
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': [] }); await unbindCoupleSpace('a');
+  const chats = read('muguet:wechat-chats'); assert.equal(chats.length, 1); assert.deepEqual(chats[0].participantIds, ['a']); assert.equal(chats[0].messages[0].source, 'couple-unbind');
   const spaces = readCoupleSpaces(); spaces.a.bindStatus = 'bound'; await setStorageItemsAtomically({ [COUPLE_SPACES_STORAGE_KEY]: spaces });
   const pending = unbindCoupleSpace('a'); invalidateMemoryArchive('a'); await assert.rejects(pending, /存档/);
   assert.equal(readCoupleSpaces().a.bindStatus, 'bound');
@@ -118,17 +118,17 @@ test('unbinding can create the missing direct chat but cannot resurrect a delete
 });
 
 test('the unbind notice stays in its originating archive instead of leaking into another branch', async () => {
-  await unbindCoupleSpace('a'); const chats = read('yyphone:wechat-chats'); chats[0].activeArchiveId = 'two'; chats[0].messages = [];
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': chats });
+  await unbindCoupleSpace('a'); const chats = read('muguet:wechat-chats'); chats[0].activeArchiveId = 'two'; chats[0].messages = [];
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': chats });
   assert.equal(readPendingHighPriorityEvents(['a'], 'couple').length, 0); assert(!buildCoupleSpaceInjection(['a'], 'direct', () => '林渡').text.includes('解绑'));
 });
 
 test('a failed save rolls back unbind state, chat card and notification together and permits one clean retry', async () => {
-  const spaces = readStorageString(COUPLE_SPACES_STORAGE_KEY), chats = readStorageString('yyphone:wechat-chats'), events = readStorageString(CHARACTER_CONTEXT_STORAGE_KEY);
+  const spaces = readStorageString(COUPLE_SPACES_STORAGE_KEY), chats = readStorageString('muguet:wechat-chats'), events = readStorageString(CHARACTER_CONTEXT_STORAGE_KEY);
   const original = window.localStorage.setItem;
   mock.method(window.localStorage, 'setItem', (key: string, value: string) => { if (key === CHARACTER_CONTEXT_STORAGE_KEY) throw new Error('quota'); original(key, value); });
   await assert.rejects(unbindCoupleSpace('a'), /quota/);
-  assert.equal(readStorageString(COUPLE_SPACES_STORAGE_KEY), spaces); assert.equal(readStorageString('yyphone:wechat-chats'), chats); assert.equal(readStorageString(CHARACTER_CONTEXT_STORAGE_KEY), events);
+  assert.equal(readStorageString(COUPLE_SPACES_STORAGE_KEY), spaces); assert.equal(readStorageString('muguet:wechat-chats'), chats); assert.equal(readStorageString(CHARACTER_CONTEXT_STORAGE_KEY), events);
   mock.restoreAll(); assert.equal(await unbindCoupleSpace('a'), true); assert.equal(chat().messages.filter((m: any) => m.source === 'couple-unbind').length, 1);
 });
 
@@ -158,10 +158,10 @@ test('a late character purchase decision is cancelled after clear and restore, e
 
 test('restoring after clear recognizes a completed gift card in saved chat archives instead of replaying delivery', async () => {
   await buyCoupleCoupon('a', 'user', 'gift', 'buy-gift'); const use = await useCoupleCoupon('a', 'user', 'gift', 'gift-request');
-  const backup = parseCoupleSpaceBackup(JSON.stringify(await exportCoupleSpace('a')), 'a'), chats = read('yyphone:wechat-chats');
+  const backup = parseCoupleSpaceBackup(JSON.stringify(await exportCoupleSpace('a')), 'a'), chats = read('muguet:wechat-chats');
   const completed = chats[0].messages.find((m: any) => m.couponUseId === use.id); completed.couponCompletedAt = new Date().toISOString(); completed.couponFulfillmentId = 'gift-delivered';
   chats[0].archives = [{ id: 'one', name: '原存档', messages: chats[0].messages }]; chats[0].activeArchiveId = 'two'; chats[0].messages = [];
-  await setStorageItemsAtomically({ 'yyphone:wechat-chats': chats }); await clearCoupleSpace('a'); await importCoupleSpace('a', backup);
+  await setStorageItemsAtomically({ 'muguet:wechat-chats': chats }); await clearCoupleSpace('a'); await importCoupleSpace('a', backup);
   const restored = readCoupleWallet('a').uses.find(u => u.id === use.id)!; assert(restored.fulfilledAt); assert.equal(restored.fulfillmentMessageId, 'gift-delivered');
 });
 

@@ -28,8 +28,8 @@ import {
   Shuffle,
 } from 'lucide-react';
 import { AppHeader } from '../components/AppHeader';
-import { showYyError, useErrorDialog } from '../components/ErrorDialog';
-import { addInventoryItem } from '../utils/inventoryData';
+import { showMuguetError, useErrorDialog } from '../components/ErrorDialog';
+
 import { giftDateToday, recordGiftMemory } from '../utils/giftMemory';
 import { removeContextNote, upsertContextNote } from '../utils/chatNotes';
 import {
@@ -150,14 +150,14 @@ const DEFAULT_TAOBAO_PRESET: TaobaoThemePreset = {
 };
 
 const STORAGE_KEYS = {
-  marketProducts: 'yyphone:taobao-market-products',
-  xianyuItems: 'yyphone:taobao-xianyu-items',
-  xianyuThreads: 'yyphone:taobao-xianyu-threads',
-  playerProfile: 'yyphone:taobao-player-profile',
+  marketProducts: 'muguet:taobao-market-products',
+  xianyuItems: 'muguet:taobao-xianyu-items',
+  xianyuThreads: 'muguet:taobao-xianyu-threads',
+  playerProfile: 'muguet:taobao-player-profile',
   themePresets: SETTINGS_KEYS.taobaoThemePresets,
   activePresetId: SETTINGS_KEYS.taobaoActivePresetId,
   currentTheme: SETTINGS_KEYS.taobaoCurrentTheme,
-  wechatChats: 'yyphone:wechat-chats',
+  wechatChats: 'muguet:wechat-chats',
 } as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -382,7 +382,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
       onSuccess(await compressImage(file));
     } catch (error) {
       console.error('Could not compress Taobao image.', error);
-      showYyError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
+      showMuguetError(error instanceof Error ? error.message : '图片压缩失败，请重新选择。', '图片处理失败');
     }
   };
 
@@ -760,29 +760,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
       return;
     }
 
-    if (buyForWho === 'self' && checkoutProduct.type !== 'eleme') {
-      try {
-        const boughtMarket = marketProducts.find((item) => item.id === checkoutProduct.id);
-        const boughtXianyu = checkoutProduct.type === 'xianyu'
-          ? xianyuItems.find((item) => item.id === checkoutProduct.id)
-          : undefined;
-        addInventoryItem({
-          kind: 'purchase',
-          recipientId: 'user',
-          title: checkoutProduct.title,
-          desc: (boughtMarket?.desc ?? boughtXianyu?.desc ?? '').slice(0, 200),
-          emoji: boughtMarket?.emoji ?? boughtXianyu?.emoji ?? '🛍️',
-          imageUrl: boughtMarket?.imageUrl ?? boughtXianyu?.imageUrl,
-          price: Number(checkoutProduct.price),
-          // 角色赠送的商品只显示通用来源，不在这里带出赠送者。
-          shop: boughtXianyu
-            ? `闲鱼 · ${boughtXianyu.sellerName}`
-            : boughtMarket?.fromCharName ? '淘宝' : boughtMarket?.store ?? '淘宝',
-        });
-      } catch (error) {
-        console.warn('Could not record purchase in inventory.', error);
-      }
-    }
+
 
     try {
       const market = marketProducts.find((item) => item.id === checkoutProduct.id);
@@ -893,7 +871,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
       await setStorageItemsAtomically({ [STORAGE_KEYS.xianyuItems]: nextItems, [STORAGE_KEYS.xianyuThreads]: threads,
         ...(sale ? { [ALIPAY_STORAGE_KEY]: finance } : {}) });
       setXianyuItems(nextItems); setXianyuThreads(threads);
-      if (sale) { setFinanceData(finance); window.dispatchEvent(new Event('yyphone:finance-change')); }
+      if (sale) { setFinanceData(finance); window.dispatchEvent(new Event('muguet:finance-change')); }
       for (const thread of updated) syncXianyuToChat(thread, thread.messages);
       return updated;
     });
@@ -2380,7 +2358,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
                           setShowTopMenu(false);
                         } catch (error) {
                           console.error('Could not import Taobao backup.', error);
-                          showYyError(error instanceof Error ? error.message : '导入文件格式错误', '导入失败');
+                          showMuguetError(error instanceof Error ? error.message : '导入文件格式错误', '导入失败');
                         }
                       };
                       reader.readAsText(file);
