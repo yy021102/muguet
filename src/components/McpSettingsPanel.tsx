@@ -84,10 +84,10 @@ export function McpSettingsPanel() {
     <summary className="settings-panel-heading"><span className="settings-icon"><Globe size={18} strokeWidth={1.7} /></span><span className="settings-heading-copy"><strong>MCP 与搜索工具</strong><small>按需查询与联网工具</small></span><ChevronDown size={16} className="settings-chevron" /></summary>
     <div className="settings-panel-body space-y-4">
       <label className="flex items-center justify-between text-xs text-slate-600">启用工具服务<input aria-label="启用工具服务" type="checkbox" checked={settings.enabled} onChange={e => save({ ...settings, enabled: e.target.checked })} /></label>
-      <p className="text-[10px] leading-relaxed text-slate-400">在角色的对话设置中开启 MCP 后，分享网页会自动读取，全文失败时尝试标题与简介；关键词直接查询。</p>
+      <p className="text-[10px] leading-relaxed text-slate-400">在对话中开启 MCP，即可读取网页或查询关键词。</p>
       <McpTriggerSettings settings={settings} onChange={save}/>
       <details className="rounded-2xl bg-sky-50/60 p-3"><summary className="cursor-pointer text-xs font-semibold text-slate-600">决策副 API</summary><div className="mt-3 space-y-3">
-        <p className="text-[10px] text-slate-400">全部留空使用当前主 API；填写后使用独立的副 API 判断是否调用工具。</p>
+        <p className="text-[10px] text-slate-400">留空沿用主 API，也可单独设置工具判断模型。</p>
         {field('决策 API 地址', settings.decisionApi.endpoint, setDecisionEndpoint, 'url', 'https://…/v1', () => {
           const endpoint = normalizeApiEndpoint(latest.current.decisionApi.endpoint);
           if (endpoint !== latest.current.decisionApi.endpoint) setDecisionEndpoint(endpoint);
@@ -99,7 +99,7 @@ export function McpSettingsPanel() {
           resolveConnection={() => ({ ...latest.current.decisionApi, purpose: 'decision' })} model={settings.decisionApi.model || ''}
           onSelect={model => save({ ...latest.current, decisionApi: { ...latest.current.decisionApi, model } })} />
         <button type="button" disabled={!!busy} onClick={() => void testDecision()} className="w-full rounded-xl bg-sky-100 py-2 text-xs font-semibold text-sky-700 disabled:opacity-50">{busy === 'decision' ? '正在测试决策…' : '测试决策 API'}</button>
-        <p className="text-[10px] text-slate-400">使用当前填写的配置测试，会消耗 API 额度，不执行搜索。</p>
+        <p className="text-[10px] text-slate-400">仅测试模型连接，会产生 API 用量。</p>
         {status.decision && <p role="status" className="break-words text-[11px] leading-relaxed text-slate-600">{status.decision}</p>}
       </div></details>
       <details aria-label="内置免 Key 工具" open={settings.builtinExpanded !== false} onToggle={e => { if (e.currentTarget.open !== (settings.builtinExpanded !== false)) save({ ...settings, builtinExpanded: e.currentTarget.open }); }} className="space-y-2 rounded-2xl bg-[#f1f6f5]/70 p-3">

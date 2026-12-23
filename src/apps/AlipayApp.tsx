@@ -24,7 +24,7 @@ import {
   Check,
   Image,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosTabBar } from '../components/IosNavigation';
 import { showMuguetError, useErrorDialog } from '../components/ErrorDialog';
 import {
   AlipayContact,
@@ -377,7 +377,7 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
 
       {/* 顶部栏：右上角改为三个横杠按钮 */}
       <AppHeader
-        title="支付宝 · 财务中心"
+        title="钱包"
         onBack={onBack}
         rightAction={
           <button
@@ -390,39 +390,13 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
         }
       />
 
-      {/* Segmented Top Tabs - 玻璃胶囊切换栏 */}
-      <div className="px-4 py-2.5 z-10 shrink-0">
-        <div className="flex items-center p-1 bg-white/45 backdrop-blur-xl border border-white/75 rounded-2xl shadow-[0_4px_16px_rgba(148,163,184,0.08)]">
-          {[
-            { key: 'wallet', label: '我的钱包', icon: Wallet },
-            { key: 'ledger', label: '日常记账', icon: Receipt },
-          ].map(({ key, label, icon: TabIcon }) => {
-            const isActive = activeTab === key;
-            return (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key as AlipayTab)}
-                className={`flex-1 py-2 flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? 'bg-gradient-to-r from-sky-200 via-blue-200 to-indigo-200 text-slate-700 shadow-md shadow-sky-200/40 scale-[1.01]'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                <TabIcon className="w-3.5 h-3.5" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Main Tab Content */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-4">
         {/* ==================== TAB 1: 我的钱包 (小手机虚拟资产) ==================== */}
         {activeTab === 'wallet' && (
           <div className="space-y-4">
             {/* 主资产大卡片 */}
-            <div className="w-full bg-gradient-to-br from-[#A8CDF8] via-[#BFC6F7] to-[#F8C6DF] text-slate-700 rounded-[28px] p-5 shadow-[0_12px_28px_-6px_rgba(148,180,245,0.35)] border border-white/50 relative overflow-hidden">
+            <div className="ios-wallet-pass glass-card">
               <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/30 blur-2xl pointer-events-none" />
               <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-pink-100/30 blur-xl pointer-events-none" />
 
@@ -504,7 +478,7 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
             </div>
 
             {/* 双列磨砂果冻卡：余额宝 + 绑定银行卡 (右上角卡包图标可点击编辑) */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="ios-wallet-accounts">
               {/* 余额宝 */}
               <div className="bg-white/55 backdrop-blur-xl border border-white/80 rounded-3xl p-4 shadow-[0_8px_20px_-6px_rgba(148,163,184,0.15)] space-y-1.5 relative overflow-hidden">
                 <div className="absolute -right-4 -bottom-4 w-16 h-16 rounded-full bg-emerald-100/40 blur-xl pointer-events-none" />
@@ -562,9 +536,9 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-extrabold text-[#2C4A5C] flex items-center gap-1.5">
                   <HeartHandshake className="w-4 h-4 text-pink-400" />
-                  <span>TA 的亲密付 · 角色专属卡包</span>
+                  <span>亲密付</span>
                 </span>
-                <span className="text-[10px] text-slate-400">支持淘宝/转账时选择扣款</span>
+
               </div>
 
               <div className="flex items-center justify-between gap-2">
@@ -855,6 +829,8 @@ export const AlipayApp: React.FC<AlipayAppProps> = ({ onBack }) => {
           </div>
         )}
       </div>
+      <IosTabBar<AlipayTab> label="支付宝" value={activeTab} onChange={setActiveTab} items={[{ id: 'wallet', label: '钱包', icon: Wallet }, { id: 'ledger', label: '账单', icon: Receipt }]} />
+
 
       {/* ==================== 弹窗 1：右上角三横杠设置菜单 ==================== */}
       {showMenuModal && (

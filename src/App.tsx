@@ -41,6 +41,7 @@ import {
 
 const WeChatApp = lazy(() => import('./apps/WeChatApp').then((module) => ({ default: module.WeChatApp })));
 const PhoneExplorerApp = lazy(() => import('./apps/PhoneExplorerApp').then((module) => ({ default: module.CheckPhoneApp })));
+const DiaryApp = lazy(() => import('./apps/DiaryApp').then((module) => ({ default: module.DiaryApp })));
 const AlipayApp = lazy(() => import('./apps/AlipayApp').then((module) => ({ default: module.AlipayApp })));
 const TaobaoApp = lazy(() => import('./apps/TaobaoApp').then((module) => ({ default: module.TaobaoApp })));
 const ForumApp = lazy(() => import('./apps/ForumApp').then((module) => ({ default: module.ForumApp })));
@@ -54,8 +55,6 @@ const WorldBookApp = lazy(() => import('./apps/WorldBookApp').then((module) => (
 const MemoryApp = lazy(() => import('./apps/MemoryApp').then((module) => ({ default: module.MemoryApp })));
 
 const CalendarApp = lazy(() => import('./components/CalendarPanel').then((module) => ({ default: module.CalendarPanel })));
-const Ao3App = lazy(() => import('./apps/Ao3App').then((module) => ({ default: module.Ao3App })));
-const AnthologyApp = lazy(() => import('./apps/AnthologyApp').then((module) => ({ default: module.AnthologyApp })));
 
 type LockMode = 'none' | 'lock' | 'password';
 interface LockSettings {
@@ -551,13 +550,12 @@ export default function App() {
                 fallback={<AppLoading app={activeApp} onBack={handleBackToHome}/>}
               >
               {activeApp === 'alipay' && <AlipayApp onBack={handleBackToHome} />}
+              {activeApp === 'diary' && <DiaryApp onBack={handleBackToHome} />}
               {activeApp === 'taobao' && <TaobaoApp giftCoupon={couponGift} onBack={() => {
                 const use = couponGift && findCouponUse(couponGift.charId, couponGift.useId);
                 setCouponGift(null); if (use) openNotifiedChat(use.chatId); else handleBackToHome();
               }} onCouponGiftComplete={chatId => { setCouponGift(null); openNotifiedChat(chatId); }} />}
               {activeApp === 'forum' && <ForumApp onBack={handleBackToHome} />}
-              {activeApp === 'ao3' && <Ao3App onBack={handleBackToHome} userName={userProfile.name} />}
-              {activeApp === 'anthology' && <AnthologyApp onBack={handleBackToHome} />}
               {activeApp === 'pomodoro' && <PomodoroApp onBack={handleBackToHome} />}
               {activeApp === 'offline_mode' && (
                 <OfflineModeApp onBack={handleBackToHome} />

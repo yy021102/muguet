@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookPlus,
+  BookOpen,
   Check,
   Download,
   Globe2,
@@ -11,7 +12,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosMenuRow } from '../components/IosNavigation';
 import { useErrorDialog } from '../components/ErrorDialog';
 import { readStoredValue, writeStoredValue } from '../utils/localStorage';
 import { parseWorldBookActivation, parseWorldBookKeywords, validWorldBookActivation, type WorldBookActivation } from '../utils/worldBookActivation';
@@ -73,6 +74,7 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
     readStoredValue(STORAGE_KEY, [] as WorldBook[], isWorldBookList)
   );
   const [selectedBookId, setSelectedBookId] = useState(() => books[0]?.id ?? '');
+  const [showBookList, setShowBookList] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingMode, setEditingMode] = useState(false);
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
@@ -174,6 +176,7 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
     const book: WorldBook = { id: newId(), name, entries: [], ...(newBookGlobal ? { isGlobal: true } : {}) };
     if (persistBooks([...books, book])) {
       setSelectedBookId(book.id);
+      setShowBookList(false);
       setShowNewBook(false);
       setNewBookName('');
       setNewBookGlobal(false);
@@ -403,8 +406,8 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
       <div className="absolute top-1/3 -right-20 w-64 h-64 rounded-full bg-pink-300/25 blur-3xl pointer-events-none" />
 
       <AppHeader
-        title="世界书"
-        onBack={onBack}
+        title={showBookList ? '世界书' : selectedBook?.name || '世界书'}
+        onBack={() => showBookList ? onBack() : setShowBookList(true)}
         rightAction={
           <button
             type="button"
@@ -481,23 +484,9 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
         }}
       />
 
-      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3.5">{showBookList && <><div className="ios-grouped-list glass-card">{books.map(book => <IosMenuRow key={book.id} icon={BookOpen} title={book.name} detail={String(book.entries.length)} onClick={() => { setSelectedBookId(book.id); setSelectedEntryIds([]); setMessage(''); setShowBookList(false); }} />)}</div><button type="button" className="ios-new-note glass-card" onClick={() => { setShowNewBook(true); setNewBookName(''); setError(''); }}><BookPlus size={21} />新增世界书</button></>}<div hidden={showBookList} className="space-y-3.5">
         <div className="flex items-center gap-2">
-          <select
-            value={selectedBookId}
-            onChange={(event) => {
-              setSelectedBookId(event.target.value);
-              setSelectedEntryIds([]);
-              setMessage('');
-            }}
-            aria-label="选择世界书"
-            className="min-w-0 flex-1 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/85 px-3.5 py-2.5 text-xs font-bold text-[#2C4A5C] outline-none shadow-2xs"
-          >
-            {books.length === 0 && <option value="">暂无世界书</option>}
-            {books.map((book) => (
-              <option key={book.id} value={book.id}>{book.isGlobal ? '🌐 ' : ''}{book.name}</option>
-            ))}
-          </select>
+          <span className="flex-1 text-xs opacity-60">{selectedBook?.entries.length ?? 0} 个条目</span>
           {selectedBook && (
             <button
               onClick={() => setBookEditor({ id: selectedBook.id, name: selectedBook.name, isGlobal: !!selectedBook.isGlobal })}
@@ -571,10 +560,10 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
           </div>
         )}
 
-        {selectedBook?.entries.map((entry) => (
+        <div className="ios-notes-list glass-card">{selectedBook?.entries.map((entry) => (
           <div
             key={entry.id}
-            className="bg-white/65 backdrop-blur-xl border border-white/85 rounded-3xl flex items-center gap-3 p-4 shadow-[0_8px_20px_-6px_rgba(148,163,184,0.12)] hover:bg-white/80 transition-all"
+            className="ios-note-row flex items-center gap-3"
           >
             {editingMode && (
               <button
@@ -617,7 +606,7 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
               </span>
             )}
           </div>
-        ))}
+        ))}</div>
 
         {(!selectedBook || selectedBook.entries.length === 0) && (
           <div className="bg-white/55 backdrop-blur-xl border border-white/85 rounded-3xl p-8 text-center space-y-2 shadow-2xs">
@@ -646,7 +635,7 @@ export const WorldBookApp: React.FC<WorldBookAppProps> = ({ onBack }) => {
 
         {message && <p className="px-1 text-center text-[11px] font-bold text-emerald-600">{message}</p>}
         {error && <p role="alert" className="px-1 text-center text-[11px] font-bold text-rose-500">{error}</p>}
-      </div>
+      </div></div>
 
       {(editor || showNewBook) && (
         <div

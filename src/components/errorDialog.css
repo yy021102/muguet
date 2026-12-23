@@ -1,0 +1,96 @@
+﻿.muguet-error-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(36 46 42 / 24%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.muguet-error-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 320px;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  background: #fcfcf9;
+  color: #34443d;
+  box-shadow: 0 16px 48px rgb(26 43 34 / 18%);
+  font-family: var(--app-font-family);
+  text-align: left;
+}
+.muguet-error-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 12px 12px 8px 20px;
+}
+.muguet-error-header h2 {
+  margin: 0;
+  font-size: calc(15px * var(--font-scale, 1));
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.muguet-error-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+.muguet-error-dialog :is(button, textarea):focus-visible { outline: 2px solid #7f9877; outline-offset: 2px; }
+.muguet-error-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7b8475;
+}
+.muguet-error-close:hover { background: #eef0e9; }
+.muguet-error-body { display: flex; min-height: 0; padding: 0 20px; }
+.muguet-error-body textarea {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid #e6e8df;
+  border-radius: 12px;
+  background: #f2f3ed;
+  color: #525b4e;
+  font-family: inherit;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1.8;
+  resize: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  overscroll-behavior: contain;
+}
+.muguet-error-footer { flex-shrink: 0; padding: 14px 20px 20px; }
+.muguet-error-copy {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #788a70;
+  color: #fff;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 500;
+}
+.muguet-error-copy:hover { background: #687c60; }
+.muguet-error-copy:active { background: #5c7054; }

@@ -27,7 +27,7 @@ import {
   Save,
   Shuffle,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosTabBar } from '../components/IosNavigation';
 import { showMuguetError, useErrorDialog } from '../components/ErrorDialog';
 
 import { giftDateToday, recordGiftMemory } from '../utils/giftMemory';
@@ -1117,35 +1117,6 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
       />}
       {giftCoupon && <div className="mx-4 mt-2 rounded-2xl border border-white bg-white/75 px-4 py-3 text-[11px] text-slate-500"><Gift size={14} className="mr-2 inline text-pink-300" />{couponUse?.fulfilledAt ? '这张礼物券已经完成' : couponUse?.owner === 'char' ? `为${contacts.find(c => c.id === giftCoupon.charId)?.name ?? '对方'}挑一份礼物` : `收下${contacts.find(c => c.id === giftCoupon.charId)?.name ?? '对方'}送你的心意`}</div>}
 
-      {/* 三大主板块切换胶囊：购物 | 饿了么 | 闲鱼 */}
-      <div className={conversationOpen ? 'hidden' : 'px-4 py-2 z-10 shrink-0'}>
-        <div className="grid grid-cols-3 p-1 bg-white/55 backdrop-blur-xl border border-white/85 rounded-2xl shadow-[0_4px_14px_rgba(148,163,184,0.06)]">
-          {[
-            { key: 'shopping', label: '购物', icon: ShoppingBag },
-            { key: 'eleme', label: '饿了么', icon: Utensils },
-            { key: 'xianyu', label: '闲鱼', icon: Tag },
-          ].map(({ key, label, icon: TabIcon }) => {
-            const isActive = activeTab === key;
-            return (
-              <button
-                key={key}
-                disabled={!!giftCoupon && key !== 'shopping'}
-                onClick={() => setActiveTab(key as MainTab)}
-                style={isActive ? { background: currentTheme.primaryGradient } : undefined}
-                className={`py-2 flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? 'text-white shadow-xs scale-[1.01]'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                <TabIcon className="w-3.5 h-3.5" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* 主内容滚动区 */}
       <div className={conversationOpen ? 'xy-chat-host relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden' : 'relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-3'}>
         {paymentNotice && (
@@ -1205,11 +1176,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
               </div>
             ) : (
               <div
-                className={
-                  currentTheme.layoutMode === 'grid'
-                    ? 'grid grid-cols-2 gap-2.5'
-                    : 'space-y-2.5'
-                }
+                className="ios-store-catalog"
               >
                 {currentMarketProducts.map((p) => (
                   <div
@@ -1218,11 +1185,7 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
                       backgroundColor: currentTheme.cardBg,
                       borderRadius: currentTheme.cardRadius,
                     }}
-                    className={`backdrop-blur-xl p-3.5 border border-white/85 shadow-[0_6px_18px_-6px_rgba(148,163,184,0.12)] transition-all ${
-                      currentTheme.layoutMode === 'grid'
-                        ? 'flex flex-col justify-between space-y-2'
-                        : 'flex gap-3.5'
-                    }`}
+                    className="ios-store-product glass-card"
                   >
                     <div
                       onClick={() => setViewingProduct({ kind: 'market', id: p.id })}
@@ -1578,6 +1541,8 @@ export const TaobaoApp: React.FC<TaobaoAppProps> = ({ onBack, giftCoupon, onCoup
           </div>
         )}
       </div>
+      {!conversationOpen && <IosTabBar<MainTab> label="淘宝" value={activeTab} onChange={setActiveTab} items={[{ id: 'shopping', label: '购物', icon: ShoppingBag }, { id: 'eleme', label: '外卖', icon: Utensils }, { id: 'xianyu', label: '闲置', icon: Tag }]} />}
+
 
       {viewingProduct && (() => {
         const viewed = viewingProduct.kind === 'market'

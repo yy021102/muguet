@@ -42,10 +42,10 @@ export function PersistentStorageSettings() {
   return <section className="settings-card space-y-3" aria-label="持久化存储">
     <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><ShieldCheck size={17} strokeWidth={1.7}/></span>持久化存储</h3>
     <p className="text-xs text-slate-600" role="status">{labels[status]}</p>
-    <p className="text-[11px] leading-relaxed text-slate-500">获得授权后，可防止浏览器因存储空间紧张而自动清理本站数据。是否授权由浏览器决定。</p>
+    <p className="text-[11px] leading-relaxed text-slate-500">向浏览器申请保留本站数据，减少自动清理。</p>
     {status !== 'granted' && status !== 'unsupported' && <button type="button" disabled={busy || status === 'checking'} onClick={() => void request()}
       className="w-full rounded-xl bg-white/80 py-2 text-xs font-bold text-[#2C4A5C] disabled:opacity-50">{busy ? '正在申请…' : '申请持久化保护'}</button>}
     {notice && <p className="text-[11px] text-sky-700" role="status">{notice}</p>}
-    <p className="text-[11px] leading-relaxed text-slate-500">这不是云备份；手动清除网站数据、卸载或更换设备仍可能丢失数据，请继续定期备份。</p>
+    <p className="text-[11px] leading-relaxed text-slate-500">清理网站数据、卸载或换设备前，仍需另存备份。</p>
   </section>;
 }

@@ -53,7 +53,7 @@ export function VoiceConnectionTest({ settings }: { settings: VoiceModelSettings
       <input value={voiceId} onChange={(event) => setVoiceId(event.target.value)} placeholder="填写可用的音色 ID"
         className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono" />
     </label>
-    <p className="text-[10px] leading-relaxed text-slate-400">使用当前填写的配置和语速，生成“你好，天天开心”供试听；无需先保存，可能消耗语音额度。测试音色不修改角色音色。</p>
+    <p className="text-[10px] leading-relaxed text-slate-400">按当前配置试听，可能产生语音用量；不更改角色音色。</p>
     <button type="button" disabled={test.busy || !voiceId.trim()} onClick={() => void test.run((signal) => synthesizeVoice('你好，天天开心。', voiceId, '中文', { settings, signal }))}
       className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white bg-white/80 py-2 text-xs font-semibold text-[#526b82] disabled:opacity-50">
       {test.busy ? <RefreshCw size={14} className="animate-spin" /> : <Radio size={14} />}{test.busy ? '正在测试语音连接…' : '测试语音连接'}
@@ -70,7 +70,7 @@ export function ImageConnectionTest({ settings }: { settings: ImageGenerationSet
   const [previewError, setPreviewError] = useState('');
   useEffect(() => { setPreviewError(''); }, [test.result]);
   return <div className="space-y-2 rounded-xl border border-white/80 bg-white/50 p-3">
-    <p className="text-[10px] leading-relaxed text-slate-400">用当前填写的配置和所选尺寸生成一张“小花”测试图；无需先保存，可能消耗生图额度。</p>
+    <p className="text-[10px] leading-relaxed text-slate-400">按当前尺寸试生成，可能产生生图用量。</p>
     <button type="button" disabled={test.busy} onClick={() => void test.run((signal) => {
       let fallback;
       try { fallback = getActiveApiPreset(); } catch { /* A separate image API needs no chat API. */ }

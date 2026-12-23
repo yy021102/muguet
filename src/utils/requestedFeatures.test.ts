@@ -469,16 +469,13 @@ test('phone generates all scopes with one request and includes world, player and
     album: { photos: [{ sceneDesc: '车窗', isPrivate: false }] },
     maps: { visits: Array.from({ length: 3 }, (_, i) => ({ location: `海边小店${i}`, dateStr: '11月8日', activity: '买晚饭', detail: '在门口等了一会儿，买到刚出锅的饼。' })) },
     browser: { items: [{ query: '旅行攻略' }] }, notes: { notes: [{ content: '记得带伞' }] },
-    icity: { diaries: [{ content: '今天和小雨去看海' }] },
     shopping: { items: [1, 2, 3].map(i => ({ name: `旅行用品${i}`, category: '旅行', price: 20 + i, variant: '便携款', note: '下次出门可以用' })) },
     agent: { doubaoTurns: [{ role: 'char', content: '明天天气？' }], claudeTurns: [{ role: 'ai', content: '说说你的心事' }] },
     wallet: { balance: 800, records: Array.from({ length: 6 }, (_, index) => ({ title: `旅行支出${index + 1}`, amount: -20, timeStr: '10月16日 12:30' })) },
     health: { sleepHours: 7, sleepNote: '睡得很好', steps: 1000, screenTimeMinutes: 30 },
-    douban: { items: [
-      { type: '书籍', title: '海边的钟表', creator: '作者甲', rating: 4.5, review: '读到钟表匠时想起了今天的海风。', date: '2026年10月21日' },
-      { type: '纪录片', title: '潮汐之间', creator: '导演乙', rating: 4, review: '潮声拍得很安静。', date: '2026年10月20日' },
-      { type: '游戏', title: '远岸信号', creator: '工作室丙', rating: 3.5, review: '解谜不错，结尾稍急。', date: '2026年10月19日' },
-    ] },
+    films: { items: [1, 2, 3].map(i => ({ type: '纪录片', title: `潮汐之间${i}`, creator: '导演乙', rating: 4, review: '潮声拍得很安静。', date: '2026年10月20日' })) },
+    reading: { items: [1, 2, 3].map(i => ({ type: '书籍', title: `海边的钟表${i}`, creator: '作者甲', rating: 4.5, review: '读到钟表匠时想起了今天的海风。', date: '2026年10月21日' })) },
+    games: { items: [1, 2, 3].map(i => ({ type: '游戏', title: `远岸信号${i}`, creator: '工作室丙', rating: 3.5, review: '解谜不错，结尾稍急。', date: '2026年10月19日' })) },
   };
   let calls = 0; let body = '';
   mock.method(globalThis, 'fetch', async (_input: unknown, init?: RequestInit) => {
@@ -492,8 +489,10 @@ test('phone generates all scopes with one request and includes world, player and
   assert.equal(calls, 1);
   for (const text of ['角色住在浮空城', '城市没有地铁', '钟表修理师', '玩家背景标记', '两人正在旅行', '今天一起去看了海']) assert.ok(body.includes(text), text);
   assert.doesNotMatch(body, /不应出现的世界书秘密/);
-  for (const key of ['npcThreads', 'photos', 'visits', 'browserHistory', 'notes', 'icityDiaries', 'agentSession', 'wallet', 'health', 'ratings', 'shoppingCart']) assert.ok(key in result, key);
-  assert.equal(result.ratings?.length, 3);
+  for (const key of ['npcThreads', 'photos', 'visits', 'browserHistory', 'notes', 'agentSession', 'wallet', 'health', 'ratings', 'shoppingCart']) assert.ok(key in result, key);
+  assert.equal(result.icityDiaries, undefined, 'phone-wide generation no longer writes desktop diaries');
+  assert.equal(result.ratings?.length, 9);
+  for (const type of ['书籍', '纪录片', '游戏']) assert.equal(result.ratings?.filter(item => item.type === type).length, 3);
   assert.equal(result.wallet?.records.length, 6);
   assert.match(body, /至少 3 条/);
   assert.match(body, /评分必须与短评的态度和结论严格一致/);

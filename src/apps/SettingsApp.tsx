@@ -10,7 +10,6 @@ import { apiTemperature, apiMaxTokens } from '../utils/textApiConfig';
 import { normalizeApiEndpoint } from '../utils/apiEndpoint';
 import { bearerApiKey } from '../utils/apiAuthentication';
 import { getActiveApiPreset } from '../utils/aiApi';
-import { VisionApiSettings } from '../components/VisionApiSettings';
 import { ACTIVE_IMAGE_PRESET_KEY, deleteImageGenerationPreset, normalizeImageSettings, readImageGenerationPresets, saveImageGenerationPreset, selectImageGenerationPreset } from '../utils/imageGenerationPresets';
 import {
   Check,
@@ -33,7 +32,7 @@ import {
   Upload,
   Volume2,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosMenuRow } from '../components/IosNavigation';
 import { VoiceConnectionTest, ImageConnectionTest } from '../components/MediaConnectionTests';
 import { ChatRuntimeSettings } from '../utils/chatRuntime';
 import { useErrorDialog } from '../components/ErrorDialog';
@@ -124,6 +123,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
     readSetting(SETTINGS_KEYS.imageConfigExpanded, true, (value): value is boolean => typeof value === 'boolean')
   );
   const [runtimeBusy, setRuntimeBusy] = useState(false);
+  const [settingsPage, setSettingsPage] = useState('');
   const [lockMode, setLockMode] = useState(lockSettings.mode);
   const [passwordDraft, setPasswordDraft] = useState(lockSettings.password);
   const [lockSettingsSaved, setLockSettingsSaved] = useState(false);
@@ -167,6 +167,8 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   const [voiceModelMessage, setVoiceModelMessage] = useState('');
   const voiceProvider = voiceModelDraft.provider ?? 'openai';
   const voiceDefaults = getVoiceProviderDefaults(voiceProvider);
+  const voiceModelEndpoint = (voiceModelDraft.region === 'domestic' ? voiceModelDraft.domesticEndpoint : voiceModelDraft.overseasEndpoint).trim()
+    || (voiceModelDraft.region === 'domestic' ? voiceDefaults.domestic : voiceDefaults.overseas);
   const [imageGenerationDraft, setImageGenerationDraft] = useState<ImageGenerationSettings>(readImageGenerationSettings);
   const [imageGenerationMessage, setImageGenerationMessage] = useState('');
   const [imagePresets, setImagePresets] = useState(readImageGenerationPresets);
@@ -461,11 +463,19 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
 
   return (
     <div className="settings-app flex-1 w-full flex flex-col overflow-hidden">
-      <AppHeader title="设置" subtitle="把小手机调成你喜欢的样子" onBack={onBack} />
+      <AppHeader title={{"api":"API 配置","voice":"语音模型","image":"生图模型","mcp":"MCP","notifications":"通知","storage":"存储","backup":"备份与恢复"}[settingsPage] || '设置'} onBack={() => settingsPage ? setSettingsPage('') : onBack()} />
 
-      <div className="settings-content flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3 flex flex-col">
-        <h2 className="settings-section-label">连接与模型<span>让每一次互动都有回应</span></h2>
-        <details open={apiConfigExpanded} onToggle={(event) => {
+      <div className="ios-page-scroll settings-content flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3 flex flex-col">
+{!settingsPage && <div className="ios-settings-home"><div className="ios-grouped-list glass-card">
+  <IosMenuRow title="通知" icon={Bell} onClick={() => setSettingsPage('notifications')} />
+  <IosMenuRow title="API 配置" icon={Key} onClick={() => setSettingsPage('api')} />
+  <IosMenuRow title="语音模型" icon={Volume2} onClick={() => setSettingsPage('voice')} />
+  <IosMenuRow title="生图模型" icon={ImageIcon} onClick={() => setSettingsPage('image')} />
+  <IosMenuRow title="MCP" icon={Sliders} onClick={() => setSettingsPage('mcp')} />
+  <IosMenuRow title="备份与恢复" icon={Download} onClick={() => setSettingsPage('backup')} />
+  <IosMenuRow title="存储" icon={Database} onClick={() => setSettingsPage('storage')} />
+</div></div>}
+<section className="ios-settings-detail" hidden={settingsPage !== 'api'} aria-label="API 配置"><details open={settingsPage === 'api' || apiConfigExpanded} onToggle={(event) => {
           const expanded = event.currentTarget.open;
           if (expanded === apiConfigExpanded) return;
           try {
@@ -479,18 +489,18 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
         }} className="settings-card settings-model-panel" data-tone="blue">
           <summary className="settings-panel-heading">
             <span className="settings-icon"><Key size={18} strokeWidth={1.7} /></span>
-            <span className="settings-heading-copy"><strong>API 配置预设</strong><small>聊天与内容生成</small></span>
+            <span className="settings-heading-copy"><strong>API 配置预设</strong></span>
             <ChevronDown size={16} className="settings-chevron" />
           </summary>
           <div className="settings-panel-body space-y-3">
-            <div className="flex gap-2">
+<div className="flex gap-2">
               <select
                 value={selectedApiPresetId}
                 onChange={(event) => handleSelectApiPreset(event.target.value)}
                 className="min-w-0 flex-1 bg-white/70 border border-white rounded-xl px-3 py-2 text-xs text-[#2C4A5C] outline-none"
                 aria-label="选择 API 配置预设"
               >
-                <option value="">新建 API 配置</option>
+                <option value="">新配置</option>
                 {apiPresets.map((preset) => (
                   <option key={preset.id} value={preset.id}>{preset.name}</option>
                 ))}
@@ -504,31 +514,19 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 <Plus className="inline w-3.5 h-3.5 mr-1" />新建
               </button>
             </div>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              预设名称
-              <input
-                value={apiName}
-                onChange={(event) => setApiName(event.target.value)}
-                maxLength={50}
-                placeholder="例如：我的 API"
-                className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
-              />
-            </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               API 接入端点
               <input
                 type="text"
                 inputMode="url"
                 value={apiEndpoint}
                 onChange={(event) => setApiEndpoint(event.target.value)}
-                placeholder="反代 Base URL，例如 https://proxy.example.com/v1"
+                placeholder="https://api.example.com/v1"
                 className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs font-mono outline-none"
               />
-              <span className="mt-1 block text-[10px] font-normal text-slate-400">
-                支持 OpenAI 兼容反代；可填写 Base URL、/v1 或完整的 /chat/completions 地址。
-              </span>
+
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               API Key
               <span className="relative mt-1 flex items-center">
                 <input
@@ -550,21 +548,24 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 </button>
               </span>
             </label>
-            <div className="space-y-2">
-              <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-                模型标识
-                <input
-                  value={apiModel}
-                  onChange={(event) => setApiModel(event.target.value)}
-                  placeholder="拉取模型后选择，或手动填写模型 ID"
-                  className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs font-mono outline-none"
-                />
-              </label>
-              <ApiModelPicker label="主 API" identity={JSON.stringify([normalizeApiEndpoint(apiEndpoint), bearerApiKey(apiKey)])}
+<div className="space-y-2">
+
+              <ApiModelPicker selectionOnly label="主 API" identity={JSON.stringify([normalizeApiEndpoint(apiEndpoint), bearerApiKey(apiKey)])}
                 resolveConnection={() => ({ endpoint: apiEndpoint, apiKey, purpose: 'decision' })}
                 model={apiModel} onSelect={setApiModel} />
             </div>
-            <div className="space-y-2 rounded-xl border border-white/80 bg-white/40 p-3">
+<ChatApiConnectionTest compact connection={{ endpoint: apiEndpoint, apiKey, model: apiModel, temperature, maxTokens: maxTokens.trim() ? Number(maxTokens) : undefined, stream }} />
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+              配置名称
+              <input
+                value={apiName}
+                onChange={(event) => setApiName(event.target.value)}
+                maxLength={50}
+                placeholder="配置名称"
+                className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+              />
+            </label>
+<details className="rounded-xl border border-white/80 bg-white/40 p-3"><summary className="flex cursor-pointer list-none items-center gap-2 text-[11px] font-semibold text-[#2C4A5C]"><span className="flex-1">温度</span><span>{temperature === undefined ? '默认' : temperature.toFixed(1)}</span><ChevronDown size={13}/></summary><div className="mt-3 space-y-2">
               <label className="flex items-center justify-between gap-3 text-[11px] font-semibold text-[#2C4A5C]">
                 自定义温度
                 <input type="checkbox" checked={temperature !== undefined} onChange={event => setTemperature(event.target.checked ? 1 : undefined)} />
@@ -572,60 +573,44 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
               {temperature !== undefined ? <label className="block text-[11px] text-slate-600">
                 温度 · {temperature.toFixed(1)}
                 <input type="range" aria-label="API 温度" min={0} max={2} step={0.1} value={temperature} onChange={event => setTemperature(Number(event.target.value))} className="mt-2 w-full" />
-              </label> : <p className="text-[10px] text-slate-400">使用模型默认温度</p>}
-              <p className="text-[10px] text-slate-400">较低更稳定，较高更多变化。随预设保存。</p>
-            </div>
-            <div className="space-y-3 rounded-xl border border-white/80 bg-white/40 p-3">
-              <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-                最大输出 Token 数
-                <input type="number" inputMode="numeric" min={1} step={1} aria-label="最大输出 Token 数" value={maxTokens} onChange={event => setMaxTokens(event.target.value)} placeholder="留空使用默认值" className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs outline-none" />
-              </label>
-              <p className="text-[10px] text-slate-400">限制单次输出上限，非回复字数；不能超过模型支持的范围。随预设保存。</p>
-              <label className="flex items-center justify-between gap-3 text-[11px] font-semibold text-[#2C4A5C]">
-                流式输出
-                <input type="checkbox" checked={stream} onChange={event => setStream(event.target.checked)} />
-              </label>
-              <p className="text-[10px] text-slate-400">分段接收，完整校验后显示。接口需支持流式输出。</p>
-            </div>
-            <ChatApiConnectionTest connection={{ endpoint: apiEndpoint, apiKey, model: apiModel, temperature, maxTokens: maxTokens.trim() ? Number(maxTokens) : undefined, stream }} />
-            <div className="flex gap-2">
+              </label> : null}
+
+            </div></details>
+<div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => handleSaveApiPreset()}
-                className="flex-1 rounded-xl settings-primary bg-sky-600 text-white py-2 text-xs font-bold"
+                className="flex-1 rounded-xl settings-primary py-2 text-xs font-bold"
               >
-                <Save className="inline w-3.5 h-3.5 mr-1" />保存预设
+                <Save className="inline w-3.5 h-3.5 mr-1" />保存
               </button>
               {selectedApiPresetId && <button type="button" onClick={() => {
                 setApiCopyName(`${apiName.trim() || 'API'} · ${apiModel.trim() || '新模型'}`.slice(0, 50));
                 setSaveApiAsOpen(true);
-              }} className="flex-1 rounded-xl border border-sky-100 bg-sky-50 py-2 text-xs font-semibold text-sky-700">另存为新预设</button>}
+              }} className="flex-1 rounded-xl border py-2 text-xs font-semibold settings-primary">存为副本</button>}
               {selectedApiPresetId && (
                 <button
                   type="button"
                   onClick={handleDeleteApiPreset}
-                  className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700"
+                  className="rounded-xl px-3 py-2 text-xs font-bold settings-primary"
                 >
                   <Trash2 className="inline w-3.5 h-3.5 mr-1" />删除
                 </button>
               )}
             </div>
-            {saveApiAsOpen && <div className="space-y-2 rounded-2xl border border-sky-100 bg-sky-50/60 p-3">
+{saveApiAsOpen && <div className="space-y-2 rounded-2xl border border-sky-100 bg-sky-50/60 p-3">
               <label className="block text-[11px] font-semibold text-[#2C4A5C]">新预设名称
                 <input autoFocus value={apiCopyName} maxLength={50} onChange={event => setApiCopyName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); handleSaveApiPreset(true, apiCopyName); } }} className="mt-1 w-full rounded-xl border border-white bg-white/80 px-3 py-2 text-xs outline-none" />
               </label>
-              <div className="flex gap-2"><button type="button" onClick={() => handleSaveApiPreset(true, apiCopyName)} className="flex-1 rounded-xl bg-sky-600 py-2 text-xs font-semibold text-white">保存为新预设</button><button type="button" onClick={() => setSaveApiAsOpen(false)} className="rounded-xl bg-white px-3 py-2 text-xs text-slate-500">取消</button></div>
+              <div className="flex gap-2"><button type="button" onClick={() => handleSaveApiPreset(true, apiCopyName)} className="flex-1 rounded-xl py-2 text-xs font-semibold settings-primary">保存为新预设</button><button type="button" onClick={() => setSaveApiAsOpen(false)} className="rounded-xl px-3 py-2 text-xs settings-primary">取消</button></div>
             </div>}
-            {apiMessage && <p className="text-[11px] text-emerald-700">{apiMessage}</p>}
-            {apiError && <p role="alert" className="text-[11px] text-rose-600">{apiError}</p>}
-            <p className="text-[10px] text-slate-400">
-              预设保存在当前浏览器；备份文件可能包含 API Key，请妥善保管。
-            </p>
-          </div>
-        </details>
-        <VisionApiSettings presets={apiPresets}/>
-        <McpSettingsPanel />
-        <details open={voiceConfigExpanded} onToggle={(event) => {
+{apiMessage && <p role="status" className="text-[11px] text-emerald-700">{apiMessage}</p>}
+{apiError && <p role="alert" className="text-[11px] text-rose-600">{apiError}</p>}
+</div>
+</details></section>
+
+<section className="ios-settings-detail" hidden={settingsPage !== 'mcp'} aria-label="MCP"><McpSettingsPanel /></section>
+<section className="ios-settings-detail" hidden={settingsPage !== 'voice'} aria-label="语音模型"><details open={settingsPage === 'voice' || voiceConfigExpanded} onToggle={(event) => {
           const expanded = event.currentTarget.open;
           if (expanded === voiceConfigExpanded) return;
           try {
@@ -643,7 +628,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             <ChevronDown size={16} className="settings-chevron" />
           </summary>
           <div className="settings-panel-body space-y-3">
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               服务商
               <select value={voiceProvider}
                 onChange={(event) => setVoiceModelDraft({
@@ -654,24 +639,16 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 {VOICE_PROVIDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              {voiceProvider === 'minimax' ? 'Group ID（选填，旧版账号需要）' : 'API ID（选填）'}
-              <input value={voiceModelDraft.id} onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, id: event.target.value })}
-                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+              使用区域
+              <select value={voiceModelDraft.region}
+                onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, region: event.target.value === 'overseas' ? 'overseas' : 'domestic' })}
+                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs">
+                <option value="domestic">国内</option>
+                <option value="overseas">海外</option>
+              </select>
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              API Key{voiceProvider === 'moss' ? '（自部署可留空）' : ''}
-              <input type="password" autoComplete="off" value={voiceModelDraft.key}
-                onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, key: event.target.value })}
-                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
-            </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              模型
-              <input value={voiceModelDraft.model} onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, model: event.target.value })}
-                placeholder={voiceDefaults.model ? `留空默认：${voiceDefaults.model}` : '选填'}
-                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
-            </label>
-            {([
+{([
               ['domesticEndpoint', '国内接口地址'],
               ['overseasEndpoint', '海外接口地址'],
             ] as const).map(([field, label]) => (
@@ -685,28 +662,33 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                   className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
               </label>
             ))}
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              使用区域
-              <select value={voiceModelDraft.region}
-                onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, region: event.target.value === 'overseas' ? 'overseas' : 'domestic' })}
-                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs">
-                <option value="domestic">国内</option>
-                <option value="overseas">海外</option>
-              </select>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+              API Key{voiceProvider === 'moss' ? '（自部署可留空）' : ''}
+              <input type="password" autoComplete="off" value={voiceModelDraft.key}
+                onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, key: event.target.value })}
+                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+              {voiceProvider === 'minimax' ? 'Group ID（选填，旧版账号需要）' : 'API ID（选填）'}
+              <input value={voiceModelDraft.id} onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, id: event.target.value })}
+                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
+            </label>
+<ApiModelPicker selectionOnly label="语音" identity={JSON.stringify([voiceProvider, voiceModelEndpoint, voiceModelDraft.key])}
+              resolveConnection={() => ({ endpoint: voiceModelEndpoint, apiKey: voiceModelDraft.key, protocol: 'openai', purpose: 'voice', allowAnonymous: voiceProvider === 'moss' })}
+              model={voiceModelDraft.model || voiceDefaults.model} onSelect={model => setVoiceModelDraft(current => ({ ...current, model }))} />
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               <span className="flex justify-between">语速<span>{(voiceModelDraft.speed ?? 1).toFixed(2)} 倍</span></span>
               <input type="range" aria-label="语速" min="0.5" max="2" step="0.05" value={voiceModelDraft.speed ?? 1}
                 onChange={(event) => setVoiceModelDraft({ ...voiceModelDraft, speed: Number(event.target.value) })} className="mt-2 w-full" />
               <span className="mt-1 flex justify-between text-[10px] font-normal text-slate-400"><span>慢速 · 0.5×</span><span>正常 · 1×</span><span>快速 · 2×</span></span>
             </label>
-            <p className="text-[10px] leading-relaxed text-slate-400">音色 ID 在角色设定中填写。语速保存后用于新生成的语音；MOSS 自部署接口需支持 speed 参数。密钥保存在本地。</p>
-            <VoiceConnectionTest settings={voiceModelDraft} />
-            <button type="button" onClick={handleSaveVoiceModel} className="w-full rounded-xl settings-primary bg-sky-600 py-2 text-xs font-bold text-white">保存语音模型</button>
-            {voiceModelMessage && <p role="status" className="text-[11px] text-emerald-700">{voiceModelMessage}</p>}
-          </div>
-        </details>
-        <details open={imageConfigExpanded} onToggle={(event) => {
+<p className="text-[10px] leading-relaxed text-slate-400">音色在角色资料中设置，语速用于之后生成的语音。</p>
+<VoiceConnectionTest settings={voiceModelDraft} />
+<button type="button" onClick={handleSaveVoiceModel} className="w-full rounded-xl settings-primary bg-sky-600 py-2 text-xs font-bold text-white">保存语音模型</button>
+{voiceModelMessage && <p role="status" className="text-[11px] text-emerald-700">{voiceModelMessage}</p>}
+</div>
+        </details></section>
+<section className="ios-settings-detail" hidden={settingsPage !== 'image'} aria-label="生图模型"><details open={settingsPage === 'image' || imageConfigExpanded} onToggle={(event) => {
           const expanded = event.currentTarget.open;
           if (expanded === imageConfigExpanded) return;
           try {
@@ -724,7 +706,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             <ChevronDown size={16} className="settings-chevron" />
           </summary>
           <fieldset disabled={imagePresetBusy} className="settings-panel-body min-w-0 space-y-3">
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               服务商
               <select aria-label="生图服务商" value={imageGenerationDraft.provider}
                 onChange={(event) => setImageGenerationDraft({
@@ -735,89 +717,51 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 {IMAGE_PROVIDER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               接口地址（选填）
               <input aria-label="生图接口地址" type="url" value={imageGenerationDraft.endpoint}
                 onChange={(event) => setImageGenerationDraft({ ...imageGenerationDraft, endpoint: event.target.value })}
                 placeholder={imageDefaults.endpoint ? `留空默认：${imageDefaults.endpoint}` : '留空使用当前 API 地址'}
                 className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
               API Key{imageGenerationDraft.provider === 'novelai' ? '' : '（选填）'}
               <input aria-label="生图 API Key" type="password" autoComplete="off" value={imageGenerationDraft.apiKey}
                 onChange={(event) => setImageGenerationDraft({ ...imageGenerationDraft, apiKey: event.target.value })}
                 placeholder={imageGenerationDraft.provider === 'novelai' ? 'NovelAI 必填（pst-...）' : '留空则在格式匹配时使用当前 API 的 Key'}
                 className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
             </label>
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">
-              模型（选填）
-              <input aria-label="生图模型 ID" value={imageGenerationDraft.model}
-                onChange={(event) => setImageGenerationDraft({ ...imageGenerationDraft, model: event.target.value })}
-                placeholder={`留空默认：${imageDefaults.model}`}
-                className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs font-mono outline-none" />
-            </label>
-            <ApiModelPicker label="生图" identity={JSON.stringify([imageGenerationDraft.provider, imageModelConnection.endpoint, imageModelConnection.apiKey])}
-              resolveConnection={() => ({ ...imageModelConnection, purpose: 'image', protocol: imageGenerationDraft.provider === 'gemini' || imageGenerationDraft.provider === 'imagen' ? 'google' : 'openai', unsupported: imageGenerationDraft.provider === 'novelai' && /^https?:\/\/(?:image|api)\.novelai\.net(?:\/|$)/i.test(imageModelConnection.endpoint) })}
-              model={imageGenerationDraft.model} onSelect={model => setImageGenerationDraft(current => ({ ...current, model }))} />
-            <label className="block text-[11px] font-semibold text-[#2C4A5C]">图片尺寸
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">图片尺寸
               <select aria-label="图片尺寸" value={imageGenerationDraft.size ?? defaultImageSize(imageGenerationDraft.provider)}
                 onChange={(event) => { if (isImageSizePreset(event.target.value)) setImageGenerationDraft({ ...imageGenerationDraft, size: event.target.value }); }}
                 className="mt-1 w-full rounded-xl border border-white bg-white/70 px-3 py-2 text-xs">
                 {imageSizeOptions(imageGenerationDraft.provider).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </label>
-            {(imageGenerationDraft.provider === 'gemini' || imageGenerationDraft.provider === 'imagen') && <p className="text-[10px] text-slate-400">Google 接口按画面比例控制尺寸，实际像素由所选模型决定。</p>}
-            <p className="text-[10px] leading-relaxed text-slate-400">在聊天的对话设置中开启“生图”后生效。留空地址或 Key 时，按服务商匹配规则复用已保存的主 API 配置。密钥保存在本地。</p>
-            <ImageConnectionTest settings={imageGenerationDraft} />
-            <button type="button" onClick={handleSaveImageGeneration} className="w-full rounded-xl settings-primary bg-sky-600 py-2 text-xs font-bold text-white">保存生图模型</button>
-            <div className="space-y-2 rounded-xl border border-white/80 bg-white/50 p-3">
+<ApiModelPicker selectionOnly label="生图" identity={JSON.stringify([imageGenerationDraft.provider, imageModelConnection.endpoint, imageModelConnection.apiKey])}
+              resolveConnection={() => ({ ...imageModelConnection, purpose: 'image', protocol: imageGenerationDraft.provider === 'gemini' || imageGenerationDraft.provider === 'imagen' ? 'google' : 'openai', unsupported: imageGenerationDraft.provider === 'novelai' && /^https?:\/\/(?:image|api)\.novelai\.net(?:\/|$)/i.test(imageModelConnection.endpoint) })}
+              model={imageGenerationDraft.model} onSelect={model => setImageGenerationDraft(current => ({ ...current, model }))} />
+{(imageGenerationDraft.provider === 'gemini' || imageGenerationDraft.provider === 'imagen') && <p className="text-[10px] text-slate-400">Google 模型按比例生成，像素尺寸由模型决定。</p>}
+<p className="text-[10px] leading-relaxed text-slate-400">在对话中开启生图后使用；地址和 Key 留空时沿用主 API。</p>
+<ImageConnectionTest settings={imageGenerationDraft} />
+<button type="button" onClick={handleSaveImageGeneration} className="w-full rounded-xl settings-primary bg-sky-600 py-2 text-xs font-bold text-white">保存生图模型</button>
+<details className="rounded-xl border border-white/80 bg-white/40 p-3"><summary className="cursor-pointer text-[11px] font-semibold text-[#2C4A5C]">已存配置</summary><div className="mt-3"><div className="space-y-2 rounded-xl border border-white/80 bg-white/50 p-3">
               <h3 className="text-[11px] font-semibold text-[#2C4A5C]">生图预设</h3>
               <div className="flex gap-2"><input aria-label="生图预设名称" value={imagePresetName} onChange={e => setImagePresetName(e.target.value)} maxLength={40} placeholder="预设名称" className="min-w-0 flex-1 rounded-xl border border-white bg-white/70 px-3 py-2 text-xs outline-none" /><button type="button" onClick={() => void handleImagePreset('save')} className="shrink-0 rounded-xl bg-sky-100 px-3 py-2 text-[11px] font-semibold text-sky-800">保存为预设</button></div>
               <div className="flex gap-2"><select aria-label="选择生图预设" value={imagePresets.some(p => p.id === imagePresetId) ? imagePresetId : ''} onChange={e => { if (e.target.value) void handleImagePreset('select', e.target.value); }} className="min-w-0 flex-1 rounded-xl border border-white bg-white/70 px-3 py-2 text-xs"><option value="">选择已保存的生图预设</option>{imagePresets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select><button type="button" disabled={!imagePresetId} onClick={() => void handleImagePreset('delete')} className="shrink-0 rounded-xl bg-rose-50 px-3 py-2 text-[11px] text-rose-600">删除预设</button></div>
               {imagePresetError && <p role="alert" className="text-[11px] text-rose-600">{imagePresetError}</p>}
-            </div>
-            {imageGenerationMessage && <p role="status" className={`text-[11px] ${imageGenerationMessage.includes('无效') ? 'text-red-600' : 'text-emerald-700'}`}>{imageGenerationMessage}</p>}
-          </fieldset>
-        </details>
-        <h2 className="settings-section-label">日常与体验<span>照顾你的使用习惯</span></h2>
-        <section className="settings-card settings-preferences space-y-3">
-          <h3 className="settings-card-heading">
-            <span className="settings-icon" data-tone="lavender"><Sliders size={17} strokeWidth={1.7} /></span>
-            <span>系统交互偏好</span>
-          </h3>
-          <div className="divide-y divide-slate-100/60">
-            {statusBarError && <p role="alert" className="px-3.5 pb-2 text-[11px] text-rose-600">{statusBarError}</p>}
+            </div></div></details>
+{imageGenerationMessage && <p role="status" className={`text-[11px] ${imageGenerationMessage.includes('无效') ? 'text-red-600' : 'text-emerald-700'}`}>{imageGenerationMessage}</p>}
+</fieldset>
+        </details></section>
 
-            {lockSettings.mode !== 'none' && (
-              <div className="flex items-center justify-between p-3.5">
-                <div>
-                  <p className="text-xs font-bold text-[#2C4A5C]">立即锁定屏幕</p>
-                  <span className="text-[10px] text-slate-400">返回锁屏界面</span>
-                </div>
-                <button
-                  onClick={onLockScreen}
-                  className="px-3 py-1 rounded-lg bg-white/80 border border-slate-200 text-xs font-bold text-[#2C4A5C] hover:bg-white active:scale-95"
-                >
-                  锁定
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-        <section className="settings-card space-y-3">
-          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><Sliders size={17} strokeWidth={1.7} /></span>聊天输入</h3>
-          <label className="settings-toggle-row flex items-center justify-between gap-3 text-xs text-slate-600">
-            <span>回车发送后自动回复</span>
-            <input type="checkbox" checked={runtimeSettings.autoReplyOnEnter} disabled={runtimeBusy} onChange={event => void updateRuntime({ autoReplyOnEnter: event.target.checked })} />
-          </label>
-          <p className="text-[11px] leading-relaxed text-slate-500">开启后，微信中按回车发送消息会自动生成角色回复。Shift + 回车换行，点击发送按钮仍只发送消息。</p>
-        </section>
-        <section className="settings-card space-y-3">
-          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><Bell size={17} strokeWidth={1.7} /></span>后台与消息提醒</h3>
+
+<section className="ios-settings-detail" hidden={settingsPage !== 'notifications'} aria-label="通知"><section className="settings-card space-y-3">
+          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><Bell size={17} strokeWidth={1.7} /></span>消息提醒</h3>
           {([
-            ['keepAlive', '后台保活（循环播放静默音频）'],
-            ['banners', '新消息顶部弹窗'],
-            ['systemNotifications', '浏览器系统通知'],
+            ['banners', '机内横幅'],
+            ['systemNotifications', '系统通知'],
+            ['keepAlive', '后台保活'],
           ] as const).map(([key, label]) => (
             <label key={key} className="settings-toggle-row flex items-center justify-between gap-3 text-xs text-slate-600">
               <span>{label}</span>
@@ -825,51 +769,40 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             </label>
           ))}
           <p className="text-[11px] leading-relaxed text-slate-500">
-            主动消息及角色来电请在微信私聊右上角的对话设置中单独调整。保活只尝试降低网页暂停概率，不能保证锁屏、系统冻结或关闭网页后仍运行，也可能增加耗电。系统通知需授权，是否展示取决于浏览器与系统。
+            来电和主动消息在聊天内设置。后台运行与系统通知受浏览器限制。
           </p>
           <p className="text-[11px] text-sky-700" role="status">保活状态：{keepAliveStatus || '未开启'}</p>
           {runtimeSettings.keepAlive && <button type="button" disabled={runtimeBusy} onClick={() => void updateRuntime({ keepAlive: true })} className="text-xs font-semibold text-sky-600">恢复保活</button>}
-        </section>
-        <h2 className="settings-section-label">数据与维护<span>给小世界留一份存档</span></h2>
-        <PersistentStorageSettings/>
-        <section className="settings-card space-y-3">
-          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><ImageDown size={17} strokeWidth={1.7} /></span>图片空间整理</h3>
-          <p className="text-[10px] leading-relaxed text-slate-500">压缩聊天消息、朋友圈和论坛帖子中的已发送图片；不会处理 App 图标、壁纸、锁屏、聊天背景或头像。</p>
+        </section></section>
+<section className="ios-settings-detail" hidden={settingsPage !== 'storage'} aria-label="存储">
+<section className="settings-card space-y-3">
+          <h3 className="settings-card-heading"><span className="settings-icon" data-tone="blue"><ImageDown size={17} strokeWidth={1.7} /></span>图片占用</h3>
+          <p className="text-[10px] leading-relaxed text-slate-500">整理已发送图片，保留头像、图标与各类背景。</p>
           <button type="button" disabled={imageCompressionBusy} onClick={() => void handleCompressUploadedImages()}
             className="w-full rounded-xl bg-white/80 py-2 text-xs font-bold text-[#2C4A5C] disabled:opacity-50">
-            {imageCompressionBusy ? '正在压缩图片…' : '一键压缩已发送图片'}
+            {imageCompressionBusy ? '正在压缩图片…' : '压缩图片'}
           </button>
           {imageCompressionMessage && <p role="status" className="text-[11px] text-sky-700">{imageCompressionMessage}</p>}
         </section>
-        <section className="settings-card space-y-3">
+<PersistentStorageSettings/>
+</section>
+
+<section className="ios-settings-detail" hidden={settingsPage !== 'backup'} aria-label="备份与恢复"><section className="settings-card space-y-3">
           <h3 className="settings-card-heading">
             <span className="settings-icon" data-tone="lavender"><Database size={17} strokeWidth={1.7} /></span>
-            <span>小手机备份</span>
+            <span>本地备份</span>
           </h3>
           <div className="space-y-2.5">
-            <p className="text-[10px] text-slate-500 leading-relaxed">
-              导出整机本地数据为 JSON 文件，或从备份文件恢复。导入会替换当前浏览器中的全部本地数据。
-            </p>
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white bg-white/60 px-3 py-2.5 text-xs text-[#2C4A5C]">
-              <span>本地备份文件名附加日期和时间</span>
-              <input aria-label="备份文件名附加日期和时间" type="checkbox" checked={backupDateNaming} onChange={event => {
-                try {
-                  saveSetting(SETTINGS_KEYS.backupDateNaming, event.target.checked);
-                  setBackupDateNaming(event.target.checked); setBackupError('');
-                } catch { setBackupError('备份命名设置保存失败，请重试。'); }
-              }} />
-            </label>
-            <p className="break-all text-[10px] text-slate-400">文件名：{backupDateNaming ? 'muguet-backup-年-月-日_时-分-秒.json' : 'muguet-backup.json'}</p>
-            <div className="flex gap-2">
+<div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleExportBackup}
                 className="flex-1 rounded-xl bg-white/80 border border-white py-2 text-xs font-bold text-[#2C4A5C]"
               >
-                <Download className="inline w-3.5 h-3.5 mr-1" />导出数据
+                <Download className="inline w-3.5 h-3.5 mr-1" />导出备份
               </button>
               <label className="flex-1 cursor-pointer rounded-xl settings-primary bg-sky-600 py-2 text-center text-xs font-bold text-white">
-                <Upload className="inline w-3.5 h-3.5 mr-1" />导入数据
+                <Upload className="inline w-3.5 h-3.5 mr-1" />恢复备份
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -881,20 +814,32 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 />
               </label>
             </div>
-            <GithubBackup onRestore={handleImportBackup}/>
-            {backupMessage && <p className="text-[11px] text-emerald-700">{backupMessage}</p>}
-            {backupError && <p role="alert" className="text-[11px] text-rose-600">{backupError}</p>}
-            <button
+<p className="text-[10px] text-slate-500 leading-relaxed">
+              恢复备份会覆盖当前设备中的数据。
+            </p>
+<label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white bg-white/60 px-3 py-2.5 text-xs text-[#2C4A5C]">
+              <span>文件名包含日期时间</span>
+              <input aria-label="备份文件名附加日期和时间" type="checkbox" checked={backupDateNaming} onChange={event => {
+                try {
+                  saveSetting(SETTINGS_KEYS.backupDateNaming, event.target.checked);
+                  setBackupDateNaming(event.target.checked); setBackupError('');
+                } catch { setBackupError('备份命名设置保存失败，请重试。'); }
+              }} />
+            </label>
+<p className="break-all text-[10px] text-slate-400">文件名：{backupDateNaming ? 'muguet-backup-年-月-日_时-分-秒.json' : 'muguet-backup.json'}</p>
+<GithubBackup onRestore={handleImportBackup}/>
+{backupMessage && <p className="text-[11px] text-emerald-700">{backupMessage}</p>}
+{backupError && <p role="alert" className="text-[11px] text-rose-600">{backupError}</p>}
+<button
               type="button"
               onClick={handleFactoryReset}
               className="w-full rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700"
             >
               <RotateCcw className="inline w-3.5 h-3.5 mr-1" />恢复出厂设置
             </button>
-          </div>
-        </section>
-        <footer className="settings-footer">铃兰机 Muguet · 你的随身小世界</footer>
-      </div>
+</div>
+        </section></section>
+</div>
     </div>
   );
 };

@@ -13,7 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { isIconGlass } from '../utils/iconGlass';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosMenuRow } from '../components/IosNavigation';
 import { DesktopAppearanceSettings } from '../components/DesktopAppearanceSettings';
 import { GlobalFontSettings } from '../components/GlobalFontSettings';
 import type { FontSettings } from '../utils/fontSettings';
@@ -103,6 +103,7 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
   currentSettings,
   onSaveSettings,
 }) => {
+  const [appearancePage, setAppearancePage] = useState('');
   const [iconsOpen, setIconsOpen] = useState(false);
   const [messageAppearanceOpen, setMessageAppearanceOpen] = useState(false);
   const [wallpaperDraft, setWallpaperDraft] = useState(customWallpapers);
@@ -324,25 +325,22 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
   return (
     <div className="flex-1 w-full flex flex-col bg-[#F3F7FA] overflow-hidden">
       <AppHeader
-        title="美化"
-        subtitle="壁纸、图标、组件与资料卡整套保存"
-        onBack={onBack}
+        title={{"layout":"桌面布局","wallpaper":"壁纸","lock":"锁屏","font":"字体","presets":"搭配"}[appearancePage] || '美化'}
+        onBack={() => appearancePage ? setAppearancePage('') : onBack()}
       />
 
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-4">
-        <button type="button" className="glass-card flex w-full items-center gap-3 rounded-2xl p-4 text-left text-[#587589]" onClick={() => setIconsOpen(true)}>
-          <Shapes size={20}/><span className="flex-1 text-xs font-semibold">图标与玻璃</span><ChevronRight size={15}/>
-        </button>
-        <button type="button" className="glass-card flex w-full items-center gap-3 rounded-2xl p-4 text-left text-[#587589]" onClick={() => setMessageAppearanceOpen(true)}>
-          <Palette size={20}/><span className="flex-1 text-xs font-semibold">消息外观</span><ChevronRight size={15}/>
-        </button>
-        <section className="muguet-layout-switch glass-card rounded-2xl p-3">
+{!appearancePage && <div className="ios-settings-home"><div className="ios-grouped-list glass-card"><IosMenuRow title="图标与玻璃" icon={Shapes} onClick={() => setIconsOpen(true)} /><IosMenuRow title="消息外观" icon={Palette} onClick={() => setMessageAppearanceOpen(true)} /></div><div className="ios-grouped-list glass-card"><IosMenuRow title="桌面布局" icon={LayoutGrid} onClick={() => setAppearancePage('layout')} />
+<IosMenuRow title="壁纸" icon={ImageIcon} onClick={() => setAppearancePage('wallpaper')} />
+<IosMenuRow title="锁屏" icon={Type} onClick={() => setAppearancePage('lock')} />
+<IosMenuRow title="字体" icon={Type} onClick={() => setAppearancePage('font')} />
+<IosMenuRow title="搭配" icon={BookmarkPlus} onClick={() => setAppearancePage('presets')} /></div></div>}
+<div className="space-y-4" hidden={appearancePage !== 'layout'}><section className="muguet-layout-switch glass-card rounded-2xl p-3">
           <button type="button" aria-pressed={currentSettings.homeStyle !== 'free'} onClick={() => onApplyPreset({ ...currentSettings, homeStyle: 'classic' })}>基础布局</button>
           <button type="button" aria-pressed={currentSettings.homeStyle === 'free'} onClick={() => onApplyPreset({ ...currentSettings, homeStyle: 'free' })}>自由桌面</button>
         </section>
-
-        <DesktopAppearanceSettings value={currentSettings.desktopAppearance ?? {}} onChange={desktopAppearance => { if (!onApplyPreset({ ...currentSettings, desktopAppearance })) setError('保存桌面样式失败。'); }}/>
-        <details className="glass-card group rounded-2xl p-3 space-y-3">
+<DesktopAppearanceSettings value={currentSettings.desktopAppearance ?? {}} onChange={desktopAppearance => { if (!onApplyPreset({ ...currentSettings, desktopAppearance })) setError('保存桌面样式失败。'); }}/></div>
+<div className="space-y-4" hidden={appearancePage !== 'wallpaper'}><details className="glass-card group rounded-2xl p-3 space-y-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[#2C4A5C]">
             <ImageIcon className="h-3.5 w-3.5 shrink-0 text-sky-500" /><span className="flex-1">自定义壁纸</span>
             <ChevronDown size={13} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
@@ -366,8 +364,8 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
           >
             保存壁纸
           </button>
-        </details>
-        <details className="glass-card group rounded-2xl p-3 space-y-3">
+        </details></div>
+<div className="space-y-4" hidden={appearancePage !== 'lock'}><details className="glass-card group rounded-2xl p-3 space-y-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[#2C4A5C]">
             <Type className="h-3.5 w-3.5 shrink-0 text-sky-500" /><span className="flex-1">锁屏文字</span>
             <ChevronDown size={13} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
@@ -402,10 +400,9 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
             <button type="button" onClick={() => setLockAppearanceDraft(DEFAULT_LOCK_APPEARANCE)}
               className="rounded-xl bg-white/70 px-3 py-2 text-xs text-slate-600">恢复默认文字</button>
           </div>
-        </details>
-        <GlobalFontSettings fontSettings={fontSettings} onSaveFontSettings={onSaveFontSettings} />
-
-        <section className="space-y-2.5">
+        </details></div>
+<div className="space-y-4" hidden={appearancePage !== 'font'}><GlobalFontSettings fontSettings={fontSettings} onSaveFontSettings={onSaveFontSettings} /></div>
+<div className="space-y-4" hidden={appearancePage !== 'presets'}><section className="space-y-2.5">
           <h3 className="px-1 text-xs font-bold text-[#2C4A5C]">预设</h3>
           <div className="glass-card rounded-2xl p-3 space-y-2">
             <div className="flex gap-2">
@@ -461,8 +458,7 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
             )}
           </div>
         </section>
-
-        <section className="space-y-2.5">
+<section className="space-y-2.5">
           <h3 className="px-1 text-xs font-bold text-[#2C4A5C]">导入、导出美化</h3>
           <div className="glass-card rounded-2xl p-3 space-y-2">
             <p className="text-[10px] text-slate-500">
@@ -490,12 +486,11 @@ export const ThemeCustomizerApp: React.FC<ThemeCustomizerAppProps> = ({
               />
             </label>
           </div>
-        </section>
-
-        {processing && <p className="text-[11px] text-sky-700">正在压缩图片…</p>}
-        {status && <p role="status" className="text-[11px] text-emerald-700">{status}</p>}
-        {error && <p role="alert" className="text-[11px] text-rose-600">{error}</p>}
-      </div>
+        </section></div>
+{processing && <p className="text-[11px] text-sky-700">正在压缩图片…</p>}
+{status && <p role="status" className="text-[11px] text-emerald-700">{status}</p>}
+{error && <p role="alert" className="text-[11px] text-rose-600">{error}</p>}
+</div>
     </div>
   );
 };

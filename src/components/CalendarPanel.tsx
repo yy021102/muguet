@@ -1,3 +1,5 @@
+import { IosHeader, IosTabBar } from './IosNavigation';
+import { CalendarDays, HeartPulse, Users, Palette, Database } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -318,33 +320,7 @@ export const CalendarPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             if (event.target === event.currentTarget) onClose();
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label="日历" className="calendar-shell">
-            <div className="calendar-app-header">
-              <div><p>{today.getFullYear()} · 生活手记</p><h2>日历</h2></div>
-              <button
-                aria-label="关闭日历"
-                onClick={onClose}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-slate-500 bg-slate-100 hover:bg-slate-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="calendar-app-tabs grid grid-cols-5 gap-1 rounded-2xl bg-slate-100/80 p-1">
-              {([['calendar', '日程'], ['period', '经期'], ['characters', '角色'], ['appearance', '编辑'], ['data', '数据']] as const).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => { setTab(id); setError(''); setMessage(''); }}
-                  className={`rounded-xl py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-                    tab === id ? 'bg-white text-[#2C4A5C] shadow-2xs' : 'text-slate-500'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="calendar-app-scroll">
+          <div role="dialog" aria-modal="true" aria-label="日历" className="calendar-shell"><IosHeader title="日历" onBack={onClose}/><div className="calendar-app-scroll">
             {tab === 'period' && <PeriodTracker data={data} today={todayKey} selected={selectedDate} onSelect={setSelectedDate} onChange={update}/>}
             {tab === 'calendar' && (
               <div className="space-y-3">
@@ -734,8 +710,7 @@ export const CalendarPanel: React.FC<{ onClose: () => void }> = ({ onClose }) =>
 
             {message && <p className="text-center text-[11px] font-bold text-emerald-600">{message}</p>}
             {error && <p role="alert" className="whitespace-pre-line text-[11px] font-bold text-rose-500">{error}</p>}
-            </div>
-          </div>
+            </div><IosTabBar label="日历" value={tab} onChange={id => { setTab(id); setError(''); setMessage(''); }} items={[{ id: 'calendar' as const, label: '日程', icon: CalendarDays }, { id: 'period' as const, label: '经期', icon: HeartPulse }, { id: 'characters' as const, label: '角色', icon: Users }, { id: 'appearance' as const, label: '编辑', icon: Palette }, { id: 'data' as const, label: '数据', icon: Database }]} /></div>
         </div>
     </>
   );

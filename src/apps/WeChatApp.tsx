@@ -1,3 +1,5 @@
+import { IosHeader } from '../components/IosNavigation';
+import { IosContacts } from '../components/IosContacts';
 import { chatReplyPacing, CHAT_THOUGHT_STYLE, GROUP_TURN_TAKING } from '../utils/chatReplyPacing';
 
 import { WeChatHistorySearch } from '../components/WeChatHistorySearch';
@@ -67,7 +69,6 @@ import {
   Settings,
   Bookmark,
   Palette,
-  Clapperboard,
   Monitor,
   Dices,
   Crown,
@@ -93,8 +94,6 @@ import { GoGame } from '../components/GoGame';
 import { ReversiGame } from '../components/ReversiGame';
 import type { BoardGameChatLine } from '../components/BoardGameChat';
 import { SudokuGame } from '../components/SudokuGame';
-import { ChannelsApp } from '../components/ChannelsApp';
-import type { ChannelItem } from '../utils/channelLife';
 
 import { AppLoading } from '../components/EveryAppLoading';
 
@@ -251,7 +250,7 @@ const WECHAT_GAMES = [
   { id: 'minesweeper', name: '扫雷', description: '翻开小花园，找到藏起来的小雷', icon: Flower2, color: 'bg-pink-50 text-pink-400' },
 ] as const;
 
-type DiscoverPage = 'home' | 'moments' | 'games' | 'divination' | 'channels' | 'wechat-reading' | typeof WECHAT_GAMES[number]['id'];
+type DiscoverPage = 'home' | 'moments' | 'games' | 'divination' | 'wechat-reading' | typeof WECHAT_GAMES[number]['id'];
 
 
 
@@ -2453,29 +2452,6 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
 
 
 
-  const forwardChannelPost = (post: ChannelItem, contactIds: string[]): string | null => {
-    const ids = [...new Set(contactIds)];
-    if (!ids.length || ids.some(id => !contacts.some(contact => contact.id === id))) return '所选角色已不存在，请重新选择。';
-    const latest = readStoredValue(CHATS_STORAGE_KEY, chats, isChatList);
-    if (latest.some(chat => chat.type === 'direct' && chat.participantIds.length === 1 && ids.includes(chat.participantIds[0]) && chat.blocked)) return '所选角色中有已拉黑的聊天，请取消选择后再转发。';
-    const next = [...latest];
-    const now = new Date().toISOString();
-    for (const contactId of ids) {
-      const index = next.findIndex(chat => chat.type === 'direct' && chat.participantIds.length === 1 && chat.participantIds[0] === contactId);
-      const chat: ChatConversation = index >= 0 ? next[index] : {
-        id: `chat-${crypto.randomUUID()}`, type: 'direct', participantIds: [contactId], noteName: '', context: '', timeZone: 'Asia/Shanghai',
-        narratorEnabled: false, blocked: false, pinned: false, avatars: {}, messages: [], updatedAt: now,
-        allowIncomingCalls: false, currentChatHistoryCount: 200, replyMessageMin: 1, replyMessageMax: 6,
-      };
-      const message: ChatMessage = { id: `message-${crypto.randomUUID()}`, senderId: 'user', kind: 'link',
-        text: `[视频号] ${post.author.name}的动态`, title: `${post.author.name}的动态`, content: [post.text, post.textImage ? `[文字图] ${post.textImage}` : ''].filter(Boolean).join('\n'),
-        source: `视频号 · ${post.author.name}`, ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}), createdAt: now };
-      const updated = { ...chat, messages: [...chat.messages, message], updatedAt: now };
-      if (index >= 0) next[index] = updated; else next.unshift(updated);
-    }
-    return persistChats(next) ? null : '转发保存失败，请重试。';
-  };
-
   const forwardSelectedMessages = () => {
 
     const chat = chats.find((item) => item.id === activeChatId);
@@ -4127,6 +4103,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
       setComposerOpen(false); setInspection({ chatId: activeChat.id, charId: actor.id, actorName: actor.name, avatarUrl: actor.avatarUrl });
     } }] : []),
   ] : [];
+  const SurfaceHeader = activityPage && !activeChat ? IosHeader : AppHeader;
   const headerAvatar = headerContact ? activeChat?.avatars[headerContact.id] || headerContact.avatarUrl || '' : '';
   const chatLayout = chatLayoutFromCss(chatAppearance.themeCss);
   const isIMessageLayout = chatLayout === 'imessage';
@@ -4141,9 +4118,9 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
 
   return (
     <React.Suspense fallback={<AppLoading app={activityPage ?? 'wechat'} onBack={onBack} />}>
-    <div data-message-layout={chatLayout} data-chat-type={activeChat?.type} data-wechat-theme="light" style={avatarThemeVariables as React.CSSProperties} data-wechat-qna={!activeChat && activeTab === 'discover' && discoverPage === 'qna' ? 'true' : undefined} data-wechat-divination={!activeChat && activeTab === 'discover' && discoverPage === 'divination' ? 'true' : undefined} className={`wechat-app ${activeTab === 'chats' && !activeChat ? 'messages-list-open' : ''} relative flex-1 min-h-0 w-full flex flex-col overflow-hidden ${activeChat ? 'wechat-chat-open bg-[#ededed]' : 'bg-[#ededed]'} ${!activeChat && !isDiscoverSubpage && !isMeSubpage ? 'wechat-main-tabs' : ''}`}>
-      {!(activeTab === 'chats' && !activeChat) && !(activeTab === 'discover' && (discoverPage === 'moments' || discoverPage === 'channels')) && <AppHeader
-        className="muguet-wechat-header"
+    <div data-message-layout={chatLayout} data-chat-type={activeChat?.type} data-wechat-theme="light" style={avatarThemeVariables as React.CSSProperties} data-wechat-qna={!activeChat && activeTab === 'discover' && discoverPage === 'qna' ? 'true' : undefined} data-wechat-divination={!activeChat && activeTab === 'discover' && discoverPage === 'divination' ? 'true' : undefined} className={`wechat-app ${activityPage === 'moments' ? 'ios-moments' : ''} ${activeTab === 'chats' && !activeChat ? 'messages-list-open' : ''} relative flex-1 min-h-0 w-full flex flex-col overflow-hidden ${activeChat ? 'wechat-chat-open bg-[#ededed]' : 'bg-[#ededed]'} ${!activeChat && !isDiscoverSubpage && !isMeSubpage ? 'wechat-main-tabs' : ''}`}>
+      {!(activeTab === 'chats' && !activeChat) && !(activeTab === 'discover' && discoverPage === 'moments') && <SurfaceHeader
+        className={activityPage && !activeChat ? undefined : "muguet-wechat-header"}
         backIcon={activeChat && isIMessageLayout ? <ChevronLeft className="h-7 w-7" strokeWidth={2.3} /> : undefined}
         titleDecoration={activeChat ? <button type="button" className="muguet-header-avatar hidden" aria-label={headerContact ? `查看${headerContact.name}的心声` : '查看群聊信息'} onClick={() => {
           if (!headerContact) { openChatSettings(activeChat); return; }
@@ -4160,7 +4137,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             : activeTab === 'contacts'
             ? '角色'
             : activeTab === 'discover'
-            ? selectedGame?.name ?? (discoverPage === 'divination' ? '占卜' : discoverPage === 'moments' ? '朋友圈' : discoverPage === 'channels' ? '视频号' : discoverPage === 'wechat-reading' ? '微信读书' : discoverPage === 'games' ? '游戏' : '发现')
+            ? selectedGame?.name ?? (discoverPage === 'divination' ? '占卜' : discoverPage === 'moments' ? '朋友圈' : discoverPage === 'wechat-reading' ? '微信读书' : discoverPage === 'games' ? '游戏' : '发现')
             : '我的人设'
         }
         onBack={() => {
@@ -4285,7 +4262,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
       />
 
       {/* Main Content Area */}
-      <div className={`flex-1 min-h-0 ${activeTab === 'chats' || (activeTab === 'discover' && (discoverPage === 'moments' || discoverPage === 'channels')) ? 'overflow-hidden flex flex-col' : 'overflow-y-auto no-scrollbar'}`}>
+      <div className={`flex-1 min-h-0 ${activeTab === 'chats' || (activeTab === 'discover' && discoverPage === 'moments') ? 'overflow-hidden flex flex-col' : 'overflow-y-auto no-scrollbar'}`}>
         {/* TAB 1: CHATS */}
         {activeTab === 'chats' && activeChat && (
           <div
@@ -5190,7 +5167,53 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             onPressStart={startChatLongPress} onPressEnd={clearContactPress}/>}
 
         {/* TAB 2: CONTACTS */}
-        {activeTab === 'contacts' && (
+        {activeTab === 'contacts' && (activityPage === 'roles' ? (
+          <IosContacts people={contacts} query={contactSearchQuery} onQueryChange={setContactSearchQuery}
+            onOpen={id => { const person = contacts.find(contact => contact.id === id); if (person) openContactEditor(person); }}
+            pendingCount={blockedInteractions.filter(item => item.type === 'friend-request' && item.status === 'pending').length}
+            requests={<section className="space-y-1.5">
+              <h3 className="px-1 text-[11px] font-bold text-slate-400">
+                新的朋友{blockedInteractions.filter((item) => item.type === 'friend-request' && item.status === 'pending').length > 0
+                  ? ` · ${blockedInteractions.filter((item) => item.type === 'friend-request' && item.status === 'pending').length}` : ''}
+              </h3>
+              <div className="divide-y divide-[#ededed] overflow-hidden rounded-lg bg-white">
+
+                {blockedInteractions.filter((item) => item.type === 'friend-request' && item.status === 'pending').map((request) => (
+                  <div key={request.id} className="p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#2C4A5C]">{request.charName}</span>
+                      <span className="text-[9px] text-slate-400">{new Date(request.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{request.message}</p>
+                    <div className="mt-2 flex justify-end gap-2">
+                      <button type="button" onClick={() => {
+                        try {
+                          updateBlockedInteraction(request.id, 'rejected');
+                          setBlockedInteractions(readBlockedInteractions());
+                        } catch (error) {
+                          console.error('Could not reject blocked-contact friend request.', error);
+                          showMuguetError(error instanceof Error ? error.message : '拒绝好友申请失败。');
+                        }
+                      }} className="rounded-lg bg-slate-100 px-3 py-1.5 text-[10px] font-semibold text-slate-600">拒绝</button>
+                      <button type="button" onClick={() => {
+                        try {
+                          updateBlockedInteraction(request.id, 'accepted');
+                          setBlockedInteractions(readBlockedInteractions());
+                          setChats(readStoredValue(CHATS_STORAGE_KEY, [], isChatList));
+                        } catch (error) {
+                          console.error('Could not accept blocked-contact friend request.', error);
+                          showMuguetError(error instanceof Error ? error.message : '接受好友申请失败。');
+                        }
+                      }} className="rounded-lg bg-teal-600 px-3 py-1.5 text-[10px] font-semibold text-white">接受并解除拉黑</button>
+                    </div>
+                  </div>
+                ))}
+                {!blockedInteractions.some((item) => item.type === 'friend-request' && item.status === 'pending') && (
+                  <p className="px-3 py-3 text-[10px] text-slate-400">暂无新的好友申请</p>
+                )}
+              </div>
+            </section>} />
+        ) : (
           <div className="flex min-h-full flex-col bg-white pb-4">
             <div className="bg-[#ededed] px-3 py-2"><div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2"><Search className="h-4 w-4 text-slate-400" /><input value={contactSearchQuery} onChange={(event) => setContactSearchQuery(event.target.value)} placeholder="搜索" aria-label="搜索通讯录" className="w-full bg-transparent text-xs text-[#222] outline-none placeholder:text-slate-400" /></div></div>
             <div className="space-y-3 px-3 pt-3">
@@ -5287,7 +5310,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             {importError && <p role="alert" className="px-1 text-center text-[11px] text-rose-600">{importError}</p>}
             </div>
           </div>
-        )}
+        ))}
 
         {/* TAB 3: DISCOVER */}
         {activeTab === 'discover' && discoverPage === 'home' && (
@@ -5301,9 +5324,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
               <span className="flex-1 text-[15px] text-slate-800">朋友圈</span>
               <ChevronRight className="h-4 w-4 text-slate-400" />
             </button>
-            <button type="button" onClick={() => setDiscoverPage('channels')} className="mt-3 flex w-full items-center gap-4 bg-white px-5 py-3 text-left active:bg-slate-50">
-              <Clapperboard className="h-6 w-6 shrink-0 text-orange-500" /><span className="flex-1 text-[15px] text-slate-800">视频号</span><ChevronRight className="h-4 w-4 text-slate-400" />
-            </button>
+
             <button type="button" onClick={() => setDiscoverPage('wechat-reading')} className="mt-3 flex w-full items-center gap-4 bg-white px-5 py-3 text-left active:bg-slate-50">
               <BookOpen className="h-6 w-6 shrink-0 text-[#4d7d61]" /><span className="flex-1 text-[15px] text-slate-800">微信读书</span><ChevronRight className="h-4 w-4 text-slate-400" />
             </button>
@@ -5312,7 +5333,6 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             </button>
           </div>
         )}
-        {activeTab === 'discover' && discoverPage === 'channels' && <ChannelsApp userName={personaNickname} avatarUrl={personaDraft.avatarUrl} contacts={contacts.map(({ id, name, avatarUrl, persona, forumNickname, forumHandle }) => ({ id, name, avatarUrl, persona, forumNickname, forumHandle: forumHandle || readGeneratedForumHandles()[id] }))} onForward={forwardChannelPost} onBack={() => activityPage ? onBack() : setDiscoverPage('home')} />}
 
 
         {activeTab === 'discover' && discoverPage === 'divination' && <DivinationApp
@@ -5526,8 +5546,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
             setChats(readStoredValue(CHATS_STORAGE_KEY, [], isChatList));
           }}/>
         }
-        {activeTab === 'discover' && discoverPage === 'games' && (
-          <div className="min-h-full bg-[#f3f5f6] pb-8">
+        {activeTab === 'discover' && discoverPage === 'games' && (activityPage === 'games' ? <div className="ios-game-library">{WECHAT_GAMES.map(({id,name,icon:Icon},index) => <button type="button" key={id} className="ios-game-card glass-card" onClick={() => setDiscoverPage(id)}><Icon size={index === 0 ? 42 : 28} strokeWidth={1.4}/><strong>{name}</strong><ChevronRight size={17}/></button>)}</div> : (          <div className="min-h-full bg-[#f3f5f6] pb-8">
             <div className="space-y-5 px-4 pt-5">
               <section>
                 <div className="mb-3 flex items-center justify-between"><div><p className="text-[10px] font-bold tracking-[.2em] text-emerald-700/65">THIS WEEK'S PICK</p><h3 className="mt-0.5 text-[16px] font-black text-[#263b38]">本周主打</h3></div><Crown size={19} className="text-[#c29c62]"/></div>
@@ -5549,7 +5568,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
               </section>
             </div>
           </div>
-        )}
+))}
         {activeTab === 'discover' && discoverPage === 'gomoku' && (
           <GomokuGame
             contacts={contacts.map(({ id, name }) => ({ id, name }))}
@@ -6139,7 +6158,152 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
 
 
         {activeTab === 'me' && (
-          <div className="p-4 space-y-3 pb-4">
+          (activityPage === 'persona' ? (<div className="ios-persona-page"><div className="ios-persona-hero"><span>{personaDraft.avatarUrl ? <img src={personaDraft.avatarUrl} alt=""/> : <User size={45} strokeWidth={1}/>}</span><h2>{getUserRealName(personaDraft) || personaNickname}</h2></div><div className="glass-card ios-persona-section"><div className="flex gap-2">
+                <select
+                  value={personaCollection.activeProfileId}
+                  onChange={(event) => handleSelectPersona(event.target.value)}
+                  className="min-w-0 flex-1 bg-white/75 border border-white rounded-xl px-3 py-2 text-xs text-[#2C4A5C] outline-none"
+                  aria-label="选择人设预设"
+                  disabled={personaRecordBusy}
+                >
+                  {personaCollection.profiles.map((persona) => (
+                    <option key={persona.id} value={persona.id}>{persona.name}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleDeletePersonaPreset}
+                  disabled={personaCollection.profiles.length <= 1}
+                  className="shrink-0 rounded-xl bg-rose-50 px-3 text-xs font-semibold text-rose-700 disabled:opacity-40"
+                  aria-label="删除当前人设预设"
+                >
+                  <Trash2 className="mr-1 inline h-3.5 w-3.5" />删除
+                </button>
+              </div><p className="text-[10px] text-slate-400">{activePersonaRecordSpace() === 'legacy' ? '当前使用原有记录' : '当前使用独立记录'} · 已分配记录的人设切换后会自动恢复进度。</p></div><details className="glass-card ios-persona-section"><summary>基本资料</summary><div className="space-y-4"><div className="flex items-center gap-3">
+                <div className="w-14 h-14 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-tr from-sky-400 to-pink-300 p-0.5 shadow-sm">
+                  {personaDraft.avatarUrl ? (
+                    <img src={personaDraft.avatarUrl} alt="AI 人设头像" className="w-full h-full rounded-[14px] object-cover" />
+                  ) : (
+                    <div className="w-full h-full rounded-[14px] bg-white flex items-center justify-center text-lg font-bold text-[#2C4A5C]">
+                      {personaNickname.charAt(0)}
+                    </div>
+                  )}
+                </div>
+                <label className="min-w-0 flex-1 block text-[11px] font-semibold text-[#2C4A5C]">
+                  头像链接
+                  <input
+                    type="url"
+                    value={personaDraft.avatarUrl ?? ''}
+                    onChange={(event) => updatePersonaField('avatarUrl', event.target.value)}
+                    placeholder="粘贴头像图片链接"
+                    className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+                  />
+                </label>
+              </div>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                本地上传头像
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isProcessingAvatar}
+                  onChange={(event) => {
+                    void handleAvatarUpload(event.target.files?.[0]);
+                    event.currentTarget.value = '';
+                  }}
+                  className="mt-1 block max-w-full text-[10px]"
+                />
+              </label>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                人设预设名称
+                <input
+                  value={personaDraft.name}
+                  onChange={(event) => updatePersonaField('name', event.target.value)}
+                  maxLength={40}
+                  className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+                />
+              </label>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                网名
+                <input
+                  value={personaDraft.nickname ?? ''}
+                  onChange={(event) => updatePersonaField('nickname', event.target.value)}
+                  maxLength={40}
+                  placeholder="显示在「我的人设」，也会让角色知道"
+                  className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+                />
+              </label>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                真名
+                <input
+                  value={getUserRealName(personaDraft)}
+                  onChange={(event) => updatePersonaField('realName', event.target.value)}
+                  maxLength={40}
+                  placeholder="填写在人设中，不显示在「我的人设」"
+                  className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+                />
+              </label>
+<label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                微信号
+                <input value={personaDraft.wechatId ?? ''} onChange={(event) => updatePersonaField('wechatId', event.target.value.slice(0, 40))} maxLength={40} placeholder="设置你的微信号" className="mt-1 w-full bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none" />
+              </label></div></details><details open className="glass-card ios-persona-section"><summary>人设</summary><div className="space-y-4"><label className="block text-[11px] font-semibold text-[#2C4A5C]">
+                简单介绍
+                <textarea
+                  value={personaDraft.identity}
+                  onChange={(event) => updatePersonaField('identity', event.target.value)}
+                  placeholder="简单介绍这个人设，让 AI 了解你希望呈现的身份"
+                  rows={3}
+                  className="mt-1 w-full resize-y bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none placeholder:text-slate-400"
+                />
+              </label>
+<DocumentTextImport key={personaDraft.id} label="用户人设" value={personaDraft.identity} onChange={identity => updatePersonaField('identity', identity)} />
+<UserNpcSettings key={`user-npcs-${personaDraft.id}`} personaId={personaDraft.id} npcs={characterNpcs} onSave={next => {
+                writeCharacterNpcs(next, contacts);
+                setCharacterNpcs(next);
+                return true;
+              }} /></div></details><details className="glass-card ios-persona-section"><summary>形象参考</summary><ChatImageReference
+                key={personaDraft.id}
+                mode="user"
+                value={personaDraft.faceReferenceImage}
+                similarity={personaDraft.faceReferenceSimilarity}
+                enabled={personaDraft.faceReferenceEnabled !== false}
+                provider={readImageGenerationSettings().provider}
+                onChange={(image) => {
+                  const id = personaDraft.id;
+                  setPersonaDraft((current) => current.id === id ? { ...current, faceReferenceImage: image, faceReferenceEnabled: !!image } : current);
+                  setPersonaStatus(''); setPersonaError('');
+                }}
+                onSimilarityChange={(similarity) => updatePersonaField('faceReferenceSimilarity', similarity)}
+                onEnabledChange={(enabled) => updatePersonaField('faceReferenceEnabled', enabled)}
+                onBusyChange={setPersonaPhotoBusy}
+              /></details>{isProcessingAvatar && <p className="text-[11px] text-sky-700">正在压缩图片…</p>}
+<button
+                onClick={handleSavePersona}
+                disabled={personaPhotoBusy}
+                className="w-full rounded-xl bg-teal-600 text-white py-2 text-xs font-bold active:scale-[0.98] disabled:opacity-50"
+              >
+                保存人设
+              </button>
+<div className="border-t border-slate-200/70 pt-3 space-y-2">
+                <p className="text-[11px] font-semibold text-[#2C4A5C]">保存当前人设为预设</p>
+                <div className="flex gap-2">
+                  <input
+                    value={presetNameDraft}
+                    onChange={(event) => setPresetNameDraft(event.target.value)}
+                    maxLength={40}
+                    placeholder="输入预设名称"
+                    className="min-w-0 flex-1 bg-white/70 border border-white rounded-xl px-3 py-2 text-xs outline-none"
+                  />
+                  <button
+                    onClick={handleSavePersonaAsPreset}
+                    disabled={personaPhotoBusy}
+                    className="shrink-0 rounded-xl bg-sky-100 px-3 py-2 text-xs font-bold text-sky-800 disabled:opacity-50"
+                  >
+                    新建预设
+                  </button>
+                </div>
+              </div>
+{personaStatus && <p role="status" className="text-[11px] text-emerald-700">{personaStatus}</p>}
+{personaError && <p role="alert" className="text-[11px] text-rose-600">{personaError}</p>}</div>) : (<div className="p-4 space-y-3 pb-4">
             <section className="glass-card rounded-2xl p-3.5 space-y-3">
               <div>
                 <h3 className="text-xs font-bold text-[#2C4A5C]">我的 AI 人设</h3>
@@ -6299,7 +6463,7 @@ export const WeChatApp: React.FC<WeChatAppProps> = ({
               {personaStatus && <p role="status" className="text-[11px] text-emerald-700">{personaStatus}</p>}
               {personaError && <p role="alert" className="text-[11px] text-rose-600">{personaError}</p>}
             </section>
-          </div>
+          </div>))
         )}
 
       </div>

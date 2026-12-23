@@ -1,4 +1,4 @@
-import { PastDiaryHall } from '../components/PastDiaryHall';
+import '../components/iosNavigation.css';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Wallet,
@@ -8,7 +8,8 @@ import {
   Image as ImageIcon,
   Compass,
   FileText,
-  Feather,
+  Clapperboard,
+  Gamepad2,
   Bot,
   ChevronLeft,
   Lock,
@@ -25,7 +26,6 @@ import {
   BookOpen,
   Star,
   ShoppingBag,
-  Archive,
 } from 'lucide-react';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
 import { showMuguetError } from '../components/ErrorDialog';
@@ -41,7 +41,9 @@ import {
 } from '../utils/phoneData';
 import { readStorageString, writeStorageString } from '../utils/localStorage';
 import { readDirectMessages } from '../utils/journalData';
-import { applyPhoneGeneratedPatch, collectPastDiaries } from '../utils/phoneDiaryArchive';
+import { applyPhoneGeneratedPatch } from '../utils/phoneDiaryArchive';
+import { migratePhoneDiaries } from '../utils/diaryData';
+import { PHONE_RATING_LABELS, isPhoneRatingScope, selectPhoneRatings } from '../utils/phoneRatings';
 import { activeMemoryArchive } from '../utils/memoryArchives';
 import { readPhoneVisits, type PhoneVisit } from '../utils/phoneVisits';
 import { pendingPhoneProxyMessage, replyToPhoneProxyMessage, sendPhoneProxyMessage } from '../utils/phoneProxy';
@@ -59,10 +61,10 @@ const getCharAvatar = (charObj: unknown): string => {
   return '';
 };
 
-type SubAppKey = 'home' | 'wechat' | 'album' | 'browser' | 'notes' | 'icity' | 'agent' | 'wallet' | 'maps' | 'health' | 'douban' | 'shopping' | 'past';
+type SubAppKey = 'home' | 'wechat' | 'album' | 'browser' | 'notes' | 'agent' | 'wallet' | 'maps' | 'health' | 'films' | 'reading' | 'games' | 'shopping';
 
 const scopeForApp = (app: SubAppKey): 'all' | PhoneGenScope =>
-  app === 'home' ? 'all' : app === 'past' ? 'icity' : app;
+  app === 'home' ? 'all' : app;
 
 export interface PhoneWeChatMsg {
   id: string;
@@ -113,7 +115,7 @@ export interface PhoneNoteItem {
 
 export interface PhoneRatingItem {
   id: string;
-  type: '书籍' | '电影' | '纪录片' | '游戏' | '其他';
+  type: '书籍' | '电影' | '电视剧' | '纪录片' | '游戏' | '其他';
   title: string;
   creator: string;
   rating: number;
@@ -234,6 +236,10 @@ const createDefaultPhoneData = (charId: string, _charName: string): CharacterPho
 });
 
 export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible = true }) => {
+  useEffect(() => {
+    try { migratePhoneDiaries(); }
+    catch (error) { showMuguetError(error instanceof Error ? error.message : String(error), '日记迁移失败'); }
+  }, []);
   const [contacts, setContacts] = useState<AlipayContact[]>(() => readAlipayContacts());
   const [selectedCharId, setSelectedCharId] = useState<string>(contacts[0]?.id || 'default_char');
   const currentChar = contacts.find((c) => c.id === selectedCharId) || {
@@ -487,15 +493,6 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
           summary: currentPhone.notes.map((n) => n.title).join('、'),
           detail: currentPhone.notes.map((n) => `《${n.title}》（${n.updatedAt}）\n${n.content}`).join('\n\n'),
         };
-      case 'icity':
-        if (currentPhone.icityDiaries.length === 0) return null;
-        return {
-          appLabel: 'icity 日记',
-          summary: `${currentPhone.icityDiaries.length} 篇私密日记：${currentPhone.icityDiaries[0].content.slice(0, 30)}…`,
-          detail: currentPhone.icityDiaries
-            .map((d) => `${d.dateStr} ${d.timeStr}｜${d.weather}｜${d.mood}\n${d.content}`)
-            .join('\n\n'),
-        };
       case 'shopping': {
         const items = currentPhone.shoppingCart ?? [];
         if (!items.length) return null;
@@ -536,12 +533,14 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
           detail: `昨晚睡眠 ${health.sleepHours} 小时${health.sleepNote ? `（${health.sleepNote}）` : ''}；今日步数 ${health.steps}；今日屏幕使用 ${Math.floor(health.screenTimeMinutes / 60)} 小时 ${health.screenTimeMinutes % 60} 分钟`,
         };
       }
-      case 'douban': {
-        const ratings = currentPhone.ratings ?? [];
+      case 'films':
+      case 'reading':
+      case 'games': {
+        const ratings = selectPhoneRatings(currentPhone.ratings, activeSubApp);
         if (ratings.length === 0) return null;
         return {
-          appLabel: '豆瓣评分',
-          summary: `${ratings.length} 条近期读看玩记录：${ratings.slice(0, 3).map((item) => item.title).join('、')}`,
+          appLabel: `${PHONE_RATING_LABELS[activeSubApp]}记录`,
+          summary: `${ratings.length} 条评分记录：${ratings.slice(0, 3).map((item) => item.title).join('、')}`,
           detail: ratings.map((item) =>
             `${item.date}｜${item.type}《${item.title}》${item.creator ? `（${item.creator}）` : ''}｜${item.rating.toFixed(1)}分\n${item.review}`
           ).join('\n\n'),
@@ -552,7 +551,7 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
     }
   };
 
-  const SHAREABLE_APPS: SubAppKey[] = ['wechat', 'album', 'browser', 'notes', 'icity', 'agent', 'wallet', 'health', 'douban', 'shopping'];
+  const SHAREABLE_APPS: SubAppKey[] = ['wechat', 'album', 'browser', 'notes', 'agent', 'wallet', 'health', 'films', 'reading', 'games', 'shopping'];
   const shareButton = SHAREABLE_APPS.includes(activeSubApp) ? (
     <button
       type="button"
@@ -657,14 +656,14 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
         </div>
 
         <div className="flex items-center gap-1.5">
-          {activeSubApp !== 'past' && <button
+          <button
             onClick={() => void handleTriggerGenerate(scopeForApp(activeSubApp))}
             disabled={isGenerating || proxyBusy}
             className="w-7 h-7 rounded-full bg-white/80 hover:bg-white border border-white text-[#7C7489] flex items-center justify-center text-sm font-bold shadow-2xs cursor-pointer active:scale-95 transition-all"
             title={activeSubApp === 'home' ? '✦ 一键生成全机内容' : '✦ 重新生成当前 App 内容'}
           >
             <span className={isGenerating ? 'animate-spin inline-block' : ''}>✦</span>
-          </button>}
+          </button>
 
           <button
             disabled={proxyBusy}
@@ -678,43 +677,11 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
       </div>
 
       {activeSubApp === 'home' && (
-        <div className="flex-1 flex flex-col justify-between px-5 pt-4 pb-6 overflow-y-auto no-scrollbar">
+        <div className="ios-phone-home flex-1 flex flex-col px-5 pt-2 pb-6 overflow-y-auto no-scrollbar">
           <div className="space-y-6">
-            <div className="rounded-[26px] bg-white/65 backdrop-blur-xl border border-white/90 p-4 flex items-center justify-between shadow-[0_8px_24px_-8px_rgba(148,163,184,0.12)]">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
-                  <span>{currentChar.name}'s iPhone</span>
-                  <span className="flex items-center gap-1">
-                    <Wifi className="w-3 h-3" />
-                    <Battery className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-                <p className="text-2xl font-light tracking-tight text-[#4A4652] font-mono">
-                  {new Date().toLocaleTimeString('zh-CN', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false,
-                  })}
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  今日屏幕使用时间：<span className="font-medium text-[#8C727D]">{screenTimeText}</span>
-                </p>
-              </div>
+            <div className="ios-phone-clock"><time>{new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })}</time><p>{new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</p></div>
 
-              <div className="w-12 h-12 rounded-2xl bg-[#EAE6ED] border-2 border-white shadow-2xs flex items-center justify-center overflow-hidden text-sm font-bold text-[#6E6778]">
-                {currentCharAvatar ? (
-                  <img
-                    src={currentCharAvatar}
-                    alt={currentChar.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  currentChar.name.slice(0, 1)
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-y-6 gap-x-4 pt-2">
+            <div className="ios-phone-shortcuts">
               {[
                 {
                   key: 'wechat',
@@ -745,13 +712,6 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
                   color: '#8C7A56',
                 },
                 {
-                  key: 'icity',
-                  label: 'icity',
-                  icon: Feather,
-                  bg: '#E8E4F0',
-                  color: '#6B6082',
-                },
-                {
                   key: 'agent',
                   label: '智能体',
                   icon: Bot,
@@ -759,14 +719,27 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
                   color: '#5C6873',
                 },
                 {
-                  key: 'douban',
-                  label: '豆瓣',
+                  key: 'shopping',
+                  label: '购物',
+                  icon: ShoppingBag,
+                  bg: '#F2E5DC',
+                  color: '#A47C66',
+                },
+                {
+                  key: 'films',
+                  label: '影视',
+                  icon: Clapperboard,
+                  bg: '#EAE2E9',
+                  color: '#947F99',
+                },
+                {
+                  key: 'reading',
+                  label: '阅读',
                   icon: BookOpen,
                   bg: '#E5EEE5',
                   color: '#4D795A',
                 },
-                { key: 'shopping', label: '购物', icon: ShoppingBag, bg: '#F2E5DC', color: '#A47C66' },
-                { key: 'past', label: '过往', icon: Archive, bg: '#EAE2E9', color: '#947F99' },
+                { key: 'games', label: '游戏', icon: Gamepad2, bg: '#DFEAEF', color: '#547387' },
               ].map((app) => {
                 const IconComp = app.icon;
                 return (
@@ -1056,13 +1029,13 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
         </div>
       )}
 
-      {activeSubApp === 'douban' && (
+      {isPhoneRatingScope(activeSubApp) && (
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3">
-          <h3 className="px-1 text-sm font-bold text-[#3E6548]">{currentChar.name}最近读过、看过和玩过的</h3>
-          {(currentPhone.ratings ?? []).length === 0 && (
+          <h3 className="px-1 text-sm font-bold text-[#3E6548]">{currentChar.name}的{PHONE_RATING_LABELS[activeSubApp]}记录</h3>
+          {selectPhoneRatings(currentPhone.ratings, activeSubApp).length === 0 && (
             <p className="py-10 text-center text-[11px] text-slate-400">还没有评分记录，点右上角 ✦ 生成至少三条。</p>
           )}
-          {(currentPhone.ratings ?? []).map((item) => (
+          {selectPhoneRatings(currentPhone.ratings, activeSubApp).map((item) => (
             <article key={item.id} className="rounded-[22px] border border-white bg-white/85 p-4 shadow-2xs">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -1118,41 +1091,6 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
       )}
 
       {activeSubApp === 'shopping' && <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 pb-20 space-y-3"><div className="px-1 py-2"><h3 className="text-lg font-semibold text-[#826b62]">购物车</h3><p className="text-[11px] text-slate-400 mt-1">{currentChar.name}留在购物车里的心动</p></div>{!(currentPhone.shoppingCart?.length) && <p className="py-10 text-center text-[11px] text-slate-400">购物车还是空的，点右上角 ✦ 生成</p>}{(currentPhone.shoppingCart ?? []).map(item => <article key={item.id} className="rounded-3xl border border-white bg-white/80 p-4 shadow-2xs"><div className="flex gap-3"><div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6e8df] to-[#f0e6ed] text-4xl" aria-hidden="true">{item.emoji}</div><div className="min-w-0 flex-1"><span className="text-[10px] text-[#ad968b]">{item.category}</span><h4 className="text-sm font-semibold text-[#685c58] break-words">{item.name}</h4><p className="text-[10px] text-slate-400 mt-1 break-words">{item.variant}</p><p className="mt-2 text-sm font-semibold text-[#bc8b7f]">¥{formatMoney(item.price)}</p></div></div><p className="mt-3 rounded-xl bg-[#faf5f1] px-3 py-2 text-[11px] leading-relaxed text-[#9b8580] whitespace-pre-wrap break-words">{item.note}</p></article>)}</div>}
-
-      {activeSubApp === 'past' && <PastDiaryHall name={currentChar.name} diaries={currentPhone.diaryArchive ?? []} onDelete={id => { if (window.confirm('删除这篇过往日记？')) updateCurrentPhone(phone => ({ ...phone, diaryArchive: (phone.diaryArchive ?? []).filter(item => item.id !== id), deletedDiaryIds: [...new Set([...(phone.deletedDiaryIds ?? []), id])] })); }} />}
-      {activeSubApp === 'icity' && (
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3">
-          <div className="px-2 pb-1 flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6B6082]">
-              icity · 仅 {currentChar.name} 自己可见的私密日记
-            </span>
-            <button type="button" className="text-[10px] text-[#9c87a5]" onClick={() => setActiveSubApp('past')}>过往</button>
-          </div>
-
-          {currentPhone.icityDiaries.length === 0 && (
-            <p className="py-10 text-center text-[11px] text-slate-400">还没有日记，点右上角 ✦ 生成</p>
-          )}
-          {currentPhone.icityDiaries.map((d) => (
-            <div
-              key={d.id}
-              className="p-4 rounded-[24px] bg-white/80 backdrop-blur-xl border border-white space-y-2.5 shadow-2xs"
-            >
-              <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono border-b border-slate-100 pb-2">
-                <span>
-                  {d.dateStr} · {d.timeStr}
-                </span>
-                <span className="text-[#7E7294] font-sans font-medium">
-                  {d.weather} · {d.mood}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">
-                {d.content}
-              </p>
-              <button type="button" className="text-[10px] text-[#a48faf]" disabled={(currentPhone.diaryArchive ?? []).some(item => item.id === d.id || (item.content === d.content && item.dateStr === d.dateStr && item.timeStr === d.timeStr))} onClick={() => updateCurrentPhone(phone => ({ ...phone, diaryArchive: collectPastDiaries(phone.diaryArchive, [d]), deletedDiaryIds: (phone.deletedDiaryIds ?? []).filter(id => id !== d.id) }))}>{(currentPhone.diaryArchive ?? []).some(item => item.id === d.id || (item.content === d.content && item.dateStr === d.dateStr && item.timeStr === d.timeStr)) ? '已存入过往' : '存入过往'}</button>
-            </div>
-          ))}
-        </div>
-      )}
 
       {activeSubApp === 'agent' && (
         <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-3">
@@ -1390,6 +1328,11 @@ export const CheckPhoneApp: React.FC<CheckPhoneAppProps> = ({ onBack, isVisible 
               </button>
               <button
                 onClick={() => {
+                  try { migratePhoneDiaries(); }
+                  catch (error) {
+                    showMuguetError(error instanceof Error ? error.message : String(error), '日记保存失败，未重置手机');
+                    return;
+                  }
                   updateCurrentPhone(() =>
                     createDefaultPhoneData(selectedCharId, currentChar.name)
                   );

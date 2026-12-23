@@ -79,6 +79,7 @@ export const SECOND_PAGE_APPS: AppMetadata[] = [
     color: 'from-sky-400/30 to-blue-500/20',
     textColor: 'text-[#9CCBEA]',
   },
+  { id: 'diary', name: '日记', iconName: 'Feather', category: '记录', color: 'from-amber-100/50 to-stone-200/40', textColor: 'text-[#A18C74]' },
   {
     id: 'alipay',
     name: '支付宝',
@@ -127,13 +128,10 @@ export const SECOND_PAGE_APPS: AppMetadata[] = [
     color: 'from-amber-400/30 to-sky-400/20',
     textColor: 'text-[#F2D494]',
   },
-  { id: 'channels', name: '视频号', iconName: 'Clapperboard', category: '生活', color: 'from-sky-200/40 to-cyan-100/30', textColor: 'text-[#668b96]' },
   { id: 'moments', name: '朋友圈', iconName: 'Images', category: '生活', color: 'from-emerald-200/40 to-lime-100/30', textColor: 'text-[#7e936b]' },
   { id: 'wechat-reading', name: '微信读书', iconName: 'BookOpen', category: '阅读', color: 'from-teal-200/40 to-emerald-100/30', textColor: 'text-[#658777]' },
   { id: 'games', name: '游戏', iconName: 'Gamepad2', category: '游戏', color: 'from-violet-200/40 to-sky-100/30', textColor: 'text-[#8587a4]' },
   { id: 'divination', name: '占卜', iconName: 'Orbit', category: '闲暇', color: 'from-amber-100/60 to-purple-200/30', textColor: 'text-[#b3a078]' },
-  { id: 'ao3', name: 'AO3', iconName: 'AO3', category: '阅读', color: 'from-red-100/80 to-rose-100/60', textColor: 'text-[#990000]' },
-  { id: 'anthology', name: '文集', iconName: 'Feather', category: '阅读', color: 'from-emerald-100/60 to-rose-100/40', textColor: 'text-[#8c9f89]' },
 ];
 
 export const ALL_APPS: AppMetadata[] = [...MAIN_GRID_APPS, ...SECOND_PAGE_APPS, ...DOCK_APPS];

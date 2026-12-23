@@ -15,7 +15,7 @@ test('retired shortcuts are removed without changing custom wallpapers or widget
 });
 
 test('removed activities cannot reappear through saved icons, free desktop slots or activity routing', () => {
-  const ids = ['inventory', 'little-sip', 'kitchen', 'text-adventure', 'time-capsule'];
+  const ids = ['inventory', 'little-sip', 'kitchen', 'text-adventure', 'time-capsule', 'channels', 'ao3', 'anthology'];
   const widget = { kind: 'widget', id: 'photo', x: 1, y: 2, settings: { images: ['my-photo.png'] } };
   const settings = { appIcons: Object.fromEntries([...ids.map(id => [id, 'old.png']), ['wechat', 'kept.png']]),
     freeDesktop: { dock: [...ids, 'wechat'], pages: [[...ids.map(appId => ({ kind: 'app', appId })), widget], []] } };

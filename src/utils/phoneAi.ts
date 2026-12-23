@@ -1,3 +1,4 @@
+import { DIARY_WRITING_PROMPT } from './diaryPrompt';
 import type {
   CharacterPhoneData,
   PhoneAgentTurn,
@@ -9,6 +10,7 @@ import type {
   PhoneWeChatThread,
 } from '../apps/PhoneExplorerApp';
 import { requestConfiguredAiText } from './aiApi';
+import { PHONE_RATING_LABELS, phoneRatingPrompt, replacePhoneRatings } from './phoneRatings';
 import { readCharacterBrief } from './coupleSpaceData';
 import { PhoneHealth, PhoneWallet, readCharacterWallet, readRecentMoneyEvents } from './phoneData';
 import { buildPrompt } from './buildPrompt';
@@ -18,8 +20,8 @@ import { guardMemoryArchive } from './memoryArchives';
 import { readDirectMessages } from './journalData';
 export const PHONE_HISTORY_LIMIT = 150;
 
-export type PhoneGenScope = 'wechat' | 'album' | 'maps' | 'browser' | 'notes' | 'icity' | 'agent' | 'wallet' | 'health' | 'douban' | 'shopping';
-export const PHONE_GEN_SCOPES: PhoneGenScope[] = ['wechat', 'album', 'maps', 'browser', 'notes', 'icity', 'agent', 'wallet', 'health', 'douban', 'shopping'];
+export type PhoneGenScope = 'wechat' | 'album' | 'maps' | 'browser' | 'notes' | 'icity' | 'agent' | 'wallet' | 'health' | 'films' | 'reading' | 'games' | 'shopping';
+export const PHONE_GEN_SCOPES: PhoneGenScope[] = ['wechat', 'album', 'maps', 'browser', 'notes', 'agent', 'wallet', 'health', 'films', 'reading', 'games', 'shopping'];
 
 export interface PhoneGenContext {
   charId: string;
@@ -62,11 +64,11 @@ const SCOPE_LABEL: Record<PhoneGenScope, string> = {
   maps: '最近去过（生活足迹）',
   browser: '浏览器搜索历史',
   notes: '备忘录',
-  icity: 'icity 私密日记',
+  icity: '私密日记',
   agent: '与 AI 助手（豆包、Claude）的对话记录',
   wallet: '钱包（资产与收支）',
   health: '健康数据（睡眠、步数、屏幕使用时间）',
-  douban: '豆瓣（近期读过的书、看过的电影/纪录片、玩过的游戏及评分短评）',
+  ...PHONE_RATING_LABELS,
   shopping: '购物车（角色可能加购的商品）',
 };
 
@@ -94,15 +96,7 @@ const scopeSpec = (scope: PhoneGenScope, ctx: PhoneGenContext, prevWallet: Phone
       return `生成 2~3 条极私密的备忘录：随手记下的关于玩家「${ctx.userName}」的琐碎喜好清单，或遇到挫折、隐忍克制时的心理独白/计划草案。
 返回 JSON：{"notes":[{"title":"标题","content":"内容，可换行","updatedAt":"如 昨天 23:10"}]}`;
     case 'icity':
-      return `本次只生成一篇完整的第一人称私密日记，diaries 数组必须恰好一项，不能拆成多篇、多个日期或日记合集。通常700~1400字，随当下心事自然展开，资料少时不凑字数。时间与当前剧情相符，不强制深夜；天气不明确时写“未记录”。
-【书写处境】这是角色私下写给自己看的记录。角色不预设玩家会读到，不负责向读者解释背景、证明深情或制造感动。按这个人平时会有的措辞、思考方式和自我认知来写；寡言的人也可以在私下写得多一点，但不突然变成文采华丽、通透善感的另一个人。日记可以涉及关系，也可以写自己的工作、疲惫、骄傲、琐碎愿望和难堪，保留角色独立的生活。
-【从具体处写起】从最近对话中的一件小事、一句确实说过的话，或此刻还放不下的细节落笔。让事情和心绪交织着往下走，需要的经过交代清楚即可，不按“起因—经过—感悟”写作文。选择真正让这个角色在意的一两处展开：当时为什么那样回应，后来又为什么反复想起。直接引语必须来自提供的记录；没有原话就转述，不补造玩家的台词、动作、神态或共同经历来煽情。
-【重点剖析内心世界】让读者看见这个人怎样一点点碰到自己的真实动机。可以有辩解、迟疑、改口，写下一个解释后才察觉它并不完全诚实；也可以暂时说不清，留下抵触、误解或矛盾。根据具体情境选择有依据的心理层次，如在意却装作随口、想靠近又怕给对方负担、得到回应后的安心与不肯承认的期待。不要逐项作答或每次套同一种矛盾，更不必次次剖析到底。让情绪从小事与反应里显出来，不反复用“很爱、很怕、很难过”代替过程，不套心理学术语给自己诊断。
-【段落与呼吸】正文要有实际换行和空行，建议6~12个自然段，随思绪增减。长短错落：有些段落展开一件事或一层心思，有些只是两三句话，偶尔一句单独停住。只在心思转折或需要停顿时分段；不要两三大段匆匆收尾，也不要每句话另起一段、排成散文诗。段与段可以联想、回头补一句、忽然记起另一处相关细节，仍保持叙事可理解，不必每段都有转折与金句。
-【抒情与收尾】允许直白、笨拙、幽默、不体面的念头，以及符合人设的温柔或不甘；不把每个细节都解释成爱，不强行吃醋、创伤、落泪或告白。少用抽象比喻、华丽形容词和套话，不反复提炼大道理。可以在最后回到一个具体的小念头、未解决的心事或接下来想做的事，也可以平静停笔。情绪不必彻底解决，不附总结、升华或对玩家的喊话。
-【事实边界】结合提供的对话、人设、当前存档记忆和世界书，准确区分谁说过什么、谁与谁经历了什么。不把其他人的经历写成自己亲历，不把约定写成已发生；旧事只在与当下心绪相关时自然想起，不能装作今天刚发生。主观理解可有偏差，但不虚构重大往事或关系进展。资料少时深入已知细节与自己的反应，不复述聊天流水账、写总结报告或给玩家的信。
-只输出下述 JSON。正文中的换行在 JSON 字符串内用 \\n 转义，段落间用 \\n\\n；不要把整篇压成没有换行的一段，也不要输出规划、写作说明或小标题。
-返回 JSON：{"diaries":[{"dateStr":"10月16日","timeStr":"02:40","weather":"天气","mood":"心情","content":"日记正文"}]}`;
+      return DIARY_WRITING_PROMPT;
     case 'shopping':
       return `生成3~5件角色可能放进购物车、尚未购买的商品。根据人设、职业、收入、生活习惯、兴趣，以及最近对话和记忆中的实际需求挑选，品类自然多样，不要全部都是送玩家的礼物。价格符合角色经济状况；选购理由体现角色个人心思，用一句本人语气的简短备注。不能把加购写成已购买、已送出或已扣款，不制造订单或收支。商品不必是真实品牌，不编造真实商品链接。返回JSON：{"items":[{"name":"商品名称","category":"品类","price":89.9,"emoji":"商品表情","variant":"规格或款式","note":"角色自己的加购备注"}]}`;
     case 'agent':
@@ -122,9 +116,10 @@ ${money || '（暂无）'}
     case 'health':
       return `生成今日的健康数据，要与角色人设、作息、现在的时间相符（现在是 ${new Date().toLocaleString('zh-CN')}，今日步数和屏幕使用时间不能超过到目前为止合理的量）。
 返回 JSON：{"sleepHours":昨晚睡眠小时数(一位小数),"sleepNote":"一句睡眠备注，如 入睡较晚 / 中途醒过两次","steps":今日步数整数,"screenTimeMinutes":今日屏幕使用分钟数整数}`;
-    case 'douban':
-      return `生成至少 3 条角色最近实际读过、看过或玩过的书籍、电影、纪录片、游戏等作品评分记录。必须结合角色「${ctx.charName}」的人设和最近剧情：可以选择角色喜欢的作品，也可以写偶尔看到/读到/玩到的失望作品或烂片，形成自然真实的评价分布，不要所有条目都迎合角色口味。评价要像角色本人写的豆瓣短评，具体、有个人判断，不要模板化；不虚构作品本身的不存在情节，不把未发生的经历说成事实。条目类型从“书籍、电影、纪录片、游戏、其他”中选；评分为 1.0 到 5.0 分（满分 5 分），允许一位小数；日期用“YYYY年M月D日”。评分必须与短评的态度和结论严格一致：4.5–5.0 表示强烈喜欢并明确称赞，3.5–4.4 表示总体喜欢但有保留，2.5–3.4 表示褒贬参半或一般，1.5–2.4 表示明显不满，1.0–1.4 表示强烈不喜欢；不能出现短评明显称赞却给低分，或明显批评却给高分。至少 3 条，类型尽量多样，标题不可重复，每条短评说明喜欢或不喜欢的具体原因。
-返回 JSON：{"items":[{"type":"书籍|电影|纪录片|游戏|其他","title":"作品名","creator":"作者/导演/开发者，可留空","rating":4.5,"review":"角色口吻的具体短评","date":"2026年10月21日"}]}`;
+    case 'films':
+    case 'reading':
+    case 'games':
+      return phoneRatingPrompt(scope, ctx.charName);
   }
 };
 
@@ -148,8 +143,12 @@ export const generatePhoneScope = async (
   const scopes = scope === 'all' ? PHONE_GEN_SCOPES : [scope];
   const system = [
     ...background.filter((message) => message.role === 'system').map((message) => message.content),
-    '【当前唯一任务：生成查手机内容】以上微信输出协议和社交动作只作背景，不要执行；只按本次查手机 JSON 格式输出。',
-    `你要为角色「${ctx.charName}」生成他/她自己手机里的「${scopes.map((item) => SCOPE_LABEL[item]).join('、')}」内容，供玩家“查手机”时偷看。`,
+    scope === 'icity'
+      ? '【当前唯一任务：生成角色日记】以上微信输出协议和社交动作只作背景，不要执行；只按本次日记 JSON 格式输出。'
+      : '【当前唯一任务：生成查手机内容】以上微信输出协议和社交动作只作背景，不要执行；只按本次查手机 JSON 格式输出。',
+    scope === 'icity'
+      ? `你要为角色「${ctx.charName}」生成写给自己看的私密日记。`
+      : `你要为角色「${ctx.charName}」生成他/她自己手机里的「${scopes.map((item) => SCOPE_LABEL[item]).join('、')}」内容，供玩家“查手机”时偷看。`,
     `角色人设：${brief.persona || '（无详细人设，请合理发挥）'}`,
     '要求：完全贴合人设与当前剧情，有生活感和细节，不要套话、不要客服腔；内容必须是角色自己的真实痕迹，不要出现“作为AI”之类的字眼；只返回 JSON，不要多余文字。',
     '近期情境以本次提供的最近150条聊天记录为准。记忆和流水账只作长期背景，不能把早年的事当作最近刚发生；近期没有提及的旧事不反复当成手机内容的中心。',
@@ -165,15 +164,15 @@ export const generatePhoneScope = async (
   }));
   assertArchive();
   if (scope !== 'all') return parsePhoneScope(scope, result, ctx, prev);
-  return Object.assign({}, ...scopes.map((item) => {
+  return scopes.reduce<Partial<CharacterPhoneData>>((patch, item) => {
     const section = result[item];
     if (!isRecord(section)) throw new Error(`AI 遗漏了手机模块 ${SCOPE_LABEL[item]}，未保存，请重试。`);
     if (item === 'agent' && ['doubaoTurns', 'claudeTurns'].some((key) =>
       !list(section[key]).some((turn) => str(turn.content, 800)))) {
       throw new Error('AI 未生成两个助手的完整对话，未保存，请重试。');
     }
-    return parsePhoneScope(item, section, ctx, prev);
-  }));
+    return { ...patch, ...parsePhoneScope(item, section, ctx, { ...prev, ...patch }) };
+  }, {});
 };
 
 const parsePhoneScope = (
@@ -324,11 +323,13 @@ const parsePhoneScope = (
       };
       return { health };
     }
-    case 'douban': {
+    case 'films':
+    case 'reading':
+    case 'games': {
       const ratings: PhoneRatingItem[] = list(result.items).slice(0, 20).map((item) => {
         const rating = num(item.rating, NaN);
         const type: PhoneRatingItem['type'] = item.type === '书籍' || item.type === '电影' ||
-          item.type === '纪录片' || item.type === '游戏' ? item.type : '其他';
+          item.type === '纪录片' || item.type === '电视剧' || item.type === '游戏' ? item.type : '其他';
         return {
           id: uid('rating'),
           type,
@@ -339,8 +340,7 @@ const parsePhoneScope = (
           date: str(item.date, 24),
         };
       }).filter((item) => item.title && item.review && item.rating > 0);
-      if (ratings.length < 3) throw new Error('豆瓣内容至少需要 3 条有效评分记录，未保存，请重试。');
-      return { ratings };
+      return { ratings: replacePhoneRatings(prev.ratings ?? [], ratings, scope) };
     }
   }
 };

@@ -1,3 +1,4 @@
+import './iosNavigation.css';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   ArrowLeft, ArrowRight, Bird, Check, ChevronRight, CircleDot, Coins, Crown, Eye, Flower2, Heart,
@@ -253,20 +254,10 @@ export function DivinationApp({ userName, people, onInterpret, onShare }: Props)
   return (
     <div className="tarot-root" ref={rootRef}>
       {view === 'lobby' && <>
-        <div className="tarot-lobby-top"><span>NOCTURNE</span></div>
-        <header className="tarot-lobby-hero"><p className="tarot-eyebrow">A QUIET MOMENT FOR YOURSELF</p><h2>把心事，<br />交给一点<span>星光。</span></h2><p>不必先懂规则，<br />从一张牌、一个小问题开始。</p><CelestialSeal /></header>
-        <div className="tarot-content">
-          <button type="button" className="tarot-lobby-card" onClick={() => go('setup')}>
-            <div><span className="tarot-eyebrow">THE ART OF REFLECTION</span><h3>Arcana</h3><p>塔罗 · 在牌面之间，<br />听见自己</p><span className="tarot-entry-action">开始一段小仪式<ArrowRight size={14} /></span></div>
-            <div className="tarot-lobby-deck"><CardBack /><CardBack /><CardBack /></div>
-          </button>
-          <button type="button" className="tarot-lobby-card tarot-stellar-entry" onClick={() => go('astrology')}>
-            <div><span className="tarot-eyebrow">A LETTER FROM YOUR SKY</span><h3>Stellar</h3><p>星座 · 星空来信<br />在交错的星轨里，读懂彼此</p><span className="tarot-entry-action">展开属于你的星图<ArrowRight size={14} /></span></div><StellarEntryArt />
-          </button>
-          <button type="button" className="tarot-lobby-card tarot-qimen-entry" onClick={() => go('qimen')}>
-            <div><span className="tarot-eyebrow">THE ART OF TIMING</span><h3>山河秘仪</h3><p>奇门遁甲 · 九宫问时<br />借一局清风，安放心事</p><span className="tarot-entry-action">为此刻，起一局<ArrowRight size={14} /></span></div><InkEntryArt />
-          </button>
-          {footer}
+        <div className="ios-divination-grid">
+          <button type="button" className="ios-divination-card glass-card" onClick={() => go('setup')}><div className="tarot-lobby-deck"><CardBack/><CardBack/><CardBack/></div><h2>塔罗</h2><ArrowRight size={19}/></button>
+          <button type="button" className="ios-divination-card glass-card" onClick={() => go('astrology')}><StellarEntryArt/><h2>星盘</h2><ArrowRight size={19}/></button>
+          <button type="button" className="ios-divination-card glass-card" onClick={() => go('qimen')}><InkEntryArt/><h2>奇门</h2><ArrowRight size={19}/></button>
         </div>
       </>}
       {view === 'setup' && <>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, ArrowUpRight, BookOpen, BrainCircuit, ChevronDown, Download, Film, Heart, Package, Pencil, Pin, PinOff, Plus, Search, Settings, Sparkles, Trash2, Upload, X } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader } from '../components/IosNavigation';
 import { MemoryTheater } from '../components/MemoryTheater';
 import { readMemoryUserName } from '../utils/memoryIdentity';
 import { showMuguetError } from '../components/ErrorDialog';
@@ -84,6 +84,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
   const [review, setReview] = useState<{ charId: string; cursor: string; candidates: Candidate[]; assertArchive: () => void } | null>(null);
   const [testQuery, setTestQuery] = useState('');
   const [testResults, setTestResults] = useState<ScoredMemory[] | null>(null);
+  const [memoryHome, setMemoryHome] = useState(true);
   const [tab, setTab] = useState<'memories' | 'items' | 'journal' | 'growth'>('memories');
   const activeTab = ownerId === SHARED_MEMORY_ID ? 'memories' : tab;
   const importRef = useRef<HTMLInputElement>(null);
@@ -440,9 +441,8 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
     <div className="memory-app relative flex flex-1 w-full flex-col overflow-hidden bg-gradient-to-b from-[#FBF3F7] via-[#F3F6FB] to-[#EAF2F8] text-slate-700">
       {theaterId && <MemoryTheater key={theaterId} charId={theaterId} charName={ownerName(theaterId)} avatar={contacts.find(c => c.id === theaterId)?.avatarUrl} onClose={() => setTheaterId(null)} />}
       <AppHeader
-        title="记忆"
-        subtitle="把重要的相处，慢慢记住"
-        onBack={onBack}
+        title={memoryHome ? '记忆' : ({ memories: '记忆库', items: '物品', journal: '流水账', growth: '成长笔记' }[activeTab])}
+        onBack={() => memoryHome ? onBack() : setMemoryHome(true)}
         rightAction={
           <button type="button" aria-label="记忆设置" onClick={() => setSettingsOpen(true)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5">
             <Settings className="h-[18px] w-[18px]" />
@@ -454,8 +454,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
         <div className="pointer-events-none absolute left-1/2 top-16 z-[60] -translate-x-1/2 rounded-full bg-slate-700/85 px-4 py-2 text-[11px] text-white">{notice}</div>
       )}
 
-      <div className="memory-content flex-1 min-h-0 space-y-3 overflow-y-auto p-4">
-        <div className="memory-owner-tabs flex gap-2 overflow-x-auto pb-1">
+      <div className="memory-content flex-1 min-h-0 space-y-3 overflow-y-auto p-4"><div className="memory-owner-tabs flex gap-2 overflow-x-auto pb-1">
           {owners.map((owner) => (
             <button
               key={owner.id}
@@ -466,26 +465,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
               <span aria-hidden="true" className="memory-owner-initial flex h-6 w-6 items-center justify-center rounded-full bg-white/80 text-[10px]">{owner.id === SHARED_MEMORY_ID ? '✧' : owner.name.slice(0, 1)}</span>{owner.name}
             </button>
           ))}
-        </div>
-
-        <section className="memory-hero">
-          {ownerId !== SHARED_MEMORY_ID && <button type="button" aria-label={`进入${ownerName(ownerId)}的记忆放映室`} onClick={() => setTheaterId(ownerId)} className="absolute inset-0 z-10 rounded-[28px] outline-offset-[-4px] focus-visible:outline-2 focus-visible:outline-[#9eacc8]" />}
-          <div className="memory-hero-orbit">
-            {ownerAvatar ? <img key={ownerAvatar} src={ownerAvatar} alt={`${ownerName(ownerId)}的头像`} className="memory-hero-avatar" /> : <span aria-hidden="true" className="text-2xl font-semibold">{ownerId === SHARED_MEMORY_ID ? '✧' : ownerName(ownerId).slice(0, 1)}</span>}
-            <Heart aria-hidden="true" size={13} className="memory-hero-heart" fill="currentColor" />
-          </div>
-          <p className="memory-eyebrow"><Sparkles size={11} /> 相处档案 · MEMORY</p>
-          <h2 className="memory-hero-title">{ownerName(ownerId)}的记忆花园</h2>
-          <p className="memory-hero-subtitle">那些小事，也值得被认真收藏。</p>
-          {ownerId !== SHARED_MEMORY_ID && <div className="memory-theater-entry"><Film size={12} strokeWidth={1.4} /><span>记忆放映室</span><ArrowUpRight size={13} /></div>}
-          <div className="memory-stats">
-            <div><span>长期记忆</span><strong>{library.length}<small> 条</small></strong></div>
-            <div><span>互赠物品</span><strong>{gifts.length}<small> 件</small></strong></div>
-            <div><span>待整理消息</span><strong>{pendingCount}<small> 条</small></strong></div>
-          </div>
-        </section>
-
-        <details className="memory-archive-note rounded-2xl border border-white/90 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
+        </div><div className="ios-memory-identity"><span>{ownerAvatar ? <img src={ownerAvatar} alt=""/> : ownerName(ownerId).slice(0,1)}</span><strong>{ownerName(ownerId)}</strong>{ownerId !== SHARED_MEMORY_ID && <button type="button" onClick={() => setTheaterId(ownerId)}><Film size={19}/><span>放映室</span></button>}</div>{memoryHome && <div className="ios-library-grid">{([['memories', '记忆库', BrainCircuit, library.length], ['items', '物品', Package, gifts.length], ['journal', '流水账', BookOpen, null], ['growth', '成长笔记', Heart, null]] as const).filter(([id]) => ownerId !== SHARED_MEMORY_ID || id === 'memories').map(([id,label,Icon,count]) => <button type="button" key={id} className="ios-library-tile glass-card" onClick={() => { setTab(id); setMemoryHome(false); }}><Icon size={27} strokeWidth={1.5}/><h2>{label}</h2>{count !== null && <small>{count}</small>}</button>)}</div>}<div hidden={memoryHome} className="space-y-3"><details className="memory-archive-note rounded-2xl border border-white/90 bg-white/60 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
           <summary className="flex cursor-pointer list-none items-center gap-2"><Archive size={13} className="text-[#98acc3]" /><span className="flex-1">{ownerId === SHARED_MEMORY_ID ? '玩家通用 · 跨角色共享' : `当前存档 · ${memoryArchiveLabel(ownerId)}`}</span><span className="text-[9px] text-[#a6b1c0]">存档说明</span><ChevronDown size={12} /></summary>
           <p className="mt-2 border-t border-white pt-2">
           {ownerId === SHARED_MEMORY_ID
@@ -493,25 +473,9 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
             : `当前关联微信私聊「${memoryArchiveLabel(ownerId)}」：记忆、流水账和成长笔记仅属于此档。请到聊天 → 更多 → 聊天存档切换；新档为空，删除存档会一并删除这些内容。`}
           </p>
         </details>
-        {ownerId !== SHARED_MEMORY_ID && (
-          <div className="memory-tabs grid grid-cols-4 rounded-2xl bg-white/70 p-1 text-[11px]">
-            {([['memories', '记忆库', BrainCircuit], ['items', '物品', Package], ['journal', '流水账', BookOpen], ['growth', '成长笔记', Heart]] as const).map(([key, label, Icon]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={`memory-tab flex flex-col items-center justify-center gap-1 rounded-xl py-2.5 font-semibold ${activeTab === key ? 'is-active bg-white text-[#6F7F8E] shadow-sm' : 'text-slate-400'}`}
-              >
-                <Icon size={16} strokeWidth={1.6} />{label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'journal' && <JournalPanel charId={ownerId} charName={ownerName(ownerId)} flash={flash} />}
-        {activeTab === 'growth' && <GrowthPanel charId={ownerId} charName={ownerName(ownerId)} flash={flash} />}
-
-        {activeTab === 'items' && (
+{activeTab === 'journal' && <JournalPanel charId={ownerId} charName={ownerName(ownerId)} flash={flash} />}
+{activeTab === 'growth' && <GrowthPanel charId={ownerId} charName={ownerName(ownerId)} flash={flash} />}
+{activeTab === 'items' && (
           <div className="space-y-3">
             <div className={`${cardClass} p-4`}>
               <div className="flex items-center justify-between gap-2">
@@ -547,8 +511,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
             {gifts.length === 0 && <p className={`${cardClass} p-6 text-center text-xs text-slate-400`}>还没有送礼记录。可以手动添加，或在淘宝、闲鱼、微信聊天里互赠实物。</p>}
           </div>
         )}
-
-        {activeTab === 'memories' && (<>
+{activeTab === 'memories' && (<>
         <div className={`${cardClass} space-y-2.5 p-3.5`}>
           <div className="flex items-center justify-between">
             <div>
@@ -651,8 +614,7 @@ export const MemoryApp: React.FC<MemoryAppProps> = ({ onBack }) => {
             </div>
           );
         })}
-        </>)}
-      </div>
+        </>)}</div></div>
 
       {/* ---------- 编辑 / 添加 ---------- */}
       {giftEditing && (

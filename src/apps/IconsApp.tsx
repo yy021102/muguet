@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ImagePlus, RotateCcw, X } from 'lucide-react';
 import type { AppId, BeautySettings, IconGlassAppearance } from '../types';
 import { ALL_APPS } from '../data/mockData';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader } from '../components/IosNavigation';
 import { AppGlyph } from '../components/AppGlyph';
 import { compressImageFile } from '../utils/imageFile';
 import { cropAppIcon, DEFAULT_ICON_GLASS } from '../utils/iconGlass';

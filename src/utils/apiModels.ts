@@ -10,12 +10,13 @@ export function filterApiModels(models: ApiModel[], query: string): ApiModel[] {
     return terms.every(term => text.includes(term));
   }) : models;
 }
-export interface ModelListConnection extends ApiConnection { protocol?: 'auto' | 'openai' | 'google'; purpose?: 'decision' | 'image'; unsupported?: boolean }
+export interface ModelListConnection extends ApiConnection { protocol?: 'auto' | 'openai' | 'google'; purpose?: 'decision' | 'image' | 'voice'; unsupported?: boolean; allowAnonymous?: boolean }
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 export function modelListRequest(connection: ModelListConnection) {
-  if (connection.unsupported) throw new Error('当前服务未提供可拉取的生图模型列表，请手动填写模型 ID。');
-  if (!connection.endpoint.trim() || !connection.apiKey.trim()) throw new Error('请先填写接口地址和 API Key。');
+  if (connection.unsupported) throw new Error('当前服务未提供可拉取的模型列表。');
+  const anonymousVoice = connection.purpose === 'voice' && connection.allowAnonymous === true && !connection.apiKey.trim();
+  if (!connection.endpoint.trim() || !connection.apiKey.trim() && !anonymousVoice) throw new Error('请先填写接口地址和 API Key。');
   const url = parseApiEndpoint(connection.endpoint);
   const google = connection.protocol === 'google' || connection.protocol !== 'openai' &&
     (url.hostname === 'generativelanguage.googleapis.com' || /\/v1beta(?:\/|$)/i.test(url.pathname)) && !/\/openai(?:\/|$)/i.test(url.pathname);
@@ -28,12 +29,12 @@ export function modelListRequest(connection: ModelListConnection) {
     url.searchParams.delete('key'); url.searchParams.delete('pageToken'); url.searchParams.set('pageSize', '1000');
     headers['x-goog-api-key'] = connection.apiKey.trim();
   } else {
-    path = path.replace(/\/(?:chat\/completions|completions|images\/(?:generations|edits)|models(?:\/[^/]+)?)$/i, '');
+    path = path.replace(/\/(?:chat\/completions|completions|images\/(?:generations|edits)|audio\/speech|t2a_v2|models(?:\/[^/]+)?)$/i, '');
     if (url.hostname === 'api.openai.com' && !path) path = '/v1';
     url.pathname = `${path}/models`;
     const key = bearerApiKey(connection.apiKey);
-    if (!key) throw new Error('请填写 API Key，不能只填写 Bearer。');
-    headers.Authorization = `Bearer ${key}`;
+    if (!key && !anonymousVoice) throw new Error('请填写 API Key，不能只填写 Bearer。');
+    if (key) headers.Authorization = `Bearer ${key}`;
   }
   url.hash = '';
   return { url, headers, google };
@@ -44,13 +45,14 @@ export function parseModelList(payload: unknown, purpose: ModelListConnection['p
   const list = Array.isArray(payload) ? payload : record(payload) && Array.isArray(payload.data) ? payload.data : record(payload) && Array.isArray(payload.models) ? payload.models : [];
   const seen = new Set<string>();
   const models = list.flatMap((item): ApiModel[] => {
-    if (record(item) && purpose !== 'image' && Array.isArray(item.supportedGenerationMethods) && !item.supportedGenerationMethods.includes('generateContent')) return [];
+    if (record(item) && purpose === 'decision' && Array.isArray(item.supportedGenerationMethods) && !item.supportedGenerationMethods.includes('generateContent')) return [];
     const id = (typeof item === 'string' ? item : record(item) ? typeof item.id === 'string' ? item.id : typeof item.name === 'string' ? item.name.replace(/^models\//, '') : '' : '').trim();
     if (!id || id.length > 300 || seen.has(id)) return [];
     seen.add(id);
     return [{ id, label: record(item) && typeof item.displayName === 'string' ? `${item.displayName.slice(0, 120)} (${id})` : id }];
   });
   if (purpose === 'image') models.sort((a, b) => Number(/image|imagen|dall|flux|diffusion/i.test(b.id)) - Number(/image|imagen|dall|flux|diffusion/i.test(a.id)));
+  if (purpose === 'voice') models.sort((a, b) => Number(/tts|speech|voice|moss/i.test(b.id)) - Number(/tts|speech|voice|moss/i.test(a.id)));
   return models;
 }
 
@@ -69,27 +71,27 @@ export async function fetchApiModels(connection: ModelListConnection, signal?: A
       if (!response.ok) {
         const reason = response.status === 401 ? '认证失败，请检查 API Key 是否完整有效，且与当前服务地址对应。'
           : response.status === 403 ? '服务拒绝访问，请检查账号权限或服务限制。'
-          : response.status === 404 ? '当前地址未提供模型列表，请检查 API 地址；仍可手动填写服务商提供的模型 ID。'
+          : response.status === 404 ? '当前地址未提供模型列表，请检查 API 地址。'
           : response.status === 429 ? '请求过于频繁或服务额度受限，请稍后重试并查看服务商控制台。'
           : response.status >= 500 ? '服务商接口暂时异常，请稍后重试。'
-          : '服务未返回可用模型列表，可手动填写服务商提供的模型 ID。';
+          : '服务未返回可用模型列表，请检查接口配置。';
         throw new Error(`模型拉取失败（HTTP ${response.status}）。${reason}`);
       }
       let data: unknown;
-      try { data = await response.json(); } catch { throw new Error('接口返回的不是有效模型列表，可继续手动填写模型 ID。'); }
+      try { data = await response.json(); } catch { throw new Error('接口返回的不是有效模型列表。'); }
       for (const model of parseModelList(data, connection.purpose)) result.set(model.id, model);
       const token = request.google && record(data) && typeof data.nextPageToken === 'string' ? data.nextPageToken : '';
       if (!token) break;
-      if (tokens.has(token) || page === 9) throw new Error('模型列表分页异常，请手动填写模型 ID。');
+      if (tokens.has(token) || page === 9) throw new Error('模型列表分页异常，请重试。');
       tokens.add(token); request.url.searchParams.set('pageToken', token);
     }
     if (controller.signal.aborted) throw new DOMException('模型拉取已取消或超时。', 'AbortError');
-    if (!result.size) throw new Error('接口已响应，但没有返回可用模型，可继续手动填写模型 ID。');
+    if (!result.size) throw new Error('接口已响应，但没有返回可用模型。');
     return [...result.values()];
   } catch (cause) {
     if (signal?.aborted) throw new DOMException('已取消拉取', 'AbortError');
-    if (controller.signal.aborted) throw new Error('拉取模型超时，请稍后重试或手动填写模型 ID。');
-    if (cause instanceof TypeError) throw new Error('无法读取模型列表，请检查网络及服务的跨域设置；仍可手动填写模型 ID。');
+    if (controller.signal.aborted) throw new Error('拉取模型超时，请稍后重试。');
+    if (cause instanceof TypeError) throw new Error('无法读取模型列表，请检查网络及服务的跨域设置。');
     throw cause;
   } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
 }

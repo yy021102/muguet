@@ -1,12 +1,11 @@
-export type DesktopActivityId = 'divination' | 'roles' | 'persona' | 'channels' | 'moments' | 'wechat-reading' | 'games';
+export type DesktopActivityId = 'divination' | 'roles' | 'persona' | 'moments' | 'wechat-reading' | 'games';
 
 export type AppId =
   | 'tutorial'
-  | 'ao3'
-  | 'anthology'
   | DesktopActivityId
   | 'wechat'
   | 'phone_explorer'
+  | 'diary'
   | 'alipay'
   | 'taobao'
   | 'forum'

@@ -62,8 +62,27 @@ test('catalog errors retain no invented defaults and never echo credentials from
   globalThis.fetch = async () => new Response('credential=TOP_SECRET', { status: 403 });
   await assert.rejects(fetchApiModels({ endpoint: 'https://proxy.invalid/v1', apiKey: 'TOP_SECRET' }), e => e instanceof Error && /403/.test(e.message) && !e.message.includes('TOP_SECRET'));
   globalThis.fetch = async () => new Response(JSON.stringify({ data: [] })); await assert.rejects(fetchApiModels({ endpoint: 'https://proxy.invalid/v1', apiKey: 'key' }), /没有返回可用模型/);
-  globalThis.fetch = async () => { throw new Error('must not fetch'); }; await assert.rejects(fetchApiModels({ endpoint: 'https://image.novelai.net', apiKey: 'key', unsupported: true }), /手动填写/);
+  globalThis.fetch = async () => { throw new Error('must not fetch'); }; await assert.rejects(fetchApiModels({ endpoint: 'https://image.novelai.net', apiKey: 'key', unsupported: true }), /未提供/);
   assert.throws(() => modelListRequest({ endpoint: 'javascript:bad', apiKey: 'key' }), /HTTP/);
+});
+
+test('voice catalogs normalize speech endpoints and permit anonymous self-hosted voice catalogs only when requested', async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input));
+    calls.push(url.pathname);
+    assert.equal(init?.method, 'GET');
+    assert.equal(init?.body, undefined);
+    assert.equal(new Headers(init?.headers).has('Authorization'), false);
+    return Response.json({ data: [{ id: 'general' }, { id: 'moss-tts' }] });
+  };
+  for (const endpoint of ['https://voice.invalid/v1', 'https://voice.invalid/v1/audio/speech', 'https://voice.invalid/v1/t2a_v2']) {
+    const result = await fetchApiModels({ endpoint, apiKey: '', protocol: 'openai', purpose: 'voice', allowAnonymous: true });
+    assert.equal(result[0].id, 'moss-tts');
+  }
+  assert.deepEqual(calls, ['/v1/models', '/v1/models', '/v1/models']);
+  assert.throws(() => modelListRequest({ endpoint: 'https://voice.invalid/v1', apiKey: '', purpose: 'voice' }), /API Key/);
+  assert.throws(() => modelListRequest({ endpoint: 'https://chat.invalid/v1', apiKey: '', purpose: 'decision', allowAnonymous: true }), /API Key/);
 });
 test('aborted requests and repeated pagination tokens cannot return a stale or partial successful list', async () => {
   const controller = new AbortController(); globalThis.fetch = async () => { controller.abort(); return new Response(JSON.stringify({ data: [{ id: 'old' }] })); };

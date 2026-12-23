@@ -1,3 +1,5 @@
+import { IosHeader, IosTabBar } from '../components/IosNavigation';
+import { Calendar, Gift } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Heart,
@@ -277,6 +279,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
   const updateCurrentSpace = (updater: (prev: CharacterCoupleSpace) => CharacterCoupleSpace) =>
     updateSpaceFor(selectedCharId, updater);
 
+  const [coupleHomeTab, setCoupleHomeTab] = useState<'summary' | 'calendar' | 'rewards'>('summary');
   const [activePage, setActivePage] = useState<
     'none' | 'anniversary' | 'diary' | 'qa' | 'sticky'
   >('none');
@@ -579,9 +582,19 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
       <div className="absolute top-1/3 -right-20 w-64 h-64 rounded-full bg-sky-100/30 blur-3xl pointer-events-none" />
 
       {/* 顶栏 */}
-      {activePage === 'none' && <header aria-label="情侣空间导航" className="sticky top-0 z-30 grid grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2 glass-nav px-4 pt-[var(--safe-top,0px)] md:pt-2.5 pb-1.5 shrink-0 border-b border-white/60">
-            <button type="button" onClick={onBack} aria-label="返回上一级" className="w-10 h-10 flex items-center justify-center rounded-full text-[#2C4A5C] hover:bg-black/5 active:scale-95"><ArrowLeft size={20} strokeWidth={2.4} /></button>
-            <select
+      {activePage === 'none' && <><IosHeader title="情侣空间" onBack={onBack} rightAction={<button
+              type="button"
+              aria-label="情侣空间设置"
+              disabled={managementBusy || !!aiBusy}
+              onClick={() => {
+                setManagementError('');
+                setShowTopMenu(true);
+              }}
+              className="w-10 h-10 flex items-center justify-center text-slate-500 bg-white/75 hover:bg-white rounded-full border border-white shadow-2xs cursor-pointer active:scale-95"
+              title="情侣空间设置"
+            >
+              <Settings className="w-4 h-4" />
+            </button>}/><div className="ios-couple-selector"><select
               aria-label="选择情侣空间角色"
               value={selectedCharId}
               disabled={managementBusy}
@@ -597,22 +610,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
                   </option>
                 ))
               )}
-            </select>
-
-            <button
-              type="button"
-              aria-label="情侣空间设置"
-              disabled={managementBusy || !!aiBusy}
-              onClick={() => {
-                setManagementError('');
-                setShowTopMenu(true);
-              }}
-              className="w-10 h-10 flex items-center justify-center text-slate-500 bg-white/75 hover:bg-white rounded-full border border-white shadow-2xs cursor-pointer active:scale-95"
-              title="情侣空间设置"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-      </header>}
+            </select></div></>}
 
       {/* 主体滚动容器 */}
       {activePage === 'none' && <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-3 pb-[max(env(safe-area-inset-bottom,0px),24px)]">
@@ -724,9 +722,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
           </div>
         ) : (
           /* 状态 B：已开通情侣空间 */
-          <>
-            {/* 1. 顶部头图区：双人头像 + 在一起的 N 天 + 右上角纯白色圆底小铅笔 */}
-            <div
+          <><div hidden={coupleHomeTab !== 'summary'} className="space-y-4"><div
               style={{
                 background: currentSpace.headerBgUrl
                   ? `linear-gradient(rgba(255,255,255,0.65), rgba(255,255,255,0.65)), url(${currentSpace.headerBgUrl}) center / cover no-repeat`
@@ -813,10 +809,79 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
                   {aiBusy === 'all' ? '生成中…' : '一键生成TA的内容'}
                 </button>
               </div>
-            </div>
+            </div><div className="grid grid-cols-2 gap-2.5">
+              {/* 入口 1：纪念日（浅灰粉） */}
+              <button
+                onClick={() => setActivePage('anniversary')}
+                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#F8EDF0] text-[#B88998] flex items-center justify-center">
+                  <CalendarIcon className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-700">纪念日</h4>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {nextAnniversary
+                      ? `距「${nextAnniversary.title}」${Math.max(0, nextAnniDays ?? 0)} 天`
+                      : '记录重要日子'}
+                  </p>
+                </div>
+              </button>
 
-            {/* 2. 心情日历区 */}
-            <div
+              {/* 入口 2：交换日记（薄雾蓝） */}
+              <button
+                onClick={() => setActivePage('diary')}
+                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#ECF3F9] text-[#7899B8] flex items-center justify-center">
+                  <BookHeart className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-700">交换日记</h4>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {currentSpace.diaries[0]
+                      ? currentSpace.diaries[0].title
+                      : '写下想分享的话'}
+                  </p>
+                </div>
+              </button>
+
+              {/* 入口 3：每日 Q&A（淡紫灰） */}
+              <button
+                onClick={() => setActivePage('qa')}
+                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#F2EFF7] text-[#9387A8] flex items-center justify-center">
+                  <HelpCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-700">每日 Q&A</h4>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {currentSpace.qaList[0]
+                      ? currentSpace.qaList[0].question
+                      : '互相提问互动'}
+                  </p>
+                </div>
+              </button>
+
+              {/* 入口 4：碎碎念（奶麦黄） */}
+              <button
+                onClick={() => setActivePage('sticky')}
+                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#FAF4E6] text-[#B09968] flex items-center justify-center">
+                  <StickyNote className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-700">碎碎念</h4>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {currentSpace.stickyNotes[0]
+                      ? currentSpace.stickyNotes[0].content
+                      : '日常小便签'}
+                  </p>
+                </div>
+              </button>
+            </div></div><div hidden={coupleHomeTab !== 'calendar'}><div
               style={
                 currentSpace.calendarBgUrl
                   ? {
@@ -944,84 +1009,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* 3. 四大功能入口（去除计数赘述，图标全部采用浅淡马卡龙色系） */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {/* 入口 1：纪念日（浅灰粉） */}
-              <button
-                onClick={() => setActivePage('anniversary')}
-                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
-              >
-                <div className="w-8 h-8 rounded-xl bg-[#F8EDF0] text-[#B88998] flex items-center justify-center">
-                  <CalendarIcon className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-700">纪念日</h4>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                    {nextAnniversary
-                      ? `距「${nextAnniversary.title}」${Math.max(0, nextAnniDays ?? 0)} 天`
-                      : '记录重要日子'}
-                  </p>
-                </div>
-              </button>
-
-              {/* 入口 2：交换日记（薄雾蓝） */}
-              <button
-                onClick={() => setActivePage('diary')}
-                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
-              >
-                <div className="w-8 h-8 rounded-xl bg-[#ECF3F9] text-[#7899B8] flex items-center justify-center">
-                  <BookHeart className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-700">交换日记</h4>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                    {currentSpace.diaries[0]
-                      ? currentSpace.diaries[0].title
-                      : '写下想分享的话'}
-                  </p>
-                </div>
-              </button>
-
-              {/* 入口 3：每日 Q&A（淡紫灰） */}
-              <button
-                onClick={() => setActivePage('qa')}
-                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
-              >
-                <div className="w-8 h-8 rounded-xl bg-[#F2EFF7] text-[#9387A8] flex items-center justify-center">
-                  <HelpCircle className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-700">每日 Q&A</h4>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                    {currentSpace.qaList[0]
-                      ? currentSpace.qaList[0].question
-                      : '互相提问互动'}
-                  </p>
-                </div>
-              </button>
-
-              {/* 入口 4：碎碎念（奶麦黄） */}
-              <button
-                onClick={() => setActivePage('sticky')}
-                className="rounded-[22px] bg-white/75 backdrop-blur-xl border border-white p-3.5 text-left space-y-2 shadow-2xs hover:bg-white transition-all cursor-pointer active:scale-98"
-              >
-                <div className="w-8 h-8 rounded-xl bg-[#FAF4E6] text-[#B09968] flex items-center justify-center">
-                  <StickyNote className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-700">碎碎念</h4>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                    {currentSpace.stickyNotes[0]
-                      ? currentSpace.stickyNotes[0].content
-                      : '日常小便签'}
-                  </p>
-                </div>
-              </button>
-            </div>
-            <CoupleRewardsShop key={`${selectedCharId}:${currentSpace.dataRevision || ''}`} charId={selectedCharId} charName={currentChar.name} userName={userProfile.name} />
-          </>
+            </div></div><div hidden={coupleHomeTab !== 'rewards'}><CoupleRewardsShop key={`${selectedCharId}:${currentSpace.dataRevision || ''}`} charId={selectedCharId} charName={currentChar.name} userName={userProfile.name} /></div></>
         )}
       </div>}
 
@@ -1213,6 +1201,7 @@ export const CoupleSpaceApp: React.FC<CoupleSpaceAppProps> = ({ onBack }) => {
       )}
 
       {/* ==================== 弹窗 B：四大子板块详情 ==================== */}
+      {activePage === 'none' && currentSpace.bindStatus === 'bound' && <IosTabBar<'summary' | 'calendar' | 'rewards'> label="情侣空间" value={coupleHomeTab} onChange={setCoupleHomeTab} items={[{ id: 'summary', label: '概览', icon: Heart }, { id: 'calendar', label: '日历', icon: Calendar }, { id: 'rewards', label: '心愿', icon: Gift }]} />}
       {activePage !== 'none' && <CoupleSpacePages key={selectedCharId + activePage} page={activePage} space={currentSpace}
         user={userProfile} character={{ name: currentChar.name, avatarUrl: currentChar.avatar }} busy={!!aiBusy} message={bannerTip}
         onDismiss={() => setBannerTip('')} onBack={() => setActivePage('none')} onEdit={setRecordEdit} runAi={runAi}

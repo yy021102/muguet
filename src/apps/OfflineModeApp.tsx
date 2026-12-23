@@ -19,7 +19,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader } from '../components/IosNavigation';
 import { OfflineApiSettings } from '../components/OfflineApiSettings';
 import { OfflineFontSettings } from '../components/OfflineFontSettings';
 import { OfflineSummaryPanel } from '../components/OfflineSummaryPanel';
@@ -504,7 +504,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
     >
       <AppHeader
         title={view === 'play' && story ? story.title : view === 'presets' ? '预设' : '线下模式'}
-        subtitle={view === 'play' && story ? `${characterNames(story)} · ${storyPreset?.name ?? '无预设'}` : view === 'list' ? '长篇剧情 · 沉浸叙事' : '写作风格与生成参数'}
+        subtitle={view === 'play' && story ? `${characterNames(story)} · ${storyPreset?.name ?? '无预设'}`: undefined}
         onBack={goBack}
         rightAction={
           view === 'play' && story ? (
@@ -570,8 +570,8 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
             </div>
           )}
 
-          {[...stories].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((item) => (
-            <div key={item.id} className={`${cardClass} p-3.5`}>
+          <div className="ios-documents">{[...stories].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((item) => (
+            <div key={item.id} className={`ios-document ${cardClass}`}>
               <button
                 type="button"
                 className="w-full text-left"
@@ -579,17 +579,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
                   setActiveStoryId(item.id);
                   setView('play');
                 }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-bold text-[#4A5A6A]">{item.title}</span>
-                  {item.ended && <span className="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[9px] text-[#5B7485]">已写入记忆</span>}
-                </div>
-                <p className="mt-0.5 truncate text-[11px] text-slate-400">{characterNames(item)}</p>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
-                  {item.messages.length > 0 ? currentVersionText(item.messages[item.messages.length - 1]) : '（还没有开场）'}
-                </p>
-                <p className="mt-1 text-[10px] text-slate-300">{item.messages.length} 段 · {item.updatedAt.slice(0, 16).replace('T', ' ')}</p>
-              </button>
+              ><span className="ios-document-paper"><BookOpen size={22} strokeWidth={1.3}/><span>{item.messages.length ? currentVersionText(item.messages[item.messages.length - 1]) : ''}</span></span><strong className="ios-document-title">{item.title}</strong><small className="ios-document-meta">{characterNames(item)}</small></button>
               <div className="mt-2 flex gap-1.5 border-t border-white/80 pt-2">
                 <button type="button" className={pillBtn} onClick={() => downloadJson(`${item.title}.story.json`, { type: 'muguet-offline-story', version: 1, story: item })}>
                   <Download className="mr-1 inline h-3 w-3" />导出
@@ -607,7 +597,7 @@ export const OfflineModeApp: React.FC<OfflineModeAppProps> = ({ onBack }) => {
                 </button>
               </div>
             </div>
-          ))}
+          ))}</div>
         </div>
       )}
 

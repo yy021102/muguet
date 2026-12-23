@@ -21,7 +21,7 @@ import {
   Save,
   BookOpen,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader } from '../components/IosNavigation';
 import { showMuguetError } from '../components/ErrorDialog';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
 import { requestConfiguredAiText } from '../utils/aiApi';
@@ -437,6 +437,7 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
       Array.isArray(value) && value.length > 0 && value.every(isForumBoard)
     )
   );
+  const [forumBoardOpen, setForumBoardOpen] = useState(false);
   const [activeBoardId, setActiveBoardId] = useState<string>('weibo');
 
   const activeBoard = boards.find((b) => b.id === activeBoardId) || boards[0];
@@ -1297,8 +1298,8 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
 
       {/* 顶部栏：“论坛”居中 */}
       <AppHeader
-        title="论坛"
-        onBack={onBack}
+        title={forumBoardOpen ? activeBoard.name : '论坛'}
+        onBack={() => forumBoardOpen ? setForumBoardOpen(false) : onBack()}
         rightAction={
           <button
             onClick={() => setShowTopMenu(true)}
@@ -1311,14 +1312,14 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
       />
 
       {/* 板块横向导航栏（长按板块可编辑或删除） */}
-      <div className="px-4 py-2 z-10 shrink-0">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 bg-white/55 backdrop-blur-xl border border-white/85 rounded-2xl shadow-[0_4px_14px_rgba(148,163,184,0.06)]">
+      <div hidden={forumBoardOpen} className="z-10 shrink-0 overflow-y-auto">
+        <div className="ios-forum-boards glass-card">
           {boards.map((b) => {
             const isActive = b.id === activeBoard.id;
             return (
               <button
                 key={b.id}
-                onClick={() => setActiveBoardId(b.id)}
+                onClick={() => { setActiveBoardId(b.id); setForumBoardOpen(true); }}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   openEditBoard(b);
@@ -1335,10 +1336,8 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
                 onMouseUp={() => {
                   if (boardPressTimer.current) clearTimeout(boardPressTimer.current);
                 }}
-                style={isActive ? { background: currentTheme.primaryGradient } : undefined}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 transition-all cursor-pointer ${
-                  isActive ? 'text-white shadow-2xs' : 'text-slate-500 hover:text-slate-700'
-                }`}
+                style={undefined}
+                className="ios-forum-board"
                 title="长按可编辑或删除此板块"
               >
                 {b.isAnonymous && <EyeOff className="w-3 h-3 opacity-80" />}
@@ -1358,7 +1357,7 @@ export const ForumApp: React.FC<ForumAppProps> = ({ onBack }) => {
       </div>
 
       {/* 主内容滚动区 */}
-      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-3">
+      <div hidden={!forumBoardOpen} className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-3">
         {noticeBanner && (
           <div className={`flex items-center justify-between rounded-2xl bg-white/85 backdrop-blur-md border px-3.5 py-2.5 text-[11px] font-bold shadow-2xs ${
             /失败|无效|无法|找不到|请先/.test(noticeBanner)

@@ -1,3 +1,4 @@
+import { IosHeader } from './IosNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Compass, History, Loader2, Send, Sparkles, Trash2 } from 'lucide-react';
 import {
@@ -114,11 +115,11 @@ export default function QimenApp({ people, onBack, onInterpret, onShare }: Props
   const disabled = working || reading;
   const back = () => { if (working) return; if (view === 'home') { cancel(); onBack(); } else go('home'); };
   return <div className="qimen-app" ref={root}>
-    <nav className="qimen-nav"><button type="button" aria-label="返回占卜首页或奇门首页" disabled={working} onClick={back}><ArrowLeft size={18} /></button><span>山 河 秘 仪</span><button type="button" aria-label="查看奇门手记" disabled={working} onClick={() => go('history')}><History size={17} /></button></nav>
+    <IosHeader title="奇门" onBack={back} rightAction={<button type="button" aria-label="查看奇门手记" disabled={working} onClick={() => go('history')}><History size={20}/></button>}/>
     <div className="qimen-content">
       {error && <p className="qimen-alert" role="alert">{error}</p>}{notice && <p className="qimen-notice" role="status">{notice}</p>}
       {view === 'home' && <>
-        <header className="qimen-hero"><span className="qimen-eyebrow">THE ART OF TIMING</span><span className="qimen-seal" aria-hidden="true">问<br />时</span><h2>借一局清风，<br /><em>安放此刻的心事。</em></h2><p>不必先懂九宫八门。<br />写下眼前的事，从一个新的角度出发。</p><div className="qimen-mountain" aria-hidden="true" /></header>
+
         <form className="qimen-paper qimen-form" onSubmit={event => { event.preventDefault(); begin(); }}>
           <span className="qimen-eyebrow">先问当下 · 不问宿命</span><h3>此刻，想问什么？</h3>
           <label>想问的事 <small>选填 · 300 字以内</small><textarea maxLength={300} rows={3} value={question} disabled={working} onChange={event => setQuestion(event.target.value)} placeholder="例如：怎样把这次沟通说得更坦诚，也照顾彼此的感受？" /></label>

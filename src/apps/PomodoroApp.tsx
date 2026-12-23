@@ -1,3 +1,4 @@
+import { IosTimerFace } from '../components/IosTimerFace';
 import { PottedPlant, FlowerShelves } from '../components/GreenhousePlants';
 import { FloralGardenBackdrop } from '../components/FloralGardenBackdrop';
 import React, { useState, useEffect, useRef } from 'react';
@@ -29,7 +30,7 @@ import {
   BookOpen,
   User,
 } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader, IosTabBar } from '../components/IosNavigation';
 import { showMuguetError } from '../components/ErrorDialog';
 import { readAlipayContacts, AlipayContact } from '../utils/alipayData';
 import { readStoredValue, writeStoredValue } from '../utils/localStorage';
@@ -1258,33 +1259,6 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
         }
       />
 
-      {/* 四大板块导航栏 */}
-      <div className="px-4 py-2 z-10 shrink-0">
-        <div className="grid grid-cols-4 p-1 bg-white/55 backdrop-blur-xl border border-white/85 rounded-2xl shadow-[0_4px_14px_rgba(148,163,184,0.06)]">
-          {[
-            { key: 'timer', label: '专注', icon: Timer },
-            { key: 'tasks', label: '任务', icon: ListTodo },
-            { key: 'rank', label: '温室', icon: Sprout },
-            { key: 'stats', label: '统计', icon: BarChart3 },
-          ].map(({ key, label, icon: TabIcon }) => {
-            const isActive = activeTab === key;
-            return (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key as PomoTab)}
-                style={isActive ? { background: currentTheme.primaryGradient } : undefined}
-                className={`py-2 flex items-center justify-center gap-1 rounded-xl text-[11px] font-bold transition-all duration-300 cursor-pointer ${
-                  isActive ? 'text-white shadow-2xs' : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                <TabIcon className="w-3.5 h-3.5" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* 主内容滚动区 */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-1 space-y-3">
         {noticeBanner && (
@@ -1300,97 +1274,6 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
         {activeTab === 'timer' && (
           <div className="space-y-3">
             {/* 角色陪伴自习桌小窗 */}
-            <div
-              style={{ backgroundColor: currentTheme.cardBg, borderRadius: currentTheme.cardRadius }}
-              className="backdrop-blur-xl border border-white/85 p-3.5 space-y-2.5 shadow-2xs"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#9BD2FC] to-[#F7B9D2] text-white text-xs font-extrabold flex items-center justify-center border border-white">
-                    {companionChar ? companionChar.name.slice(0, 1) : <User className="w-4 h-4" />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-extrabold">
-                        陪伴角色：{companionChar?.name || '暂未绑定'}
-                      </span>
-                      <span className="text-[9px] bg-pink-50/70 text-pink-400 px-1.5 py-0.2 rounded-full font-bold">
-                        陪读中
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <select
-                  value={companionCharId}
-                  onChange={(e) => {
-                    const selectedId = e.target.value;
-                    const found = contacts.find((c) => c.id === selectedId);
-                    setCompanionCharId(selectedId);
-                    const current = readPomodoroTimer();
-                    savePomodoroTimer({
-                      ...current,
-                      companionCharId: selectedId,
-                      companionCharName: found?.name ?? '',
-                    });
-                    if (found) {
-                      setCharLine('');
-                      setCompanionBubble('');
-                    }
-                  }}
-                  className="px-2.5 py-1 rounded-xl bg-white/80 border border-sky-100 text-[11px] font-bold text-sky-600 outline-none cursor-pointer"
-                >
-                  {contacts.length === 0 ? (
-                    <option value="default_char">暂无角色</option>
-                  ) : (
-                    contacts.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        切换：{c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-
-              <div className="bg-white/70 border border-white rounded-2xl p-3 text-xs leading-relaxed text-slate-600 shadow-2xs">
-                {isCharReplying ? (
-                  <span className="text-slate-400">正在输入...</span>
-                ) : companionBubble ? (
-                  <span className="text-slate-400">{companionBubble}</span>
-                ) : charLine ? (
-                  <span>
-                    <span className="text-slate-400">{companionChar?.name || 'TA'}：</span>
-                    {charLine}
-                  </span>
-                ) : (
-                  <span className="text-slate-400">和 TA 说句话，TA 会按自己的性格回你。</span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={chatToCharInput}
-                  onChange={(e) => setChatToCharInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendChatToCompanion()}
-                  placeholder={
-                    isRunning && phase === 'focus'
-                      ? '偷偷和 TA 说话...'
-                      : '和陪读的 TA 说句话...'
-                  }
-                  className="flex-1 px-3 py-1.5 rounded-xl bg-white/90 border border-slate-200/80 text-xs outline-none focus:border-sky-300"
-                />
-                <button
-                  onClick={handleSendChatToCompanion}
-                  style={{ background: currentTheme.primaryGradient }}
-                  className="p-1.5 rounded-xl text-white cursor-pointer active:scale-95"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* 计时器主表盘卡片 */}
             <div
               style={{
                 background: currentTheme.timerCardBgUrl
@@ -1501,17 +1384,7 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
                 📌 当前任务：{activeTaskObj ? activeTaskObj.title : '自由专注（点击可去绑定任务）'}
               </div>
 
-              <div className="relative w-48 h-48 rounded-full bg-gradient-to-br from-white/90 via-sky-50/60 to-pink-50/60 border-4 border-white shadow-inner flex flex-col items-center justify-center">
-                <span className="text-[11px] font-bold text-slate-400 mb-1">
-                  {phase === 'focus' ? 'FOCUS TIME' : 'BREAK TIME'}
-                </span>
-                <span className="text-4xl font-extrabold font-mono tracking-wider text-[#2C4A5C]">
-                  {formatMMSS(remainingSeconds)}
-                </span>
-                <span className="text-[10px] text-pink-400 font-bold mt-2">
-                  {isRunning ? '正在计时中...' : '已就绪 / 已暂停'}
-                </span>
-              </div>
+              <IosTimerFace value={formatMMSS(remainingSeconds)} progress={remainingSeconds / Math.max(1, (phase === 'focus' ? customFocusMin : customRestMin) * 60)} />
 
               <div className="flex items-center gap-3 w-full max-w-xs">
                 {!isRunning ? (
@@ -1540,6 +1413,95 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>结束</span>
+                </button>
+              </div>
+            </div>
+<div
+              style={{ backgroundColor: currentTheme.cardBg, borderRadius: currentTheme.cardRadius }}
+              className="backdrop-blur-xl border border-white/85 p-3.5 space-y-2.5 shadow-2xs"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#9BD2FC] to-[#F7B9D2] text-white text-xs font-extrabold flex items-center justify-center border border-white">
+                    {companionChar ? companionChar.name.slice(0, 1) : <User className="w-4 h-4" />}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-extrabold">
+                        陪伴角色：{companionChar?.name || '暂未绑定'}
+                      </span>
+                      <span className="text-[9px] bg-pink-50/70 text-pink-400 px-1.5 py-0.2 rounded-full font-bold">
+                        陪读中
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <select
+                  value={companionCharId}
+                  onChange={(e) => {
+                    const selectedId = e.target.value;
+                    const found = contacts.find((c) => c.id === selectedId);
+                    setCompanionCharId(selectedId);
+                    const current = readPomodoroTimer();
+                    savePomodoroTimer({
+                      ...current,
+                      companionCharId: selectedId,
+                      companionCharName: found?.name ?? '',
+                    });
+                    if (found) {
+                      setCharLine('');
+                      setCompanionBubble('');
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-xl bg-white/80 border border-sky-100 text-[11px] font-bold text-sky-600 outline-none cursor-pointer"
+                >
+                  {contacts.length === 0 ? (
+                    <option value="default_char">暂无角色</option>
+                  ) : (
+                    contacts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        切换：{c.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div className="bg-white/70 border border-white rounded-2xl p-3 text-xs leading-relaxed text-slate-600 shadow-2xs">
+                {isCharReplying ? (
+                  <span className="text-slate-400">正在输入...</span>
+                ) : companionBubble ? (
+                  <span className="text-slate-400">{companionBubble}</span>
+                ) : charLine ? (
+                  <span>
+                    <span className="text-slate-400">{companionChar?.name || 'TA'}：</span>
+                    {charLine}
+                  </span>
+                ) : (
+                  <span className="text-slate-400">和 TA 说句话，TA 会按自己的性格回你。</span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={chatToCharInput}
+                  onChange={(e) => setChatToCharInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendChatToCompanion()}
+                  placeholder={
+                    isRunning && phase === 'focus'
+                      ? '偷偷和 TA 说话...'
+                      : '和陪读的 TA 说句话...'
+                  }
+                  className="flex-1 px-3 py-1.5 rounded-xl bg-white/90 border border-slate-200/80 text-xs outline-none focus:border-sky-300"
+                />
+                <button
+                  onClick={handleSendChatToCompanion}
+                  style={{ background: currentTheme.primaryGradient }}
+                  className="p-1.5 rounded-xl text-white cursor-pointer active:scale-95"
+                >
+                  <Send className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -1940,6 +1902,8 @@ export const PomodoroApp: React.FC<PomodoroAppProps> = ({ onBack }) => {
           </div>
         )}
       </div>
+      <IosTabBar<PomoTab> label="番茄钟" value={activeTab} onChange={setActiveTab} items={[{ id: 'timer', label: '计时', icon: Timer }, { id: 'tasks', label: '任务', icon: ListTodo }, { id: 'rank', label: '温室', icon: Sprout }, { id: 'stats', label: '统计', icon: BarChart3 }]} />
+
 
       {/* ==================== 弹窗：选择植物 / 添加自定义植物 ==================== */}
       {showPlantModal && (

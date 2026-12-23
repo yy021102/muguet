@@ -1,3 +1,4 @@
+import { IosHeader } from './IosNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Heart, History, Loader2, MessageCircle, Moon, Orbit, Plus, Sparkles, Star, Sun, Trash2 } from 'lucide-react';
 import {
@@ -140,23 +141,18 @@ export default function AstrologyApp({ userName, people, onBack, onInterpret, on
     if (view === 'home') { cancel(); onBack(); } else go('home');
   };
   return <div className="astrology-app" ref={rootRef}>
-    <nav className="stellar-nav"><button type="button" onClick={back} disabled={working} aria-label="返回"><ArrowLeft size={18} /></button>
-      <span>STELLAR NOTES</span><button type="button" onClick={() => go('archive')} disabled={working} aria-label="查看星盘档案与手记"><History size={17} /></button></nav>
+    <IosHeader className="ios-astrology-header" title="星盘" onBack={back} rightAction={<button type="button" onClick={() => go('archive')} disabled={working} aria-label="查看星盘档案与手记"><History size={20}/></button>} />
     <div className="stellar-content">
       {error && <p className="stellar-alert" role="alert">{error}</p>}
       {notice && <p className="stellar-notice" role="status">{notice}</p>}
       {view === 'home' && <>
-        <header className="stellar-hero">
-          <div className="stellar-orbit-art" aria-hidden="true"><div /><div /><div /><Star size={30} strokeWidth={.8} /><i /><i /><i /></div>
-          <span className="stellar-kicker">A LETTER FROM YOUR SKY</span><h2>在星辰之间，<br />遇见<span>自己。</span></h2>
-          <p>你不只是一枚太阳星座。<br />让出生那刻的天空，成为认识自己的另一种语言。</p>
-        </header>
-        <button type="button" className="stellar-start" onClick={() => edit()}><span><small>YOUR OWN CONSTELLATION</small><strong>绘制我的出生星盘</strong><em>十星体 · 上升 · 宫位 · 相位</em></span><ArrowRight size={22} /></button>
-        <div className="stellar-playways">
+
+        <button type="button" className="stellar-start" onClick={() => edit()}><span><strong>出生星盘</strong></span><ArrowRight size={22} /></button>
+        <div className="stellar-playways ios-astro-actions">
           {[{ mode: 'synastry' as const, title: '双人比较盘', english: 'TWO SKIES', hint: '你与 TA，或两位角色', icon: Heart },
             { mode: 'daily' as const, title: '每日星空', english: 'DAILY SKY', hint: '真实行运，温柔的今日提醒', icon: Sun },
             { mode: 'question' as const, title: '星空问答', english: 'ASK THE STARS', hint: '带着问题，读一封星空来信', icon: MessageCircle }].map(item =>
-              <button type="button" key={item.mode} onClick={() => build(item.mode)}><item.icon size={20} strokeWidth={1.2} /><span><small>{item.english}</small><strong>{item.title}</strong><em>{item.hint}</em></span><ChevronRight size={15} /></button>)}
+              <button type="button" key={item.mode} onClick={() => build(item.mode)}><item.icon size={20} strokeWidth={1.2} /><span><strong>{item.title}</strong></span><ChevronRight size={15} /></button>)}
         </div>
         {store.profiles.length > 0 && <section><div className="stellar-section-heading"><h3>熟悉的名字</h3><button type="button" onClick={() => go('archive')}>全部档案<ChevronRight size={14} /></button></div>
           <div className="stellar-profile-chips">{store.profiles.map(profile => <button type="button" key={profile.id} onClick={() => edit(profile)}><Orbit size={14} />{profile.name}</button>)}</div></section>}

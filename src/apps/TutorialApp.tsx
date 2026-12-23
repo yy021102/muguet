@@ -1,5 +1,5 @@
 import { BookOpenText } from 'lucide-react';
-import { AppHeader } from '../components/AppHeader';
+import { IosHeader as AppHeader } from '../components/IosNavigation';
 
 export function TutorialApp({ onBack }: { onBack: () => void }) {
   return <div className="flex min-h-0 flex-1 flex-col" aria-label="教程">

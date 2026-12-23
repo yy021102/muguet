@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Radio, RefreshCw } from 'lucide-react';
 import { requestConfiguredAiText, type ApiConnection } from '../utils/aiApi';
 
-export function ChatApiConnectionTest({ connection }: { connection: ApiConnection }) {
+export function ChatApiConnectionTest({ connection, compact = false }: { connection: ApiConnection; compact?: boolean }) {
   const identity = JSON.stringify(connection);
   const request = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false), [result, setResult] = useState(''), [error, setError] = useState('');
@@ -35,10 +35,10 @@ export function ChatApiConnectionTest({ connection }: { connection: ApiConnectio
     }
   };
   return <div className="space-y-2">
-    <button type="button" disabled={busy} onClick={() => void test()} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white bg-white/80 py-2 text-xs font-semibold text-[#526b82] disabled:opacity-50">
+    <button type="button" disabled={busy} onClick={() => void test()} className={`flex w-full items-center justify-center gap-1.5 rounded-xl border border-white bg-white/80 py-2 text-xs font-semibold text-[#526b82] disabled:opacity-50 ${compact ? 'settings-primary' : ''}`}>
       {busy ? <RefreshCw size={14} className="animate-spin"/> : <Radio size={14}/>} {busy ? '正在测试连接…' : '测试 API 连接'}
     </button>
-    <p className="text-[10px] leading-relaxed text-slate-400">用当前填写的模型发送简短测试消息，无需先保存。</p>
+    {!compact && <p className="text-[10px] leading-relaxed text-slate-400">用当前填写的模型发送简短测试消息，无需先保存。</p>}
     {result && <p role="status" className="text-[11px] text-emerald-700">{result}</p>}
     {error && <p role="alert" className="break-words text-[11px] text-rose-600">{error}</p>}
   </div>;

@@ -5,7 +5,7 @@ export type FreeDesktopPage = 0 | 1;
 export const DESKTOP_PAGES = [0, 1, 2, 3] as const;
 export const isDesktopActivity = (id: string | null | undefined): id is DesktopActivityId =>
   id === 'divination' ||
-  id === 'roles' || id === 'persona' || id === 'channels' || id === 'moments' || id === 'wechat-reading' || id === 'games';
+  id === 'roles' || id === 'persona' || id === 'moments' || id === 'wechat-reading' || id === 'games';
 
 export function desktopPageAfterSwipe(page: DesktopPage, dx: number, dy: number, width?: number, duration?: number, pageCount = 4): DesktopPage {
   const threshold = width ? Math.max(48, Math.min(96, width * .22)) : 48;
